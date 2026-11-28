@@ -2,6 +2,18 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.46 — November 28, 2026
+
+- **Shuffle mode on My Albums.** Shuffle on My Albums is now a switch (it glows and reads **Shuffle ON**). Each pick is a little show: the carousel spins and lands on a random album, the album's songs come up on a jukebox title card (red-and-cream title strips numbered A1, A2…, chasing marquee bulbs, a spinning record peeking out behind the cover), a lit cursor hops between the songs, slows down and clicks onto one, which gets a NOW PLAYING stamp and confetti, and it plays. When the song ends, it all runs again. About 7–8 seconds from spin to music (about 5 when you're on another tab, where only the title card shows).
+  - Queued songs, paid picks and countdowns play first; shuffle picks again once Up Next is empty.
+  - Skip runs a fresh shuffle; tapping the title card (or Skip during the show) jumps straight to the pick.
+  - No song repeats until every album has had its turn (songs already played show greyed out with "✓ played"), and an album waits for 5 others before it can come back.
+  - The screensaver closes for each pick, and comes back on its usual timer.
+  - Tap Shuffle again to stop. Starting the radio or Christmas Mode ends shuffle mode; playing a song yourself during the show stops that show.
+  - The Couch Remote's Shuffle button on My Albums turns shuffle mode on or off on the big screen.
+  - Album song lists are saved on the jukebox (the saved-lists cap went from 60 to 140), so an album only asks Spotify once, and shuffle mode never uses Spotify search.
+- The other tabs' Shuffle (My Playlists, Artists, Christmas) works as before.
+
 ## 1.45.3 — November 24, 2026
 
 - **The Fitz bell and DJ Griff no longer go silent without saying why.** Both play through the WiiM over Wi-Fi, because the Chromebox has no speakers. When GriffTunes couldn't reach the WiiM, the bell quietly played on the Chromebox (so nobody heard it) and DJ Griff's spoken lines were dropped, with only a note in the developer console. The usual cause is Chrome forgetting the "Proceed" on the WiiM's certificate warning after about a week. Now:

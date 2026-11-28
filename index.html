@@ -125,6 +125,43 @@ html.remote .updBtn{display:none!important}
 .shufBurst.snow i{width:auto;height:auto;background:none;font-size:26px;font-style:normal;text-shadow:0 0 8px rgba(255,255,255,.8);animation-duration:1.7s}
 @keyframes shufConf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 @media (max-width:760px){.shufBtn{height:38px;font-size:15px;padding:0 14px;margin-left:10px}}
+.shufBtn.smOn{background:linear-gradient(135deg,#ffb53a,#ff3d6e);box-shadow:0 0 0 3px #fff,0 0 26px #ffb53a;animation:smBtn 1.4s ease-in-out infinite}
+@keyframes smBtn{50%{box-shadow:0 0 0 3px #fff,0 0 8px #ffb53a}}
+#smCard{position:fixed;inset:0;z-index:85;display:grid;place-items:center;background:radial-gradient(ellipse at center,rgba(12,4,22,.6),rgba(4,2,10,.9));opacity:0;pointer-events:none;transition:opacity .35s;perspective:1400px}
+#smCard.on{opacity:1;pointer-events:auto}
+.smBox{position:relative;width:min(1180px,94vw);max-height:90vh;padding:30px 34px 22px;border-radius:30px;background:linear-gradient(180deg,#43122a,#1f0812 70%);box-shadow:0 0 0 7px #d4d7de,0 0 0 10px #6d7079,0 0 0 12px #2a2b30,0 34px 100px rgba(0,0,0,.75),inset 0 0 60px rgba(255,120,60,.22);transform:scale(.55) rotateX(28deg);opacity:0;transition:transform .55s cubic-bezier(.2,1.35,.3,1),opacity .3s}
+#smCard.on .smBox{transform:none;opacity:1}
+#smCard.out{opacity:0;transition:opacity .5s .15s}
+#smCard.out .smBox{transform:scale(.25) translateY(46vh);opacity:0;transition:transform .55s ease-in,opacity .5s}
+.smBox::before{content:'';position:absolute;inset:9px;border-radius:23px;padding:9px;background:radial-gradient(circle,#ffe3a0 0 3.4px,rgba(255,200,90,.35) 4.4px,transparent 5.5px) 0 0/24px 24px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:smChase .5s steps(2) infinite;pointer-events:none;filter:drop-shadow(0 0 4px #ffb53a)}
+#smCard.won .smBox::before{animation-duration:.16s}
+@keyframes smChase{to{background-position:12px 0}}
+.smHead{position:relative;display:flex;align-items:center;gap:26px;padding:6px 10px 0 18px}
+.smCov{position:relative;flex:none;width:128px;height:128px}
+.smCov img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:8px;box-shadow:0 8px 26px rgba(0,0,0,.6)}
+.smCov::after{content:'';position:absolute;top:6px;left:44px;width:116px;height:116px;border-radius:50%;background:radial-gradient(circle,#d2232a 0 17%,#111 18% 20%,#1a1a1a 21%,#050505 24%,#1c1c1c 27%,#060606 31%,#1a1a1a 36%,#070707 44%,#181818 52%,#050505 70%);animation:smRec 1.8s linear infinite}
+@keyframes smRec{to{transform:rotate(360deg)}}
+.smTxt{flex:1;min-width:0;padding-left:34px}
+.smTxt small{display:block;font:400 15px Monoton,sans-serif;letter-spacing:4px;color:#ffcf5c;text-shadow:0 0 10px #ff8a2a}
+.smTxt h2{margin:4px 0 2px;font:400 34px Bungee,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 3px 0 #8d1020}
+.smTxt p{margin:0;font:600 19px Outfit,sans-serif;color:#f5d7c3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smBadge{flex:none;font:400 18px Bungee,sans-serif;color:#2a1a12;background:linear-gradient(#ffe9a0,#ffb53a);padding:8px 16px;border-radius:10px;transform:rotate(4deg);box-shadow:0 4px 0 #a8641a,0 0 20px rgba(255,181,58,.6)}
+.smGrid{display:grid;grid-auto-flow:column;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),var(--sh));gap:7px 20px;margin-top:20px;padding:14px;border-radius:14px;background:linear-gradient(#cfd2d9,#9ea2ab);box-shadow:inset 0 2px 8px rgba(0,0,0,.45)}
+.smStrip{position:relative;display:flex;align-items:center;gap:12px;min-width:0;padding:0 14px 0 6px;background:linear-gradient(#fffaf0,#f1e3bf);border-top:3px solid #d2232a;border-bottom:3px solid #d2232a;border-radius:3px;color:#2a1a12;font-family:'Special Elite','Courier New',monospace;font-size:calc(var(--sh)*.43);transition:transform .1s,box-shadow .1s,background .1s;animation:smIn .45s cubic-bezier(.2,1.3,.4,1) both;animation-delay:var(--d)}
+@keyframes smIn{from{opacity:0;transform:translateY(-14px) rotateX(70deg)}}
+.smStrip b{flex:none;min-width:2.7em;padding:2px 0;text-align:center;font:400 calc(var(--sh)*.34) Bungee,sans-serif;color:#fff;background:#d2232a;border-radius:5px}
+.smStrip span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smStrip em{flex:none;font-style:normal;font-size:.78em;opacity:.55}
+.smStrip.done{filter:grayscale(1) brightness(.62)}
+.smStrip.done em::before{content:'✓ played  '}
+.smStrip.hot{z-index:2;transform:scale(1.05);background:linear-gradient(#fffbe0,#ffe590);box-shadow:0 0 0 3px #ffcc33,0 0 28px 7px rgba(255,190,40,.9)}
+.smStrip.win{animation:smWin .42s ease-in-out 3}
+.smStrip.win::after{content:'▶ NOW PLAYING';position:absolute;right:12px;top:50%;font:400 calc(var(--sh)*.34) Bungee,sans-serif;color:#d2232a;border:3px solid #d2232a;padding:1px 8px;border-radius:6px;background:rgba(255,255,255,.92);transform:translateY(-50%) rotate(-5deg);animation:smStamp .35s cubic-bezier(.2,1.7,.4,1) both}
+@keyframes smWin{50%{transform:scale(1.09);box-shadow:0 0 0 4px #fff,0 0 46px 14px #ffcc33}}
+@keyframes smStamp{from{opacity:0;transform:translateY(-50%) rotate(-5deg) scale(2.4)}}
+.smFoot{margin-top:12px;text-align:center;font:500 15px Outfit,sans-serif;color:rgba(255,230,210,.62)}
+#smCard .shufBurst{position:fixed}
+@media (prefers-reduced-motion:reduce){.smBox::before,.smCov::after,.shufBtn.smOn{animation:none}}
 .fItem.center img{box-shadow:0 0 0 2px rgba(255,255,255,.28),0 0 60px color-mix(in srgb,var(--accent) 60%,transparent),0 30px 60px rgba(0,0,0,.6)}
 .flowCaption{position:absolute;left:70px;right:70px;bottom:2px;text-align:center;pointer-events:none;z-index:120}
 .flowCaption h3{font-size:25px;font-weight:800;text-shadow:0 2px 14px rgba(0,0,0,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3015,6 +3052,8 @@ async function startHouse(){
 }
 async function startTrack(t,house=false,radio=null,cd=null){
  START_SEQ++;if(DJ.audio&&!DJ.over){try{DJ.audio.pause()}catch(e){}}DJ.wiimWait=false;
+ // something else started a song: a shuffle-mode show still running stands down, and the radio or Christmas Mode ends shuffle mode
+ if(!t.sm&&!REMOTE){if(SM.busy){SM.gen++;smClose(true)}if(SM.on&&(radio||XM.active))smOff(true)}
  await speakersAuto();
  P.current=Object.assign({},t,{house,radio,cd});if(radio)RADIO.recent.add(t.id);ctxSet(t,house||radio||cd);P.pos=0;
  if(!REMOTE)try{ymDockFor(P.current)}catch(e){}
@@ -3162,6 +3201,7 @@ function djWhy(t,how){
   if(c.chart==='dance')return`It's the dance countdown: No. ${c.pos||'?'} on this week's Billboard Dance/Electronic Songs chart. Bring club energy.`;
   return`It's a chart countdown: No. ${c.pos||'?'}${c.date?` on the Hot 100 for the week of ${c.date}`:''}${c.year&&!c.date?` (${c.year})`:''}.`}
  if(how==='queue')return'Someone requested this song on the jukebox.';
+ if(how==='sm'||t.sm)return`Shuffle mode just spun the jukebox and landed on the album "${t.album||''}", then picked this song from it at random.`;
  if(how==='ctx'||t.cont)return`It continues from the album or playlist "${t.cont||(P.ctx&&P.ctx.it&&P.ctx.it.name)||''}".`;
  if(how==='radio'||t.radio)return`It's on the ${t.radio||stationById(S.station).name} radio station.`;
  return'It is from the house mix.';
@@ -3249,7 +3289,7 @@ async function djMake(t,how,prev){
 // best guess at the song that plays next, so its intro can be made ahead of time
 async function djPeek(){
  if(P.queue[0])return{t:P.queue[0],how:'queue'};
- if(CD.active||XM.active)return null;
+ if(CD.active||XM.active||SM.on)return null;
  const cx=P.ctx;
  if(cx){try{const list=(await itemTracks(cx.it))||[];let i=list.findIndex(x=>x&&x.id===cx.tid);if(i<0)i=typeof cx.i==='number'?cx.i:-1;const n=list.slice(i+1).find(x=>x&&x.uri&&x.id!==cx.tid);if(n)return{t:Object.assign({},n,{cont:cx.it.name}),how:'ctx'}}catch(e){}return null}
  if(S.radio&&RADIO.buf.length){let i=RADIO.buf.findIndex(x=>!RADIO.arts.includes(radioArt(x)));if(i<0)i=0;return{t:Object.assign({},RADIO.buf[i],{radio:stationById(S.station).name}),how:'radio'}}
@@ -3423,6 +3463,8 @@ let advancing=false,advAt=0,ADV=0;
 const ADV_STUCK=25e3;
 async function advance(ended=false){
  if(advancing){
+  // a skip during the shuffle-mode show hurries it to its pick
+  if(SM.busy){smHurryNow();return}
   // a skip during a DJ Griff break just ends the break
   const inBreak=!!DJ.audio||DJ.wiimWait;
   if(DJ.audio){try{DJ.audio.pause()}catch(e){}}DJ.wiimWait=false;
@@ -3451,6 +3493,8 @@ async function advance(ended=false){
   const next=P.queue.shift();saveQueue();renderQueue();
   if(next){await go(next,'queue');return}
   if(CD.active){const e=await cdNext();if(e){if(await go(e.track,'cd',false,null,e.cd)){cdCard(e);renderCdRows()}return}}
+  // shuffle mode (My Albums): queued songs and countdowns come first, then the next spin-and-pick
+  if(SM.on&&!XM.active){const seq=START_SEQ,t=await smShow();if(START_SEQ!==seq||stale())return;if(t){await go(t,'sm');return}}
   if(XM.active){const t=await xmasNext();if(t){if(await go(t,'xmas',false,null,t.cd))xmasPlayed(t);return}}
   if(P.ctx){const t=await ctxNext();if(t){await go(t,'ctx');return}}
   if(P.current&&P.current.house){const t=await houseNext();if(t){await go(t,'house',true);return}}
@@ -3488,7 +3532,7 @@ function enqueueAlbum(tracks,name,img,src,kind,free){
 }
 async function remoteShuffle(){
  const b=$('#shufBtn');if(b)b.disabled=true;
- try{const r=await rcall({t:'shuffle',tab:tabId,grp:tabId==='christmas'?XMF:ARTF});if(r&&r.ok)toast('🎲 Spinning on the big screen…');else{sfx('err');toast((r&&r.msg)||'The jukebox said no','warn')}}
+ try{const r=await rcall({t:'shuffle',tab:tabId,grp:tabId==='christmas'?XMF:ARTF});if(r&&r.ok)toast(r.sm==='off'?'🎲 Shuffle mode off':'🎲 Spinning on the big screen…');else{sfx('err');toast((r&&r.msg)||'The jukebox said no','warn')}}
  catch(e){sfx('err');toast(e.message,'warn')}
  setTimeout(()=>{if(b)b.disabled=false},5000);
 }
@@ -3573,7 +3617,7 @@ function cachePut(k,type,tracks){
  TRKC.delete(k);TRKC.set(k,{at:Date.now(),tracks});if(TRKC.size>40)TRKC.delete(TRKC.keys().next().value);
  if(KEEP_LONG.has(type)&&provider!==REMOTE_PROVIDER){
   const L=longC();L[k]={at:Date.now(),tracks:type==='albums'?tracks.map(slimI):tracks.map(slimT)};
-  const ks=Object.keys(L);if(ks.length>60)ks.sort((a,b)=>L[a].at-L[b].at).slice(0,ks.length-60).forEach(x=>delete L[x]);
+  const ks=Object.keys(L);if(ks.length>140)ks.sort((a,b)=>L[a].at-L[b].at).slice(0,ks.length-140).forEach(x=>delete L[x]);
   try{store.setSoon('gt_lists',L)}catch(e){}
  }
 }
@@ -3639,7 +3683,7 @@ function shufOK(it){return it&&(it.type==='artist'||it.type==='album'||isPlaylis
 function shufShow(items){
  const b=$('#shufBtn');if(!b)return;
  const ok=SHUF_TABS.includes(tabId)&&(!REMOTE||RM.owner)&&(items||[]).filter(shufOK).length>1;
- b.style.display=ok?'':'none';b.disabled=SHUF.on;
+ b.style.display=ok?'':'none';b.disabled=SHUF.on&&!SM.on;smBtn();
 }
 function shufPick(){
  const pool=flow.map((it,i)=>[it,i]).filter(([it])=>shufOK(it));if(!pool.length)return null;
@@ -3711,6 +3755,145 @@ async function shufPlay(it){
  if(tr.length>1){P.queue.push(...tr.slice(1));saveQueue();renderQueue()}
  toast(`🎲 ${it.name} · ${it.type==='artist'?'Greatest Hits':isPlaylist(it)?'shuffled':'the album'} · ${tr.length} song${tr.length>1?'s':''}`,it.img);
  try{hostSync()}catch(e){}
+}
+/* ---------- Shuffle mode (My Albums): spin to an album, flip through its songs on a jukebox title card, play one, repeat ---------- */
+// The Shuffle button on My Albums is a switch. While it's on, each time Up Next runs dry the carousel spins to a random album,
+// its songs come up on a title card, a lit cursor hops between them and clicks onto one, and that song plays.
+// No song repeats this session (until every album has had its turn), and an album waits for 5 others before it can come back.
+const SM={on:false,busy:false,gen:0,fast:false,hurry:null,albums:[],played:new Set(),recentAlb:[],done:new Set()};
+const smCalm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const smWait=ms=>new Promise(r=>{if(SM.fast)ms=Math.min(ms,25);const t=setTimeout(r,ms);SM.hurry=()=>{clearTimeout(t);r()}});
+function smHurryNow(){SM.fast=true;if(SM.hurry)SM.hurry()}
+function smAlbums(){
+ const src=tabId==='albums'&&flow.length?flow:SM.albums,a=(src||[]).filter(it=>it&&it.type==='album'&&it.id);
+ if(a.length)SM.albums=a.map(it=>Object.assign({},it));return SM.albums;
+}
+function smBtn(){
+ const b=$('#shufBtn');if(!b)return;const mine=tabId==='albums'&&!REMOTE;
+ b.classList.toggle('smOn',mine&&SM.on);b.textContent=mine&&SM.on?'🎲 Shuffle ON':'🎲 Shuffle';
+ b.setAttribute('aria-label',mine?(SM.on?'Shuffle mode is on: tap to turn it off':'Shuffle mode: spin, pick a song, repeat'):'Shuffle: spin and play something');
+ if(mine)b.disabled=false;
+}
+function smToggle(){
+ if(REMOTE)return;
+ if(SM.on){smOff();toast('🎲 Shuffle mode off');return}
+ if(XM.active){toast('🎄 Christmas Mode is on: turn it off to shuffle your albums','warn');return}
+ if(!smAlbums().length){toast('No albums to shuffle','warn');return}
+ SM.on=true;smBtn();sfx('add');toast('🎲 Shuffle mode on · tap Shuffle again to stop');
+ smKick();
+}
+function smOff(quiet){SM.on=false;SM.gen++;smHurryNow();smClose(true);smBtn();if(quiet)toast('🎲 Shuffle mode off')}
+// turning it on plays the first pick right away (like the old Shuffle); after that, picks come from advance()
+async function smKick(){
+ if(SM.busy)return;
+ const gen=++ADV,seq=START_SEQ;advancing=true;advAt=Date.now();
+ try{
+  const t=await smShow();
+  if(t&&gen===ADV&&START_SEQ===seq&&SM.on){if(P.current&&P.current.cd&&CD.active)CD.idx=Math.max(0,CD.idx-1);await startTrack(t);try{hostSync()}catch(e){}}
+ }finally{if(gen===ADV)advancing=false}
+}
+function smPickAlbum(){
+ const all=smAlbums();if(!all.length)return null;
+ let pool=all.filter(a=>!SM.done.has(a.id));
+ if(!pool.length){SM.done.clear();SM.played.clear();SM.recentAlb=SM.recentAlb.slice(0,1);pool=all.slice();toast('🎲 Every album has had its turn · starting fresh')}
+ const avoid=new Set(SM.recentAlb.slice(0,Math.min(5,pool.length-1))),from=pool.filter(a=>!avoid.has(a.id)),L=from.length?from:pool;
+ return L[Math.floor(Math.random()*L.length)];
+}
+// a ping-pong walk through the covers that always takes about the same time, however many albums there are
+function smPath(from,to,n){
+ if(n<2)return[to];
+ const P2=2*(n-1),refl=v=>{v=((v%P2)+P2)%P2;return v<n?v:P2-v},M=smCalm()?6:20;
+ let best=Infinity;for(let j=0;j<60;j++)for(const c of[to+P2*j,P2*j-to])if(c>=from+M&&c<best)best=c;
+ const D=best-from,out=[];
+ for(let k=1;k<=M;k++){const p=refl(from+Math.round(D*(1-Math.pow(1-k/M,2.2))));if(out[out.length-1]!==p)out.push(p)}
+ if(out[out.length-1]!==to)out.push(to);return out;
+}
+async function smSpin(al,live){
+ const target=flow.findIndex(it=>it&&it.id===al.id);
+ if(tabId!=='albums'||target<0||$('.modal.open')||(DECK.open&&!DECK.saver)||LYR.open)return;
+ SHUF.on=true;lastFlowTouch=Date.now()+60000;
+ const box=$('#flow'),path=smPath(fi,target,flow.length),N=path.length,fx=hueOn()&&S.hueFx&&S.hueMode!=='off';
+ box.classList.add('spinning');
+ try{
+  for(let k=0;k<N&&live()&&!SM.fast;k++){
+   const ms=Math.round(38+Math.pow(k/Math.max(1,N-1),3)*330);
+   box.style.setProperty('--sd',Math.max(.05,ms/1000*.9)+'s');fi=path[k];layoutFlow();sfx('tick');
+   if(fx&&k%6===0){const c=hslRgb((k*47)%360);hueGroup({xy:rgbToXy(c[0],c[1],c[2]),bri:254,transitiontime:1})}
+   await smWait(ms);
+  }
+ }finally{fi=target;layoutFlow();box.classList.remove('spinning');box.style.removeProperty('--sd');SHUF.on=false;lastFlowTouch=Date.now()}
+ if(!live())return;
+ const el=$(`.fItem[data-fi="${target}"]`);if(el){el.classList.remove('win');void el.offsetWidth;el.classList.add('win');setTimeout(()=>el.classList.remove('win'),1300)}
+ sfx('add');await smWait(420);
+}
+const smLbl=i=>'ABCDEFGHJKLMNPQRST'[Math.floor(i/10)%18]+(i%10+1);
+const smDur=ms=>ms>0?`${Math.floor(ms/60000)}:${String(Math.floor(ms/1000)%60).padStart(2,'0')}`:'';
+function smClose(now){
+ const box=$('#smCard');if(!box||!box.classList.contains('on'))return;
+ clearTimeout(SM.closeT);
+ if(now){box.classList.remove('on','out','won');return}
+ box.classList.add('out');SM.closeT=setTimeout(()=>box.classList.remove('on','out','won'),650);
+}
+function smBurst(el){
+ const r=el.getBoundingClientRect(),b=document.createElement('div'),cols=['#ff3d9a','#25d9ff','#ffd23f','#7cff6b','#ffffff','#b26bff'];
+ b.className='shufBurst';b.style.left=(r.left+r.width/2)+'px';b.style.top=(r.top+r.height/2)+'px';
+ b.innerHTML=Array.from({length:36},(_,k)=>{const a=Math.random()*Math.PI*2,d=110+Math.random()*240;return`<i style="background:${cols[k%cols.length]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-60}px;--r:${(Math.random()*720-360)|0}deg;animation-delay:${Math.random()*.12}s"></i>`}).join('');
+ $('#smCard').appendChild(b);setTimeout(()=>b.remove(),1600);
+}
+async function smCardRun(al,tr,win,live){
+ let box=$('#smCard');
+ if(!box){box=document.createElement('div');box.id='smCard';document.body.appendChild(box);box.addEventListener('click',()=>{lastInput=Date.now();smHurryNow()})}
+ clearTimeout(SM.closeT);box.classList.remove('out','won');
+ const n=tr.length,cols=n>9?2:1,rows=Math.ceil(n/cols),sh=Math.round(Math.max(24,Math.min(58,(innerHeight*.9-250)/rows-7)));
+ const artist=al.sub||win.artist||'',img=al.img||win.img||'';
+ box.innerHTML=`<div class="smBox"><div class="smHead"><div class="smCov">${img?`<img src="${esc(img)}" alt="">`:''}</div><div class="smTxt"><small>Now selecting</small><h2>${esc(al.name||win.album||'')}</h2><p>${esc(artist)}</p></div><div class="smBadge">🎲 Shuffle</div></div>`+
+  `<div class="smGrid" style="--cols:${cols};--rows:${rows};--sh:${sh}px">${tr.map((t,i)=>`<div class="smStrip${SM.played.has(t.id)&&t.id!==win.id?' done':''}" style="--d:${(Math.min(i,24)*.025).toFixed(3)}s"><b>${smLbl(i)}</b><span>${esc(t.name)}</span><em>${smDur(t.duration)}</em></div>`).join('')}</div>`+
+  `<div class="smFoot">Tap to pick now · tap Shuffle on My Albums to stop</div></div>`;
+ void box.offsetWidth;box.classList.add('on');
+ await smWait(smCalm()?200:620);if(!live())return;
+ const strips=[...box.querySelectorAll('.smStrip')],wi=tr.indexOf(win);
+ const cand=tr.map((t,i)=>i).filter(i=>i===wi||!SM.played.has(tr[i].id));
+ const M=smCalm()?4:16+Math.floor(Math.random()*4),fx=hueOn()&&S.hueFx&&S.hueMode!=='off';let cur=-1;
+ for(let k=0;k<M&&live()&&!SM.fast;k++){
+  let nx=wi;
+  if(k<M-1){
+   // early hops jump anywhere; the last few settle in around the winner, like the selector slowing down
+   let opts=cand.filter(i=>i!==cur);if(k>=M-4){const near=opts.filter(i=>Math.abs(i-wi)<=2&&(k<M-2||i!==wi));if(near.length)opts=near}
+   if(k===M-2)opts=opts.filter(i=>i!==wi);if(opts.length)nx=opts[Math.floor(Math.random()*opts.length)];
+  }
+  if(cur>=0&&strips[cur])strips[cur].classList.remove('hot');if(strips[nx])strips[nx].classList.add('hot');cur=nx;sfx('tick');
+  if(fx&&k%4===0){const c=hslRgb((k*67+20)%360);hueGroup({xy:rgbToXy(c[0],c[1],c[2]),bri:254,transitiontime:1})}
+  await smWait(Math.round(55+Math.pow(k/Math.max(1,M-1),2.6)*380));
+ }
+ if(!live())return;
+ strips.forEach(s=>s.classList.remove('hot'));const w=strips[wi];
+ if(w){w.classList.add('hot','win');if(!smCalm())smBurst(w)}
+ box.classList.add('won');shufFanfare();hueFlash('now');
+ await new Promise(r=>setTimeout(r,1150));
+ if(live())smClose();
+}
+async function smShow(){
+ if(SM.busy)return null;
+ SM.busy=true;SM.fast=false;const g=SM.gen,live=()=>SM.on&&g===SM.gen;
+ try{
+  if(attractOn)hideAttract();lastInput=Date.now();
+  for(let tries=0;tries<4&&live();tries++){
+   const al=smPickAlbum();if(!al)break;
+   // fetch the songs while the carousel spins (saved on the jukebox, so an album only asks Spotify once)
+   const trP=itemTracks(al).then(l=>(l||[]).filter(t=>t&&!unplayable(t)).map(slimT).filter(t=>t&&t.uri&&t.name).map(t=>Object.assign(t,{img:t.img||al.img,album:t.album||al.name,ctx:false,cont:undefined}))).catch(e=>({err:e}));
+   await smSpin(al,live);if(!live())return null;
+   const tr=await trP;if(!live())return null;
+   if(tr.err||!tr.length){SM.done.add(al.id);console.warn('[GriffTunes] shuffle mode: no songs for',al.name,tr.err||'');continue}
+   const pool=tr.filter(t=>!SM.played.has(t.id));if(!pool.length){SM.done.add(al.id);continue}
+   const win=pool[Math.floor(Math.random()*pool.length)];
+   await smCardRun(al,tr,win,live);if(!live()){smClose(true);return null}
+   SM.played.add(win.id);SM.recentAlb=[al.id,...SM.recentAlb.filter(x=>x!==al.id)].slice(0,6);if(pool.length===1)SM.done.add(al.id);
+   lastInput=Date.now();
+   return Object.assign({},win,{sm:true});
+  }
+  if(live())toast("🎲 Shuffle mode couldn't find a song to play",'warn');
+  return null;
+ }finally{SM.busy=false;SM.fast=false;SM.hurry=null}
 }
 // most recent Friday at 5 AM local time (new music is out everywhere by then)
 function nrWeekStart(now=new Date()){const d=new Date(now);d.setHours(5,0,0,0);const back=(d.getDay()-5+7)%7;d.setDate(d.getDate()-back);if(d>now)d.setDate(d.getDate()-7);return d.getTime()}
@@ -4873,7 +5056,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.45.3';
+const GT_VERSION='1.46';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -5309,7 +5492,7 @@ document.addEventListener('click',e=>{
   clearTimeout(b._t);b.classList.remove('armed');b.textContent='Clear';
   if(REMOTE){if(RM.owner){P.queue=[];renderQueue();remoteCmd({t:'qclear'});toast('Up Next cleared')}return}
   P.queue=[];saveQueue();renderQueue();sfx('err');toast('Up Next cleared');return}
- if(e.target.closest('#shufBtn')){if(REMOTE){if(RM.owner){sfx('tick');remoteShuffle()}}else shuffleSpin();return}
+ if(e.target.closest('#shufBtn')){if(REMOTE){if(RM.owner){sfx('tick');remoteShuffle()}}else if(tabId==='albums')smToggle();else shuffleSpin();return}
  const ag=e.target.closest('[data-agrp]');if(ag){sfx('tick');if(tabId==='christmas')XMF=ag.dataset.agrp;else ARTF=ag.dataset.agrp;showTabItems(ART_ALL);return}
  if(e.target.closest('#followSync')){sfx('tick');const b=$('#followSync');b.textContent='Syncing…';b.disabled=true;const n0=(store.get('sp_follow',{items:[]}).items||[]).length;followedArtists(true).then(l=>{TABC.delete(tabKey('artists'));const d=l.length-n0;toast(FOLLOW_NEED?'Sign in to Spotify again to sync the artists you follow':d>0?`Synced: ${d} new artist${d>1?'s':''} (${l.length} followed)`:`Synced: ${l.length} followed artists`);if(tabId==='artists')loadTab('artists')});return}
  if(e.target.closest('#followSign')){sfx('tick');toast('Sign in to Spotify once more so GriffTunes can see the artists you follow');setTimeout(()=>spLogin(false),1200);return}
@@ -5518,6 +5701,8 @@ async function hostHandle(c,d){
   }
   // couch remote: Shuffle spins on the big screen, on the same tab (and genre chip) the phone is looking at
   if(d.t==='shuffle'){
+   // My Albums: the phone's Shuffle turns shuffle mode on or off
+   if(d.tab==='albums'){if(DECK.open&&!DECK.saver)closeDeck();if(attractOn)hideAttract();lastInput=Date.now();const was=SM.on;if(tabId!=='albums')await loadTab('albums');setTimeout(smToggle,350);reply({ok:true,sm:was?'off':'on'});return}
    if(SHUF.on){reply({ok:false,msg:'Already spinning'});return}
    if(DECK.open&&!DECK.saver)closeDeck();if(attractOn)hideAttract();lastInput=Date.now();
    const tab=SHUF_TABS.includes(d.tab)&&(d.tab!=='christmas'||S.xmas)?d.tab:'artists';if(typeof d.grp==='string'){if(tab==='christmas')XMF=d.grp;else if(tab==='artists')ARTF=d.grp}
