@@ -2,6 +2,15 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.48 — November 28, 2026
+
+- **GriffTunes Car: Playlists tab** (next to My Albums), with **Liked Songs** first and then your own and shared playlists. Like the jukebox, it leaves out other people's playlists, because Spotify won't let personal apps open them.
+  - A playlist's page lists its songs. **▶ Play in order** and tapping a song play the playlist itself in Spotify, from that song, at any length. **🎲 Shuffle** has GriffTunes deal up to 200 of its songs in a random order (so the coming-up list shows what's next).
+  - Liked Songs plays as a list of up to 200 songs (up to 500 are loaded).
+  - The playlist list is cached for a day; **Settings → Reload my albums and playlists** refreshes it.
+  - Needs Spotify's playlist permission, which the first sign-in didn't ask for. The Playlists tab shows **Sign in to Spotify again** once; no QR code or re-adding.
+- Lists other than playlists now hand Spotify up to 200 songs starting from the song you picked.
+
 ## 1.47.7 — November 28, 2026
 
 - The GriffTunes Car icon no longer has the three yellow speed lines behind the truck.

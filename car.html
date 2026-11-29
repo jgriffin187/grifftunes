@@ -201,12 +201,12 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 <body>
 <div id="app">
  <header><div class="logo">GriffTunes</div><span class="carTag">CAR</span><button class="gear" id="gearBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="#fff"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></header>
- <nav id="tabs"><button data-tab="albums" class="on">My Albums</button><button data-tab="countdown">Countdown</button><button data-tab="grad">Grad Year</button><button data-tab="radio">Radio</button></nav>
+ <nav id="tabs"><button data-tab="albums" class="on">My Albums</button><button data-tab="playlists">Playlists</button><button data-tab="countdown">Countdown</button><button data-tab="grad">Grad Year</button><button data-tab="radio">Radio</button></nav>
  <main id="view"></main>
 </div>
 <div id="mini" style="display:none"><img id="miniImg" alt=""><div class="m"><b id="miniT"></b><span id="miniA"></span></div><button class="ctl main" id="miniPlay" aria-label="Play or pause"></button><button class="ctl" id="miniNext" aria-label="Next song"></button><div class="bar"><i id="miniBar"></i></div></div>
 <div class="sheet" id="npSheet"><div class="sheetTop"><button data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></button><h4 id="npFrom">Now playing</h4></div><div class="sheetBody" id="npBody"></div></div>
-<div class="sheet" id="albSheet"><div class="sheetTop"><button data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></button><h4>Album</h4></div><div class="sheetBody" id="albBody"></div></div>
+<div class="sheet" id="albSheet"><div class="sheetTop"><button data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></button><h4 id="albKind">Album</h4></div><div class="sheetBody" id="albBody"></div></div>
 <div class="sheet" id="setSheet"><div class="sheetTop"><button data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></button><h4>Settings</h4></div><div class="sheetBody" id="setBody"></div></div>
 <div id="pick"></div>
 <div id="dlg"></div>
@@ -216,7 +216,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.47.7';
+const CAR_VERSION='1.48';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -274,7 +274,7 @@ function jukeboxSync(){
 
 /* ---------- Spotify sign-in (PKCE) and requests ---------- */
 const AUTH='https://accounts.spotify.com',REDIRECT=location.origin+location.pathname.replace(/[^/]*$/,'');
-const SCOPES='user-read-playback-state user-modify-playback-state user-library-read user-read-private';
+const SCOPES='user-read-playback-state user-modify-playback-state user-library-read user-read-private playlist-read-private playlist-read-collaborative';
 const b64url=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function randStr(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return b64url(a).slice(0,n)}
 let TOK=st.get('tok',null),refreshing=null;
@@ -289,7 +289,7 @@ async function tokenReq(p){
  const r=await fetch(AUTH+'/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(p)});
  const j=await r.json().catch(()=>({}));
  if(!r.ok){const e=new Error(j.error_description||j.error||'Sign-in error');e.code=j.error;throw e}
- TOK={access:j.access_token,refresh:j.refresh_token||(TOK&&TOK.refresh),exp:Date.now()+((j.expires_in||3600)-60)*1000};st.set('tok',TOK);return TOK;
+ TOK={access:j.access_token,refresh:j.refresh_token||(TOK&&TOK.refresh),exp:Date.now()+((j.expires_in||3600)-60)*1000,scope:j.scope||(TOK&&TOK.scope)||''};st.set('tok',TOK);return TOK;
 }
 async function handleCode(){
  const q=new URLSearchParams(location.search),back=()=>history.replaceState(null,'',location.pathname+(localStorage.getItem('car.link')||''));
@@ -427,12 +427,12 @@ async function phoneDevice(){
  return d.find(x=>x.type==='Smartphone'&&x.is_active)||d.find(x=>x.name===saved&&x.type==='Smartphone')||d.find(x=>x.type==='Smartphone')||null;
 }
 // list: tracks to play in order, starting at index i. from: what's playing, for the Now Playing screen.
-async function playList(list,i,from,skipCheck){
+async function playList(list,i,from,skipCheck,ctx){
  list=list.filter(t=>t&&t.uri&&!t.np);if(!list.length){toast('Nothing playable there','warn');return false}
  i=Math.max(0,Math.min(i||0,list.length-1));
  let dev;try{dev=await phoneDevice()}catch(e){toast(e.message,'warn');return false}
  if(!dev){
-  NOW.pending=()=>playList(list,i,from,skipCheck);
+  NOW.pending=()=>playList(list,i,from,skipCheck,ctx);
   const a=await ask('Open Spotify first','GriffTunes plays your music through the Spotify app on this phone. Open Spotify, then come back here and the music will start.',[{t:'Open Spotify',href:'spotify://'},{t:'Not now'}]);
   if(a!==0)NOW.pending=null;return false;
  }
@@ -441,10 +441,11 @@ async function playList(list,i,from,skipCheck){
   if(cur&&cur.is_playing&&cur.device&&cur.device.id!==dev.id){const a=await ask('Music is playing somewhere else',`Spotify is playing on ${cur.device.name}${cur.item?` (${cur.item.name})`:''}. Starting here stops it there.`,[{t:'Play in the car'},{t:'Cancel'}]);if(a!==0)return false}}catch(e){}}
  try{
   await api(`/me/player/shuffle?state=false&device_id=${dev.id}`,{method:'PUT',now:true}).catch(()=>{});
-  await api(`/me/player/play?device_id=${dev.id}`,{method:'PUT',now:true,body:{uris:list.map(t=>t.uri),offset:{position:i}}});
+  // a playlist plays as itself (any length); everything else is handed over as a list of up to 200 songs
+  await api(`/me/player/play?device_id=${dev.id}`,{method:'PUT',now:true,body:ctx?{context_uri:ctx,offset:{uri:list[i].uri}}:{uris:list.slice(i,i+200).map(t=>t.uri),offset:{position:0}}});
   api(`/me/player/repeat?state=off&device_id=${dev.id}`,{method:'PUT',now:true}).catch(()=>{});
  }catch(e){
-  if(e.status===404){NOW.pending=()=>playList(list,i,from,true);const a=await ask('Spotify is asleep','Open the Spotify app on this phone for a moment, then come back here.',[{t:'Open Spotify',href:'spotify://'},{t:'Not now'}]);if(a!==0)NOW.pending=null;return false}
+  if(e.status===404){NOW.pending=()=>playList(list,i,from,true,ctx);const a=await ask('Spotify is asleep','Open the Spotify app on this phone for a moment, then come back here.',[{t:'Open Spotify',href:'spotify://'},{t:'Not now'}]);if(a!==0)NOW.pending=null;return false}
   toast("Couldn't start the music: "+e.message,'warn');return false;
  }
  NOW.list=list;NOW.from=from||'';NOW.dev=dev.id;NOW.item=list[i];NOW.playing=true;NOW.pos=0;NOW.dur=list[i].duration||0;NOW.at=performance.now();
@@ -508,7 +509,7 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');i
 function render(){
  $$('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));
  const v=$('#view');v.scrollTop=0;
- if(TAB==='albums')renderAlbums();else if(TAB==='countdown')renderCountdown();else if(TAB==='grad')renderGrad();else renderRadio();
+ if(TAB==='albums')renderAlbums();else if(TAB==='playlists')renderPlaylists();else if(TAB==='countdown')renderCountdown();else if(TAB==='grad')renderGrad();else renderRadio();
 }
 const spinner=t=>`<div class="loading"><div class="spin"></div>${esc(t)}</div>`;
 
@@ -546,7 +547,7 @@ $('#view').addEventListener('click',e=>{
 });
 addEventListener('resize',()=>layoutFlow());
 function openAlbum(a){
- if(!a)return;
+ if(!a)return;$('#albKind').textContent='Album';
  $('#albBody').innerHTML=`<div class="albHead"><img src="${esc(a.img)}" alt=""><div><b>${esc(a.name)}</b><span>${esc(a.artist)}</span><span style="font-size:13px;color:var(--faint)">${a.tracks.length} songs</span></div></div>
   <button class="bigBtn" id="albPlay">▶ Play the album</button><div>${a.tracks.map((t,i)=>`<div class="tr${t.np?' np':''}" data-ti="${i}"><i>${i+1}</i><b>${esc(t.name)}</b><em>${fmt(t.duration)}</em></div>`).join('')}</div>`;
  $('#albBody').onclick=async e=>{
@@ -601,6 +602,67 @@ async function pickShow(a,win){
   if(cur>=0)S[cur].classList.remove('hot');S[nx].classList.add('hot');cur=nx;await sleep(55+Math.pow(k/(M-1),2.4)*230)}
  S[wi].classList.add('hot','win');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
  await sleep(600);
+}
+
+/* ---------- Playlists tab: your own (and shared) playlists plus Liked Songs ---------- */
+const LIKED_IMG='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f2bff"/><stop offset="1" stop-color="#22e4ff"/></linearGradient></defs><rect width="300" height="300" fill="url(#g)"/><path d="M150 228s-78-46-78-100a42 42 0 0 1 78-22 42 42 0 0 1 78 22c0 54-78 100-78 100z" fill="#fff"/></svg>');
+const PL_IMG='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2bd6"/><stop offset="1" stop-color="#6a2bff"/></linearGradient></defs><rect width="300" height="300" fill="url(#g)"/><path d="M120 90v100a26 26 0 1 1-14-23V96l86-16v92a26 26 0 1 1-14-23V98z" fill="#fff"/></svg>');
+const PL={list:null,loading:null,tracks:new Map()};
+const plScopeOK=()=>!!TOK&&/playlist-read-private/.test(TOK.scope||'');
+async function playlists(force){
+ const c=st.get('pls',null);
+ if(!force&&c&&c.list&&Date.now()-c.at<864e5)return PL.list=c.list;
+ if(PL.loading)return PL.loading;
+ PL.loading=(async()=>{
+  const me=await api('/me');let out=[],p='/me/playlists?limit=50';
+  while(p&&out.length<1000){const j=await api(p);out=out.concat((j&&j.items)||[]);p=j&&j.next?String(j.next).replace('https://api.spotify.com/v1',''):null}
+  // Spotify only lets personal apps open playlists you own or share, so the others are left out
+  const list=out.filter(x=>x&&x.id&&((x.owner&&x.owner.id===me.id)||x.collaborative)).map(x=>{const img=(x.images||[]).find(i=>i.width>=250&&i.width<=700)||(x.images||[])[0];
+   return{id:x.id,uri:x.uri,name:x.name,sub:((x.tracks||x.items||{}).total||0)+' songs',img:img?img.url:''}});
+  const all=[{id:'liked',uri:'',name:'Liked Songs',sub:'Your saved songs',img:LIKED_IMG}].concat(list);
+  st.set('pls',{at:Date.now(),list:all});return PL.list=all;
+ })().catch(e=>{if(c&&c.list)return PL.list=c.list;throw e}).finally(()=>{PL.loading=null});
+ return PL.loading;
+}
+async function plTracks(pl){
+ const hit=PL.tracks.get(pl.id);if(hit&&Date.now()-hit.at<10*60e3)return hit.list;
+ let out=[],p=pl.id==='liked'?'/me/tracks?limit=50&market=from_token':`/playlists/${pl.id}/items?limit=100&market=from_token`;
+ const cap=pl.id==='liked'?500:1000;
+ while(p&&out.length<cap){const j=await api(p);out=out.concat((j&&j.items)||[]);p=j&&j.next?String(j.next).replace('https://api.spotify.com/v1',''):null}
+ const list=out.map(e=>e&&(e.item||e.track)).filter(t=>t&&t.id&&t.uri&&/^spotify:track:/.test(t.uri)&&!t.is_local).map(t=>{const img=(t.album&&t.album.images||[]).find(i=>i.width>=250&&i.width<=700)||(t.album&&t.album.images||[])[0];
+  return{id:t.id,uri:t.uri,name:t.name,artist:(t.artists||[]).map(a=>a.name).join(', '),album:t.album&&t.album.name,img:img?img.url:'',duration:t.duration_ms,np:t.is_playable===false||undefined}});
+ PL.tracks.set(pl.id,{at:Date.now(),list});return list;
+}
+async function renderPlaylists(){
+ const v=$('#view');
+ if(!plScopeOK()){v.innerHTML=`<div class="loading">GriffTunes Car needs one more Spotify permission to see your playlists.<br><br><button class="btn pri" id="plLogin" style="width:100%;max-width:320px;margin:0 auto">Sign in to Spotify again</button><br><small>Just this once: no QR code, and nothing else changes.</small></div>`;return}
+ if(!PL.list)v.innerHTML=spinner('Loading your playlists…');
+ let list;try{list=await playlists()}catch(e){if(TAB==='playlists')v.innerHTML=`<div class="loading">Couldn't load your playlists<br><small>${esc(e.message)}</small></div>`;return}
+ if(TAB!=='playlists')return;
+ v.innerHTML=`<div class="secH">Your playlists <small>${list.length-1}</small></div><div class="grid">${list.map((a,i)=>`<div class="tile" data-pi="${i}"><img src="${esc(a.img||PL_IMG)}" alt="" loading="lazy"><b>${esc(a.name)}</b><span>${esc(a.sub)}</span></div>`).join('')}</div>`;
+}
+$('#view').addEventListener('click',e=>{
+ if(TAB!=='playlists')return;
+ if(e.target.closest('#plLogin')){login();return}
+ const t=e.target.closest('[data-pi]');if(t)openPlaylist(PL.list[+t.dataset.pi]);
+});
+async function openPlaylist(pl){
+ if(!pl)return;$('#albKind').textContent='Playlist';
+ const body=$('#albBody');body.onclick=null;
+ body.innerHTML=`<div class="albHead"><img src="${esc(pl.img||PL_IMG)}" alt=""><div><b>${esc(pl.name)}</b><span>${esc(pl.sub)}</span></div></div>${spinner('Loading the songs…')}`;
+ body.scrollTop=0;openSheet('#albSheet');
+ let tr;try{tr=await plTracks(pl)}catch(e){body.innerHTML+=`<p class="note">Couldn't load the songs: ${esc(e.message)}</p>`;return}
+ const ok=tr.filter(t=>!t.np);
+ body.innerHTML=`<div class="albHead"><img src="${esc(pl.img||PL_IMG)}" alt=""><div><b>${esc(pl.name)}</b><span>${tr.length} songs</span></div></div>
+  <button class="bigBtn gold" id="plShuf"${ok.length?'':' disabled'}>🎲 Shuffle</button><button class="bigBtn" id="plPlay" style="margin-top:4px"${ok.length?'':' disabled'}>▶ Play in order</button>
+  <div>${tr.map((t,i)=>`<div class="tr${t.np?' np':''}" data-ti="${i}"><i>${i+1}</i><b>${esc(t.name)}<span style="display:block;font-size:12.5px;font-weight:500;color:var(--faint);overflow:hidden;text-overflow:ellipsis">${esc(t.artist)}</span></b><em>${fmt(t.duration)}</em></div>`).join('')}</div>`;
+ const ctx=pl.id==='liked'?null:pl.uri,done=ok2=>{if(ok2)$('#albSheet').classList.remove('open')};
+ body.onclick=async e=>{
+  // Shuffle: GriffTunes deals the whole playlist (up to 200 songs) in a random order, so the coming-up list shows what's next
+  if(e.target.closest('#plShuf')){done(await playList(shuffle(ok.slice()).slice(0,200).map(t=>Object.assign({},t,{tag:pl.name})),0,'Shuffle · '+pl.name));return}
+  if(e.target.closest('#plPlay')){done(await playList(ok.map(t=>Object.assign({},t,{tag:pl.name})),0,pl.name,false,ctx));return}
+  const r=e.target.closest('[data-ti]');if(r){const t=tr[+r.dataset.ti];const i=ok.indexOf(t);if(i<0)return;done(await playList(ok.map(x=>Object.assign({},x,{tag:pl.name})),i,pl.name,false,ctx))}
+ };
 }
 
 /* ---------- Countdown tab ---------- */
@@ -725,15 +787,15 @@ function renderSettings(){
   <h5>Song library</h5><p>${LIB.map?LIB.map.size.toLocaleString()+' songs. ':''}${at?`Copied from the jukebox ${ago<1?'within the last hour':ago<48?ago+' hours ago':Math.round(ago/24)+' days ago'} (${(st.get('syncN',0)).toLocaleString()} of the jukebox's own finds).`:'Not copied from the jukebox yet.'} It refreshes by itself once a day when the jukebox can be reached.</p>
   <button class="btn" id="setSync">Copy from the jukebox now</button>
   <h5>Spotify</h5><p>Music plays through the Spotify app on this phone${st.get('devName','')?` (${esc(st.get('devName',''))})`:''}. Keep Spotify's Shuffle off; GriffTunes turns it off when it starts a list.</p>
-  <button class="btn" id="setAlb">Reload my albums</button><button class="btn" id="setOut">Sign out of Spotify</button>
+  <button class="btn" id="setAlb">Reload my albums and playlists</button><button class="btn" id="setOut">Sign out of Spotify</button>
   <h5>About</h5><button class="btn" id="setUpd">Check for updates</button><p>GriffTunes Car ${CAR_VERSION}. Each pick hands Spotify a list (25 shuffled songs, a whole album, or a countdown), so the music keeps going with the phone locked, in Maps, or with the steering-wheel buttons. GriffTunes Car never uses Spotify search.</p></div>`;
 }
 $('#gearBtn').onclick=()=>{renderSettings();openSheet('#setSheet')};
 $('#setBody').addEventListener('click',async e=>{
  if(e.target.closest('#setUpd')){e.target.textContent='Checking…';if(!await checkUpdate(true)){toast(`You have the newest version (${CAR_VERSION})`);renderSettings()}return}
  if(e.target.closest('#setSync')){e.target.textContent='Connecting to the jukebox…';try{const r=await jukeboxSync();await libLoad();toast(`Library copied · ${(r.lib||[]).length.toLocaleString()} songs from the jukebox`)}catch(er){toast(er.message,'warn')}renderSettings();return}
- if(e.target.closest('#setAlb')){e.target.textContent='Loading…';try{await albums(true);toast('Albums reloaded');if(TAB==='albums')render()}catch(er){toast(er.message,'warn')}renderSettings();return}
- if(e.target.closest('#setOut')){const a=await ask('Sign out of Spotify?','GriffTunes Car will ask you to sign in again.',[{t:'Sign out'},{t:'Cancel'}]);if(a===0){TOK=null;st.del('tok');st.del('albums');$('#setSheet').classList.remove('open');showSetup()}}
+ if(e.target.closest('#setAlb')){e.target.textContent='Loading…';try{await albums(true);if(plScopeOK()){st.del('pls');PL.list=null;PL.tracks.clear();await playlists(true)}toast('Albums and playlists reloaded');if(TAB==='albums'||TAB==='playlists')render()}catch(er){toast(er.message,'warn')}renderSettings();return}
+ if(e.target.closest('#setOut')){const a=await ask('Sign out of Spotify?','GriffTunes Car will ask you to sign in again.',[{t:'Sign out'},{t:'Cancel'}]);if(a===0){TOK=null;st.del('tok');st.del('albums');st.del('pls');$('#setSheet').classList.remove('open');showSetup()}}
 });
 
 /* ---------- first run: link → jukebox → Spotify ---------- */
