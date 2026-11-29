@@ -48,6 +48,7 @@ If the repo name or account changes, the address changes too, and the Spotify Re
 | **Writing key** (Gemini) | the same Setup panel | aistudio.google.com → Get API key. You can leave it empty to use the voice key. |
 | **Hue bridge** | Settings → Lights → Philips Hue lights | Press the bridge's link button when asked. |
 | **Couch Remote / owner link** | Settings → Jukebox → Guests' phones | A new jukebox makes a new owner link and QR code. Re-scan it on your phone and keep it private. |
+| **GriffTunes Car link** | Settings → Jukebox → Couch remote for your phone… → 🚗 GriffTunes Car | Uses the same owner code. Scan it on the phone at home with GriffTunes open on the jukebox (the phone copies the Spotify Client ID and the song library), add it to the Home Screen, then sign in to Spotify on the phone. |
 | **Firebase Storage bucket** | DJ Griff → Setup | The bucket name, e.g. `grifftunes-dj.firebasestorage.app`, comes from console.firebase.google.com → Storage. Needed so the WiiM can play DJ Griff's clips. |
 
 **Spotify warning:** blocks apply to the **whole Spotify account**, and a new Client ID doesn't get around them. After a restore, never bulk-look-up songs. The library in the backup file means GriffTunes doesn't need to search again; let the overnight finder go slowly.

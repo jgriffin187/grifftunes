@@ -2,6 +2,22 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.47 — November 28, 2026
+
+- **GriffTunes Car** (`car.html`): GriffTunes on Josh's iPhone in the car, with its own home-screen icon. GriffTunes picks the songs and the Spotify app on the phone plays them, so the sound goes to the car over Bluetooth like any Spotify music.
+  - **Keeps playing when the phone is locked:** every pick hands Spotify a whole list at once (25 shuffled songs, a whole album, or a countdown in order), so the music keeps going with the screen off, in Maps, or with the steering-wheel buttons. Starting something new replaces the list. GriffTunes turns Spotify's own Shuffle and Repeat off when it starts a list.
+  - **Tabs like the jukebox:**
+    - **My Albums:** a cover flow, all albums in a grid, and an album page (play the album or start from any song). **🎲 Shuffle my albums** runs a quick (about 3 s) title-card pick, then plays 25 songs, each from a different album, with no repeats until most songs have played.
+    - **Countdown:** Hot 100 (by year), Country, Dance, and Christmas (November to January 10), with covers and ▲▼/NEW badges. Count down from the bottom or from any song.
+    - **Grad Year:** a class-year picker and the 40-song senior-year countdown.
+    - **Radio:** the six decade stations, 25 songs per tap, skipping the last 300 that station played.
+  - **Mini player and Now Playing:** play/pause, next and previous, plus the coming-up list from the list GriffTunes handed Spotify (read from Spotify every 5 s while the app is open).
+  - **Setup:** the jukebox's couch-remote QR screen has a new **🚗 GriffTunes Car** button with its own code (`car.html?remote=…&owner=…`, the same private owner code). On first open at home, the phone asks the jukebox (new owner-only `carSetup` message) for the Spotify Client ID and the songs the jukebox has found that aren't in the public `song-library.json`. It keeps them in IndexedDB and refreshes them once a day when the jukebox can be reached. Then you sign in to Spotify on the phone (PKCE). The sign-in returns to the jukebox's own address, which Spotify already allows, with `state=car`, and index.html sends it straight on to car.html, so nothing changes in the Spotify developer dashboard.
+  - **Spotify-friendly:** no Spotify search ever; chart songs the library hasn't found are skipped and shown dimmed. My Albums is one request per 50 albums (song lists come with them, cached a day). Covers for chart songs come from Spotify's public embed info, which isn't counted against the quota.
+  - **One account, one place:** if Spotify is playing somewhere else (the basement), it asks before starting in the car. The jukebox already steps aside when its music moves to another device.
+  - If the Spotify app isn't open, GriffTunes Car asks you to open it and starts the music when you come back.
+- The service worker keeps car.html's offline copy separate from the jukebox page's.
+
 ## 1.46 — November 28, 2026
 
 - **Shuffle mode on My Albums.** Shuffle on My Albums is now a switch (it glows and reads **Shuffle ON**). Each pick is a little show: the carousel spins and lands on a random album, the album's songs come up on a jukebox title card (red-and-cream title strips numbered A1, A2…, chasing marquee bulbs, a spinning record peeking out behind the cover), a lit cursor hops between the songs, slows down and clicks onto one, which gets a NOW PLAYING stamp and confetti, and it plays. When the song ends, it all runs again. About 7–8 seconds from spin to music (about 5 when you're on another tab, where only the title card shows).

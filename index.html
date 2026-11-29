@@ -11,6 +11,8 @@
 // and an iPhone icon that still opens plain "./" is sent back to the remote link it was saved from.
 (()=>{
  const q=location.search,remote=/[?&]remote=/.test(q),dir=location.pathname.replace(/[^/]*$/,'');
+ // GriffTunes Car signs in to Spotify with this page's address (the one Spotify already knows): send it straight back to the car page
+ if(/[?&]state=car(&|$)/.test(q)&&/[?&](code|error)=/.test(q)){location.replace(dir+'car.html'+q);return}
  if(remote){
   try{document.cookie='gt_remote='+encodeURIComponent(q)+';max-age=31536000;path='+dir+';SameSite=Lax'}catch(e){}
   try{localStorage.setItem('jbx.remote_link',q)}catch(e){}
@@ -1755,7 +1757,7 @@ html.remote .modesBtn{height:44px;padding:0 14px 0 10px;font-size:12px}
  <h2 class="qrTitle" id="qrTitle">Scan to pick songs</h2>
  <p class="qrSub" id="qrSub">Point your phone's camera here. No app or login needed.</p>
  <div class="qrStatus" id="qrStatus"><i></i><span>Starting phone link…</span></div>
- <div class="btnRow center"><button class="btn" id="qrCopy">Copy link</button><button class="btn" id="qrNew">New code</button></div>
+ <div class="btnRow center"><button class="btn" id="qrCopy">Copy link</button><button class="btn" id="qrNew">New code</button><button class="btn" id="qrCar" style="display:none">🚗 GriffTunes Car</button></div>
 </div></div>
 
 <div class="modal about" id="aboutModal"><div class="sheet card">
@@ -5056,7 +5058,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.46';
+const GT_VERSION='1.47';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -5662,10 +5664,13 @@ async function hostHandle(c,d){
   return;
  }
  if(d.t==='ping'){reply({ok:true});return}
- const OWNER_ONLY=['play','skip','qdel','qclear','devices','transfer','deck','lyrics','power','shuffle','reload','spcheck','mode'];
+ const OWNER_ONLY=['play','skip','qdel','qclear','devices','transfer','deck','lyrics','power','shuffle','reload','spcheck','mode','carSetup'];
  if(OWNER_ONLY.includes(d.t)&&!c.owner){sendTo(c,{t:'error',id:d.id,msg:'Only the couch remote can do that'});return}
  try{
   if(d.t==='play'){await togglePlay();hostSync();reply({ok:true});return}
+  // GriffTunes Car (car.html, owner link): the Spotify Client ID and the songs this jukebox found that the public library file doesn't have
+  if(d.t==='carSetup'){await libLoad();const lib=[];for(const[k,e]of LIB.map){if(e&&e.t&&e.t.id&&!e.shared)lib.push([k,e.t.id,e.t.name||'',e.t.artist||'',e.t.album||'',e.t.img||'',e.t.duration||0])}
+   reply({ok:true,clientId:S.clientId||'',lib});toast(`🚗 GriffTunes Car copied the song library (${lib.length.toLocaleString()} songs)`);return}
   // couch remote: reload GriffTunes on the jukebox (the music keeps playing on the speaker and is picked back up; the queue is saved)
   // couch remote: check Spotify search once (at most every 10 minutes, so checking never adds to a block)
   if(d.t==='spcheck'){
@@ -5819,21 +5824,25 @@ function qrSvg(text){
  const finder=(x,y)=>`<rect x="${x+.5}" y="${y+.5}" width="6" height="6" rx="1.9" fill="none" stroke="url(#qg)" stroke-width="1"/><rect x="${x+2}" y="${y+2}" width="3" height="3" rx=".9" fill="url(#qg)"/>`;
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="geometricPrecision" role="img" aria-label="QR code to add songs from your phone"><defs><linearGradient id="qg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${n}" y2="${n}"><stop offset="0" stop-color="#6d28d9"/><stop offset=".5" stop-color="#be185d"/><stop offset="1" stop-color="#0e7490"/></linearGradient><linearGradient id="qt" gradientUnits="userSpaceOnUse" x1="${ls}" y1="0" x2="${ls+L}" y2="0"><stop offset="0" stop-color="#ff4fd8"/><stop offset="1" stop-color="#3ee8ff"/></linearGradient></defs><g fill="url(#qg)">${dots}</g>${finder(0,0)}${finder(n-7,0)}${finder(0,n-7)}<rect x="${ls}" y="${ls}" width="${L}" height="${L}" rx="${L*.24}" fill="#0b0716" stroke="url(#qg)" stroke-width=".35"/><text x="${n/2}" y="${n/2-L*.06}" text-anchor="middle" font-family="Bungee,Arial Black,sans-serif" font-size="${L*.27}" fill="url(#qt)">GRIFF</text><text x="${n/2}" y="${n/2+L*.24}" text-anchor="middle" font-family="Bungee,Arial Black,sans-serif" font-size="${L*.27}" fill="url(#qt)">TUNES</text></svg>`;
 }
-const QRM={owner:false};
+const QRM={owner:false,car:false};
+const carURL=()=>location.origin+location.pathname.replace(/index\.html$/i,'').replace(/\/?$/,'/')+'car.html?remote='+roomCode()+'&owner='+ownerKey();
+const qrURL=()=>QRM.car?carURL():QRM.owner?ownerURL():remoteURL();
 async function openQR(owner){
- QRM.owner=owner===true;
- $('#qrTitle').textContent=QRM.owner?'Couch remote':'Scan to pick songs';
- $('#qrSub').textContent=QRM.owner?'Scan with your own phone, then Share → Add to Home Screen. It plays for free and controls everything, so keep this code private.':"Point your phone's camera here. No app or login needed.";
+ QRM.car=owner==='car';QRM.owner=owner===true||QRM.car;
+ const cb=$('#qrCar');cb.style.display=QRM.owner?'':'none';cb.textContent=QRM.car?'📱 Couch remote':'🚗 GriffTunes Car';
+ $('#qrTitle').textContent=QRM.car?'GriffTunes Car':QRM.owner?'Couch remote':'Scan to pick songs';
+ $('#qrSub').textContent=QRM.car?'Scan with your phone at home (with this screen open), then in Safari, Share → Add to Home Screen. It plays My Albums shuffle, the countdowns, Grad Year and radio through the Spotify app in the car. Keep this code private.':QRM.owner?'Scan with your own phone, then Share → Add to Home Screen. It plays for free and controls everything, so keep this code private.':"Point your phone's camera here. No app or login needed.";
  sfx('tick');$('#qrLogo').textContent=S.name;openModal($('#qrModal'));updateQrStatus();
  const card=$('#qrCard');card.textContent='Loading…';
  if(!S.phones){card.textContent='Phone requests are off';return}
  startHost();
- try{await loadLib(QR_URLS,()=>typeof window.qrcode==='function');card.innerHTML=qrSvg(QRM.owner?ownerURL():remoteURL())}
+ try{await loadLib(QR_URLS,()=>typeof window.qrcode==='function');card.innerHTML=qrSvg(qrURL())}
  catch(e){card.textContent="Couldn't draw the QR code. Check the internet connection."}
 }
 $('#phoneBtn').onclick=()=>openQR();$('#qrMini').onclick=()=>openQR();
-$('#qrCopy').onclick=async()=>{const u=QRM.owner?ownerURL():remoteURL();try{await navigator.clipboard.writeText(u);toast('Link copied')}catch(e){toast(u,'warn')}};
-$('#qrNew').onclick=()=>{if(QRM.owner){store.del('owner_key');HOST.conns.forEach(c=>{if(c.owner){c.owner=false;sendTo(c,{t:'oldOwner'});sendTo(c,hostState(c))}});openQR(true);toast('New couch remote code. The old one no longer has owner controls.');return}store.set('room',genRoom());stopHost();startHost();openQR();toast('New code made. Old QR codes no longer work.')};
+$('#qrCar').onclick=()=>openQR(QRM.car?true:'car');
+$('#qrCopy').onclick=async()=>{const u=qrURL();try{await navigator.clipboard.writeText(u);toast('Link copied')}catch(e){toast(u,'warn')}};
+$('#qrNew').onclick=()=>{if(QRM.owner){store.del('owner_key');HOST.conns.forEach(c=>{if(c.owner){c.owner=false;sendTo(c,{t:'oldOwner'});sendTo(c,hostState(c))}});openQR(QRM.car?'car':true);toast('New couch remote code. The old one (and the old GriffTunes Car link) no longer has owner controls.');return}store.set('room',genRoom());stopHost();startHost();openQR();toast('New code made. Old QR codes no longer work.')};
 
 /* ---------- Guest mode (phone that scanned the QR) ---------- */
 const RM={conn:null,peer:null,pending:new Map(),seq:0,tabsLoaded:false,retry:null,owner:false,ownerKey:new URLSearchParams(location.search).get('owner')||'',oldWarned:false};
