@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.47.1 — November 28, 2026
+
+- GriffTunes Car: the My Albums grid fits the phone again. Long album names were stretching the three columns far wider than the screen, which pushed the cover flow and the grid off the edges.
+
 ## 1.47 — November 28, 2026
 
 - **GriffTunes Car** (`car.html`): GriffTunes on Josh's iPhone in the car, with its own home-screen icon. GriffTunes picks the songs and the Spotify app on the phone plays them, so the sound goes to the car over Bluetooth like any Spotify music.
