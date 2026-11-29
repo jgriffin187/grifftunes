@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.47.5 — November 28, 2026
+
+- The GriffTunes Car icon's car is now a neon kei truck: a boxy cab-over cab, a short flatbed with low rails and a headache rack, and small wheels.
+
 ## 1.47.4 — November 28, 2026
 
 - GriffTunes Car has its own icon: the neon GT on the brick wall, with an amber neon car driving over a dashed pink road line (`car-touch-icon.png` 180 px, `car-icon-512.png`; the source is `scripts/car-icon.svg.html`). iPhone only picks up a new icon when the app is added to the Home Screen again.
