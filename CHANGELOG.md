@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.47.2 — November 28, 2026
+
+- GriffTunes Car updates itself. A home-screen app has no reload button, and GitHub Pages lets the phone keep an old copy of the page for up to 10 minutes. Now, when GriffTunes Car opens or comes back to the screen (at most once a minute), it fetches the newest `car.html`, skipping the saved copy. If the version changed, it shows "Updating GriffTunes Car…" and reloads. Settings also has a **Check for updates** button.
+
 ## 1.47.1 — November 28, 2026
 
 - GriffTunes Car: the My Albums grid fits the phone again. Long album names were stretching the three columns far wider than the screen, which pushed the cover flow and the grid off the edges.

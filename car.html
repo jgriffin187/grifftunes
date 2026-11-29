@@ -216,7 +216,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.47.1';
+const CAR_VERSION='1.47.2';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -706,6 +706,18 @@ $('#view').addEventListener('click',async e=>{
  renderRadio();
 });
 
+/* ---------- updates: the phone checks for a newer GriffTunes Car when it opens or comes back ---------- */
+// GitHub Pages lets browsers keep a page for 10 minutes, and a home-screen app has no reload button, so GriffTunes Car
+// asks for the newest copy itself (skipping the saved one) and reloads when the version has changed.
+let updAt=0;
+async function checkUpdate(force){
+ if(!force&&Date.now()-updAt<60e3)return false;updAt=Date.now();
+ try{const r=await fetch('car.html',{cache:'reload'});if(!r.ok)return false;const m=(await r.text()).match(/CAR_VERSION='([^']+)'/);
+  if(m&&m[1]!==CAR_VERSION){if(PK.on)return false;toast('Updating GriffTunes Car…');setTimeout(()=>location.reload(),600);return true}}catch(e){}
+ return false;
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+
 /* ---------- settings ---------- */
 function renderSettings(){
  const at=st.get('syncAt',0),ago=at?Math.round((Date.now()-at)/36e5):null;
@@ -714,10 +726,11 @@ function renderSettings(){
   <button class="btn" id="setSync">Copy from the jukebox now</button>
   <h5>Spotify</h5><p>Music plays through the Spotify app on this phone${st.get('devName','')?` (${esc(st.get('devName',''))})`:''}. Keep Spotify's Shuffle off; GriffTunes turns it off when it starts a list.</p>
   <button class="btn" id="setAlb">Reload my albums</button><button class="btn" id="setOut">Sign out of Spotify</button>
-  <h5>About</h5><p>GriffTunes Car ${CAR_VERSION}. Each pick hands Spotify a list (25 shuffled songs, a whole album, or a countdown), so the music keeps going with the phone locked, in Maps, or with the steering-wheel buttons. GriffTunes Car never uses Spotify search.</p></div>`;
+  <h5>About</h5><button class="btn" id="setUpd">Check for updates</button><p>GriffTunes Car ${CAR_VERSION}. Each pick hands Spotify a list (25 shuffled songs, a whole album, or a countdown), so the music keeps going with the phone locked, in Maps, or with the steering-wheel buttons. GriffTunes Car never uses Spotify search.</p></div>`;
 }
 $('#gearBtn').onclick=()=>{renderSettings();openSheet('#setSheet')};
 $('#setBody').addEventListener('click',async e=>{
+ if(e.target.closest('#setUpd')){e.target.textContent='Checking…';if(!await checkUpdate(true)){toast(`You have the newest version (${CAR_VERSION})`);renderSettings()}return}
  if(e.target.closest('#setSync')){e.target.textContent='Connecting to the jukebox…';try{const r=await jukeboxSync();await libLoad();toast(`Library copied · ${(r.lib||[]).length.toLocaleString()} songs from the jukebox`)}catch(er){toast(er.message,'warn')}renderSettings();return}
  if(e.target.closest('#setAlb')){e.target.textContent='Loading…';try{await albums(true);toast('Albums reloaded');if(TAB==='albums')render()}catch(er){toast(er.message,'warn')}renderSettings();return}
  if(e.target.closest('#setOut')){const a=await ask('Sign out of Spotify?','GriffTunes Car will ask you to sign in again.',[{t:'Sign out'},{t:'Cancel'}]);if(a===0){TOK=null;st.del('tok');st.del('albums');$('#setSheet').classList.remove('open');showSetup()}}
@@ -737,7 +750,7 @@ let started=false;
 function start(){
  if(started)return;started=true;
  if(NOW.list.length&&!NOW.item)NOW.item=null;
- render();poll();
+ render();poll();setTimeout(checkUpdate,3000);
  // refresh the library copy once a day (quietly; it only works when the jukebox can be reached)
  if(Date.now()-st.get('syncAt',0)>864e5)setTimeout(()=>jukeboxSync().then(()=>libLoad()).catch(()=>{}),4000);
 }
