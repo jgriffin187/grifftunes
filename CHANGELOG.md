@@ -2,6 +2,13 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.49 — November 28, 2026
+
+- **GriffTunes Car: Artists tab**, like the jukebox's: your most played artists, then the ones you follow, under the chips Most played / Pop / Country / Hip Hop / Rock / Other (`artist-genres.json`). The list is cached a day; Settings → Reload refreshes it.
+  - An artist's page has **▶ Play the hits** and **🎲 Shuffle the hits**, your saved albums by them, their albums (newest first, with Deluxe/Remaster copies folded together; tap one to open and play it) and the hits list (tap a song to play from there).
+  - **No Spotify search for the hits:** first the Greatest Hits the jukebox has looked up for that artist (the jukebox now sends them in `carSetup` from its saved lists), then the artist's songs in the song library, biggest Hot 100 hits first. An artist with no saved hits on the jukebox and no chart songs shows just their albums, with a tip to open them on the jukebox once and copy again.
+  - Uses the top/followed-artists permission from the 1.48.1 sign-in.
+
 ## 1.48.1 — November 28, 2026
 
 - **GriffTunes Car has all 16 of the jukebox's radio stations** (same names and FM numbers), still with no Spotify search:

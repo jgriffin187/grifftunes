@@ -201,7 +201,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 <body>
 <div id="app">
  <header><div class="logo">GriffTunes</div><span class="carTag">CAR</span><button class="gear" id="gearBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="#fff"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></header>
- <nav id="tabs"><button data-tab="albums" class="on">My Albums</button><button data-tab="playlists">Playlists</button><button data-tab="countdown">Countdown</button><button data-tab="grad">Grad Year</button><button data-tab="radio">Radio</button></nav>
+ <nav id="tabs"><button data-tab="albums" class="on">My Albums</button><button data-tab="playlists">Playlists</button><button data-tab="artists">Artists</button><button data-tab="countdown">Countdown</button><button data-tab="grad">Grad Year</button><button data-tab="radio">Radio</button></nav>
  <main id="view"></main>
 </div>
 <div id="mini" style="display:none"><img id="miniImg" alt=""><div class="m"><b id="miniT"></b><span id="miniA"></span></div><button class="ctl main" id="miniPlay" aria-label="Play or pause"></button><button class="ctl" id="miniNext" aria-label="Next song"></button><div class="bar"><i id="miniBar"></i></div></div>
@@ -216,7 +216,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.48.1';
+const CAR_VERSION='1.49';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -266,6 +266,7 @@ function jukeboxSync(){
    if(r.clientId&&r.clientId!==st.get('clientId','')){if(st.get('clientId','')){st.del('tok');TOK=null}st.set('clientId',r.clientId)}
    if(Array.isArray(r.lib)){await kvSet('extra',r.lib);LIB.map=null;LIB.ready=null}
    if(r.crew&&typeof r.crew==='object')await kvSet('crew',r.crew);
+   if(r.hits&&typeof r.hits==='object')await kvSet('hits',r.hits);
    st.set('syncAt',Date.now());st.set('syncN',(r.lib||[]).length);
    return r;
   }finally{try{peer.destroy()}catch(e){}}
@@ -401,6 +402,8 @@ function ybRows(H,y){
 const ybRange=H=>{const W=Object.keys(H.weeks);const last=W.reduce((a,b)=>a>b?a:b,'2026-06-30');let max=+last.slice(0,4);if(last.slice(5)<'06-15')max--;return[1959,max]};
 
 /* ---------- My Albums ---------- */
+function albFrom(a){const img=(a.images||[]).find(i=>i.width>=250&&i.width<=700)||(a.images||[])[0],art=(a.artists||[]).map(x=>x.name).join(', ');
+ return{id:a.id,name:a.name,artist:art,img:img?img.url:'',tracks:((a.tracks&&a.tracks.items)||[]).filter(t=>t&&t.uri&&!t.is_local).map(t=>({id:t.id,uri:t.uri,name:t.name,artist:(t.artists||[]).map(x=>x.name).join(', ')||art,album:a.name,img:img?img.url:'',duration:t.duration_ms,np:t.is_playable===false||undefined}))}}
 const ALB={list:null,loading:null};
 async function albums(force){
  const c=st.get('albums',null);
@@ -409,8 +412,7 @@ async function albums(force){
  ALB.loading=(async()=>{
   let out=[],p='/me/albums?limit=50';
   while(p&&out.length<1000){const j=await api(p);out=out.concat((j&&j.items)||[]);p=j&&j.next?String(j.next).replace('https://api.spotify.com/v1',''):null}
-  const list=out.map(x=>x&&(x.album||x.item)).filter(a=>a&&a.id).map(a=>{const img=(a.images||[]).find(i=>i.width>=250&&i.width<=700)||(a.images||[])[0],art=(a.artists||[]).map(x=>x.name).join(', ');
-   return{id:a.id,name:a.name,artist:art,img:img?img.url:'',tracks:((a.tracks&&a.tracks.items)||[]).filter(t=>t&&t.uri&&!t.is_local).map(t=>({id:t.id,uri:t.uri,name:t.name,artist:(t.artists||[]).map(x=>x.name).join(', ')||art,album:a.name,img:img?img.url:'',duration:t.duration_ms,np:t.is_playable===false||undefined}))}});
+  const list=out.map(x=>x&&(x.album||x.item)).filter(a=>a&&a.id).map(albFrom);
   if(list.length){st.set('albums',{at:Date.now(),list});ALB.list=list}
   else if(c&&c.list)ALB.list=c.list;else ALB.list=[];
   return ALB.list;
@@ -510,7 +512,7 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');i
 function render(){
  $$('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));
  const v=$('#view');v.scrollTop=0;
- if(TAB==='albums')renderAlbums();else if(TAB==='playlists')renderPlaylists();else if(TAB==='countdown')renderCountdown();else if(TAB==='grad')renderGrad();else renderRadio();
+ if(TAB==='albums')renderAlbums();else if(TAB==='playlists')renderPlaylists();else if(TAB==='artists')renderArtists();else if(TAB==='countdown')renderCountdown();else if(TAB==='grad')renderGrad();else renderRadio();
 }
 const spinner=t=>`<div class="loading"><div class="spin"></div>${esc(t)}</div>`;
 
@@ -664,6 +666,97 @@ async function openPlaylist(pl){
   if(e.target.closest('#plPlay')){done(await playList(ok.map(t=>Object.assign({},t,{tag:pl.name})),0,pl.name,false,ctx));return}
   const r=e.target.closest('[data-ti]');if(r){const t=tr[+r.dataset.ti];const i=ok.indexOf(t);if(i<0)return;done(await playList(ok.map(x=>Object.assign({},x,{tag:pl.name})),i,pl.name,false,ctx))}
  };
+}
+
+/* ---------- Artists tab: your most played artists and the ones you follow, by genre ---------- */
+const ARTS={list:null,loading:null,grp:st.get('artGrp','top'),G:null,albs:new Map()};
+const AGRP=[['top','Most played'],['pop','Pop'],['country','Country'],['hiphop','Hip Hop'],['rock','Rock'],['other','Other']];
+const artFlat=n=>String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,'and').replace(/^the\s+/,'').replace(/[^a-z0-9$]/g,'');
+async function artGenres(){
+ if(ARTS.G)return ARTS.G;
+ try{const j=await fetchJSON('artist-genres.json');ARTS.G={byId:j.byId||{},byName:new Map()};for(const g of['pop','country','hiphop','rock'])(j[g]||[]).forEach(n=>ARTS.G.byName.set(n,g))}catch(e){return{byId:{},byName:new Map()}}
+ return ARTS.G;
+}
+const artImg=a=>{const im=(a.images||[]).find(i=>i.width>=160&&i.width<=700)||(a.images||[])[0];return im?im.url:''};
+async function artistsList(force){
+ const c=st.get('arts',null);
+ if(!force&&c&&c.list&&Date.now()-c.at<864e5)return ARTS.list=c.list;
+ if(ARTS.loading)return ARTS.loading;
+ ARTS.loading=(async()=>{
+  const[top,G]=await Promise.all([api('/me/top/artists?limit=30&time_range=medium_term'),artGenres()]);
+  const seen=new Set(),out=((top&&top.items)||[]).filter(Boolean).map(x=>{seen.add(x.id);return{id:x.id,name:x.name,img:artImg(x),grp:'top'}});
+  const fol=[];let p='/me/following?type=artist&limit=50';
+  for(let n=0;p&&n<20;n++){const j=await api(p);const a=j&&j.artists;if(!a)break;(a.items||[]).forEach(x=>x&&fol.push(x));p=a.next&&a.cursors&&a.cursors.after?`/me/following?type=artist&limit=50&after=${a.cursors.after}`:null}
+  const nm=x=>String(x.name||'').replace(/^the\s+/i,'').toLowerCase();
+  fol.filter(x=>!seen.has(x.id)).map(x=>({id:x.id,name:x.name,img:artImg(x),grp:G.byId[x.id]||G.byName.get(artFlat(x.name))||'other'})).sort((x,y)=>nm(x).localeCompare(nm(y))).forEach(x=>out.push(x));
+  st.set('arts',{at:Date.now(),list:out});return ARTS.list=out;
+ })().catch(e=>{if(c&&c.list)return ARTS.list=c.list;throw e}).finally(()=>{ARTS.loading=null});
+ return ARTS.loading;
+}
+async function renderArtists(){
+ const v=$('#view');
+ if(!/user-top-read/.test((TOK&&TOK.scope)||'')){v.innerHTML=`<div class="loading">GriffTunes Car needs one more Spotify permission to see your artists.<br><br><button class="btn pri" id="arLogin" style="width:100%;max-width:320px;margin:0 auto">Sign in to Spotify again</button><br><small>Just this once: no QR code, and nothing else changes.</small></div>`;return}
+ if(!ARTS.list)v.innerHTML=spinner('Loading your artists…');
+ let list;try{list=await artistsList()}catch(e){if(TAB==='artists')v.innerHTML=`<div class="loading">Couldn't load your artists<br><small>${esc(e.message)}</small></div>`;return}
+ if(TAB!=='artists')return;
+ const have=AGRP.filter(([g])=>list.some(a=>a.grp===g));if(!have.some(([g])=>g===ARTS.grp))ARTS.grp=(have[0]||['top'])[0];
+ const show=list.filter(a=>a.grp===ARTS.grp);
+ v.innerHTML=`<div class="seg">${have.map(([g,n])=>`<button data-ag="${g}" class="${g===ARTS.grp?'on':''}">${n}</button>`).join('')}</div>
+  <div class="grid" style="margin-top:10px">${show.map(a=>`<div class="tile" data-ar="${esc(a.id)}"><img src="${esc(a.img)}" alt="" loading="lazy" style="border-radius:50%"><b style="text-align:center">${esc(a.name)}</b></div>`).join('')||'<div class="loading">No artists here</div>'}</div>`;
+}
+$('#view').addEventListener('click',e=>{
+ if(TAB!=='artists')return;
+ if(e.target.closest('#arLogin')){login();return}
+ const g=e.target.closest('[data-ag]');if(g){ARTS.grp=g.dataset.ag;st.set('artGrp',ARTS.grp);renderArtists();return}
+ const t=e.target.closest('[data-ar]');if(t)openArtist((ARTS.list||[]).find(a=>a.id===t.dataset.ar));
+});
+// An artist's hits, without Spotify search: the Greatest Hits the jukebox has looked up (copied with the library),
+// then the artist's chart songs from the song library
+async function artistHits(a){
+ await libLoad();const H=(await kvGet('hits'))||{},out=[],seen=new Set(),key=artistKey(a.name);
+ const add=t=>{if(!t||!t.id)return;const k=songKey(t.name);if(seen.has(k))return;seen.add(k);out.push(t)};
+ (H[a.id]||[]).forEach(x=>add({id:x[0],uri:'spotify:track:'+x[0],name:x[1],artist:x[2],album:x[3],img:x[4],duration:x[5]}));
+ // chart songs, biggest first (best Hot 100 peak, then most weeks in the Top 20)
+ const lib=[];for(const t of LIB.map.values())if(artsOf(t.artist).includes(key))lib.push(t);
+ const rank=new Map();try{CH.hotJ=CH.hotJ||await hotData();for(const rows of Object.values(CH.hotJ.weeks))for(const[pos,title,artist]of rows){if(!artsOf(artist).includes(key))continue;const k=songKey(title),r=rank.get(k)||{peak:99,wk:0};r.peak=Math.min(r.peak,pos);r.wk++;rank.set(k,r)}}catch(e){}
+ const R=t=>rank.get(songKey(t.name))||{peak:99,wk:0};
+ lib.sort((x,y)=>R(x).peak-R(y).peak||R(y).wk-R(x).wk).forEach(add);
+ return out.slice(0,40);
+}
+async function artistAlbums(a){
+ const hit=ARTS.albs.get(a.id);if(hit)return hit;
+ const pages=[];for(const o of[0,10,20]){try{const j=await api(`/artists/${a.id}/albums?include_groups=album&limit=10&offset=${o}`);pages.push(j);if(!j||!j.next)break}catch(e){if(!o)throw e;break}}
+ const seen=new Map();
+ for(const x of pages.flatMap(j=>(j&&j.items)||[]).filter(Boolean)){const k=albumKey(String(x.name).replace(/\s*[\(\[][^)\]]*(deluxe|remaster|edition|expanded|anniversary|version|live)[^)\]]*[\)\]]/ig,''));const fancy=/deluxe|remaster|edition|expanded|anniversary/i.test(x.name),had=seen.get(k);if(!had||(had.fancy&&!fancy))seen.set(k,{x,fancy})}
+ const list=[...seen.values()].map(v=>v.x).sort((p,q)=>String(q.release_date||'').localeCompare(String(p.release_date||''))).map(x=>({id:x.id,name:x.name,img:artImg(x),year:String(x.release_date||'').slice(0,4)}));
+ ARTS.albs.set(a.id,list);return list;
+}
+async function openAlbumId(id,fallback){
+ const mine=(ALB.list||[]).find(x=>x.id===id);if(mine){openAlbum(mine);return}
+ try{const j=await api('/albums/'+id+'?market=from_token');if(j&&j.id)openAlbum(albFrom(j))}catch(e){toast("Couldn't open that album: "+e.message,'warn')}
+}
+async function openArtist(a){
+ if(!a)return;$('#albKind').textContent='Artist';
+ const body=$('#albBody');body.onclick=null;body.scrollTop=0;
+ const head=`<div class="albHead"><img src="${esc(a.img)}" alt="" style="border-radius:50%"><div><b>${esc(a.name)}</b><span id="arSub">Greatest hits</span></div></div>`;
+ body.innerHTML=head+spinner('Loading the hits…');openSheet('#albSheet');
+ const hits=(await artistHits(a)).filter(t=>!t.np),key=artistKey(a.name);
+ const mine=(ALB.list||[]).filter(x=>artsOf(x.artist).includes(key));
+ body.innerHTML=head+(hits.length?`<button class="bigBtn gold" id="arPlay">▶ Play the hits</button><button class="bigBtn" id="arShuf" style="margin-top:4px">🎲 Shuffle the hits</button>`:'<p class="note" style="margin-top:12px">No hits on this phone yet for this artist. Their albums are below. (Open the artist on the jukebox once, then Settings → Copy from the jukebox now, at home.)</p>')+
+  (mine.length?`<div class="secH">Your albums <small>${mine.length}</small></div><div class="grid">${mine.map(x=>`<div class="tile" data-aid2="${esc(x.id)}"><img src="${esc(x.img)}" alt="" loading="lazy"><b>${esc(x.name)}</b></div>`).join('')}</div>`:'')+
+  `<div class="secH">Albums</div><div id="arAlbs">${spinner('')}</div>`+
+  (hits.length?`<div class="secH">Hits <small>${hits.length}</small></div><div class="list">${hits.map((t,i)=>`<div class="row" data-hi="${i}"><span class="n">${i+1}</span>${artTag(t)}<span class="m"><b>${esc(t.name)}</b><span>${esc(t.album||t.artist)}</span></span></div>`).join('')}</div>`:'');
+ watchArt(body);
+ const tag=t=>Object.assign({},t,{tag:a.name});
+ body.onclick=async e=>{
+  const done=ok=>{if(ok)$('#albSheet').classList.remove('open')};
+  if(e.target.closest('#arPlay')){done(await playList(hits.map(tag),0,a.name+' · Greatest Hits'));return}
+  if(e.target.closest('#arShuf')){done(await playList(shuffle(hits.slice()).map(tag),0,a.name+' · Shuffled'));return}
+  const h=e.target.closest('[data-hi]');if(h){done(await playList(hits.map(tag),+h.dataset.hi,a.name+' · Greatest Hits'));return}
+  const al=e.target.closest('[data-aid2]');if(al)openAlbumId(al.dataset.aid2);
+ };
+ try{const L=await artistAlbums(a);const box=$('#arAlbs');if(box)box.outerHTML=L.length?`<div class="grid">${L.map(x=>`<div class="tile" data-aid2="${esc(x.id)}"><img src="${esc(x.img)}" alt="" loading="lazy"><b>${esc(x.name)}</b><span>${esc(x.year)}</span></div>`).join('')}</div>`:'<p class="note">No albums</p>'}
+ catch(e){const box=$('#arAlbs');if(box)box.outerHTML=`<p class="note">Couldn't load the albums: ${esc(e.message)}</p>`}
 }
 
 /* ---------- Countdown tab ---------- */
@@ -835,15 +928,15 @@ function renderSettings(){
   <h5>Song library</h5><p>${LIB.map?LIB.map.size.toLocaleString()+' songs. ':''}${at?`Copied from the jukebox ${ago<1?'within the last hour':ago<48?ago+' hours ago':Math.round(ago/24)+' days ago'} (${(st.get('syncN',0)).toLocaleString()} of the jukebox's own finds).`:'Not copied from the jukebox yet.'} It refreshes by itself once a day when the jukebox can be reached.</p>
   <button class="btn" id="setSync">Copy from the jukebox now</button>
   <h5>Spotify</h5><p>Music plays through the Spotify app on this phone${st.get('devName','')?` (${esc(st.get('devName',''))})`:''}. Keep Spotify's Shuffle off; GriffTunes turns it off when it starts a list.</p>
-  <button class="btn" id="setAlb">Reload my albums and playlists</button><button class="btn" id="setOut">Sign out of Spotify</button>
+  <button class="btn" id="setAlb">Reload my albums, playlists and artists</button><button class="btn" id="setOut">Sign out of Spotify</button>
   <h5>About</h5><button class="btn" id="setUpd">Check for updates</button><p>GriffTunes Car ${CAR_VERSION}. Each pick hands Spotify a list (25 shuffled songs, a whole album, or a countdown), so the music keeps going with the phone locked, in Maps, or with the steering-wheel buttons. GriffTunes Car never uses Spotify search.</p></div>`;
 }
 $('#gearBtn').onclick=()=>{renderSettings();openSheet('#setSheet')};
 $('#setBody').addEventListener('click',async e=>{
  if(e.target.closest('#setUpd')){e.target.textContent='Checking…';if(!await checkUpdate(true)){toast(`You have the newest version (${CAR_VERSION})`);renderSettings()}return}
  if(e.target.closest('#setSync')){e.target.textContent='Connecting to the jukebox…';try{const r=await jukeboxSync();await libLoad();toast(`Library copied · ${(r.lib||[]).length.toLocaleString()} songs from the jukebox`)}catch(er){toast(er.message,'warn')}renderSettings();return}
- if(e.target.closest('#setAlb')){e.target.textContent='Loading…';try{await albums(true);if(plScopeOK()){st.del('pls');PL.list=null;PL.tracks.clear();await playlists(true)}toast('Albums and playlists reloaded');if(TAB==='albums'||TAB==='playlists')render()}catch(er){toast(er.message,'warn')}renderSettings();return}
- if(e.target.closest('#setOut')){const a=await ask('Sign out of Spotify?','GriffTunes Car will ask you to sign in again.',[{t:'Sign out'},{t:'Cancel'}]);if(a===0){TOK=null;st.del('tok');st.del('albums');st.del('pls');$('#setSheet').classList.remove('open');showSetup()}}
+ if(e.target.closest('#setAlb')){e.target.textContent='Loading…';try{await albums(true);if(plScopeOK()){st.del('pls');PL.list=null;PL.tracks.clear();await playlists(true)}if(/user-top-read/.test(TOK.scope||'')){st.del('arts');st.del('myArts');ARTS.list=null;ARTS.albs.clear();await artistsList(true)}toast('Albums, playlists and artists reloaded');if(['albums','playlists','artists'].includes(TAB))render()}catch(er){toast(er.message,'warn')}renderSettings();return}
+ if(e.target.closest('#setOut')){const a=await ask('Sign out of Spotify?','GriffTunes Car will ask you to sign in again.',[{t:'Sign out'},{t:'Cancel'}]);if(a===0){TOK=null;st.del('tok');st.del('albums');st.del('pls');st.del('arts');st.del('myArts');$('#setSheet').classList.remove('open');showSetup()}}
 });
 
 /* ---------- first run: link → jukebox → Spotify ---------- */

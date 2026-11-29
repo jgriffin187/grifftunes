@@ -5058,7 +5058,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.48.1';
+const GT_VERSION='1.49';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -5672,7 +5672,9 @@ async function hostHandle(c,d){
   if(d.t==='carSetup'){await libLoad();const lib=[];for(const[k,e]of LIB.map){if(e&&e.t&&e.t.id&&!e.shared)lib.push([k,e.t.id,e.t.name||'',e.t.artist||'',e.t.album||'',e.t.img||'',e.t.duration||0])}
    // the songs the genre stations (Country, Rock, Hip-Hop…) have found for each of their artists, so the car's stations match the jukebox's
    const crew={};for(const[k,v]of Object.entries(store.get('gt_radio_art',{}))){if(v&&Array.isArray(v.tracks)&&v.tracks.length)crew[k]=v.tracks.filter(t=>t&&t.id).map(t=>[t.id,t.name||'',t.artist||'',t.album||'',t.img||'',t.duration||0])}
-   reply({ok:true,clientId:S.clientId||'',lib,crew});toast(`🚗 GriffTunes Car copied the song library (${lib.length.toLocaleString()} songs)`);return}
+   // each artist's Greatest Hits that the jukebox has looked up (the car's Artists tab never searches Spotify itself)
+   const hits={};for(const[k,v]of Object.entries(store.get('gt_lists',{}))){const m=k.match(/^spotify:(?:artist|hits):([^:]+):/);if(m&&v&&Array.isArray(v.tracks)&&v.tracks.length)hits[m[1]]=v.tracks.filter(t=>t&&t.id).map(t=>[t.id,t.name||'',t.artist||'',t.album||'',t.img||'',t.duration||0])}
+   reply({ok:true,clientId:S.clientId||'',lib,crew,hits});toast(`🚗 GriffTunes Car copied the song library (${lib.length.toLocaleString()} songs)`);return}
   // couch remote: reload GriffTunes on the jukebox (the music keeps playing on the speaker and is picked back up; the queue is saved)
   // couch remote: check Spotify search once (at most every 10 minutes, so checking never adds to a block)
   if(d.t==='spcheck'){
