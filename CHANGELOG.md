@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.49.1 — November 28, 2026
+
+- GriffTunes Car's Artists tab uses the genre picks made on the jukebox (an artist page's genre menu, `art_grp`), which now come over with the library copy. Artists Josh moved out of Other on the jukebox land in the same chip in the car.
+
 ## 1.49 — November 28, 2026
 
 - **GriffTunes Car: Artists tab**, like the jukebox's: your most played artists, then the ones you follow, under the chips Most played / Pop / Country / Hip Hop / Rock / Other (`artist-genres.json`). The list is cached a day; Settings → Reload refreshes it.

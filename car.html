@@ -216,7 +216,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.49';
+const CAR_VERSION='1.49.1';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -267,6 +267,7 @@ function jukeboxSync(){
    if(Array.isArray(r.lib)){await kvSet('extra',r.lib);LIB.map=null;LIB.ready=null}
    if(r.crew&&typeof r.crew==='object')await kvSet('crew',r.crew);
    if(r.hits&&typeof r.hits==='object')await kvSet('hits',r.hits);
+   if(r.artGrp&&typeof r.artGrp==='object'){st.set('artGrpOv',r.artGrp);if(typeof ARTS!=='undefined'&&ARTS.list)ARTS.list.forEach(x=>{if(x.grp!=='top'&&r.artGrp[x.id])x.grp=r.artGrp[x.id]})}
    st.set('syncAt',Date.now());st.set('syncN',(r.lib||[]).length);
    return r;
   }finally{try{peer.destroy()}catch(e){}}
@@ -688,7 +689,8 @@ async function artistsList(force){
   const fol=[];let p='/me/following?type=artist&limit=50';
   for(let n=0;p&&n<20;n++){const j=await api(p);const a=j&&j.artists;if(!a)break;(a.items||[]).forEach(x=>x&&fol.push(x));p=a.next&&a.cursors&&a.cursors.after?`/me/following?type=artist&limit=50&after=${a.cursors.after}`:null}
   const nm=x=>String(x.name||'').replace(/^the\s+/i,'').toLowerCase();
-  fol.filter(x=>!seen.has(x.id)).map(x=>({id:x.id,name:x.name,img:artImg(x),grp:G.byId[x.id]||G.byName.get(artFlat(x.name))||'other'})).sort((x,y)=>nm(x).localeCompare(nm(y))).forEach(x=>out.push(x));
+  const ov=st.get('artGrpOv',{});
+  fol.filter(x=>!seen.has(x.id)).map(x=>({id:x.id,name:x.name,img:artImg(x),grp:ov[x.id]||G.byId[x.id]||G.byName.get(artFlat(x.name))||'other'})).sort((x,y)=>nm(x).localeCompare(nm(y))).forEach(x=>out.push(x));
   st.set('arts',{at:Date.now(),list:out});return ARTS.list=out;
  })().catch(e=>{if(c&&c.list)return ARTS.list=c.list;throw e}).finally(()=>{ARTS.loading=null});
  return ARTS.loading;
