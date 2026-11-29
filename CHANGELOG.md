@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.47.4 — November 28, 2026
+
+- GriffTunes Car has its own icon: the neon GT on the brick wall, with an amber neon car driving over a dashed pink road line (`car-touch-icon.png` 180 px, `car-icon-512.png`; the source is `scripts/car-icon.svg.html`). iPhone only picks up a new icon when the app is added to the Home Screen again.
+
 ## 1.47.3 — November 28, 2026
 
 - The Couch Remote (and guests' phones) update themselves too. When the remote opens or comes back to the screen (at most every 5 minutes), it fetches the newest GriffTunes page, skipping the copy the phone saved. If the version changed, it shows "Updating the Couch Remote…" and reloads; the link to the jukebox reconnects by itself.
