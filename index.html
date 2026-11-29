@@ -5058,7 +5058,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.47';
+const GT_VERSION='1.47.3';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -9742,6 +9742,17 @@ async function updCheck(){
  try{const h=await pageHash();if(!UPD.base)UPD.base=h;else if(h!==UPD.base&&!UPD.ready){UPD.ready=true;$('#updBtn').classList.add('show');console.info('[GriffTunes] new version available; tap Update or it reloads when quiet')}}catch(e){}
 }
 setTimeout(updCheck,20000);setInterval(updCheck,2*60000);
+// Couch Remote (and guests' phones): a home-screen app has no reload button, and GitHub Pages lets phones keep an old copy
+// for up to 10 minutes. When the remote opens or comes back to the screen (at most every 5 minutes), it fetches the newest
+// page, skipping the saved copy, and reloads if the version changed (the link to the jukebox reconnects by itself).
+const RUPD={at:0};
+async function remoteUpd(force){
+ if(!REMOTE||location.protocol==='file:'||(!force&&Date.now()-RUPD.at<5*60e3))return false;RUPD.at=Date.now();
+ try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return false;const m=(await r.text()).match(/const GT_VERSION='([^']+)'/);
+  if(m&&m[1]!==GT_VERSION){toast('Updating the Couch Remote…');setTimeout(()=>location.reload(),700);return true}}catch(e){}
+ return false;
+}
+if(REMOTE){setTimeout(remoteUpd,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(remoteUpd,1500)})}
 // Tap the Update button: reload now. Music on a Spotify speaker keeps playing and is picked back up, Up Next is kept.
 $('#updBtn').onclick=()=>{sfx('tick');toast('Reloading GriffTunes…');setTimeout(()=>location.reload(),600)};
 setInterval(()=>{

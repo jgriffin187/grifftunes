@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.47.3 — November 28, 2026
+
+- The Couch Remote (and guests' phones) update themselves too. When the remote opens or comes back to the screen (at most every 5 minutes), it fetches the newest GriffTunes page, skipping the copy the phone saved. If the version changed, it shows "Updating the Couch Remote…" and reloads; the link to the jukebox reconnects by itself.
+
 ## 1.47.2 — November 28, 2026
 
 - GriffTunes Car updates itself. A home-screen app has no reload button, and GitHub Pages lets the phone keep an old copy of the page for up to 10 minutes. Now, when GriffTunes Car opens or comes back to the screen (at most once a minute), it fetches the newest `car.html`, skipping the saved copy. If the version changed, it shows "Updating GriffTunes Car…" and reloads. Settings also has a **Check for updates** button.
