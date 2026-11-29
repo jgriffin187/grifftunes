@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.47.6 — November 28, 2026
+
+- The GriffTunes Car icon's kei truck was redrawn from Josh's photo of a 1990s kei truck. It now faces left with a blunt cab-over front, a raked windshield, a big door window, the tall rack post behind the cab, a long flat bed at door-handle height, a small front wheel under the door, and the rear wheel under the bed with some overhang.
+
 ## 1.47.5 — November 28, 2026
 
 - The GriffTunes Car icon's car is now a neon kei truck: a boxy cab-over cab, a short flatbed with low rails and a headache rack, and small wheels.

@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GriffTunes Car">
 <title>GriffTunes Car</title>
-<link rel="apple-touch-icon" href="car-touch-icon.png?v=2">
-<link rel="icon" href="car-icon-512.png?v=2">
+<link rel="apple-touch-icon" href="car-touch-icon.png?v=3">
+<link rel="icon" href="car-icon-512.png?v=3">
 <script>
 // GriffTunes Car keeps its pairing link (jukebox room + couch-remote code). A home-screen icon reopens car.html with that link,
 // and the page puts it back in the address bar after a Spotify sign-in, so "Add to Home Screen" always saves the full link.
@@ -216,7 +216,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.47.5';
+const CAR_VERSION='1.47.6';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
