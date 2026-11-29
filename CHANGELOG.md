@@ -2,6 +2,14 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.48.1 — November 28, 2026
+
+- **GriffTunes Car has all 16 of the jukebox's radio stations** (same names and FM numbers), still with no Spotify search:
+  - **My Library:** 25 random Liked Songs.
+  - **My Artists:** songs by your Spotify top and followed artists, from your saved albums and the song library. It needs Spotify's top/followed-artists permission; the 1.48 sign-in prompt now asks for it too, so one new sign-in covers Playlists and My Artists.
+  - **Decades:** 60s through Today, as before.
+  - **Genre stations** (Country, Classic Rock, Yacht Rock, Rock, Pop, Hip-Hop, R&B, Alternative, Dance, Christian Hits): the songs the jukebox has found for each station's artists, plus library hits by those artists (Country also gets the Country Gold #1s). The jukebox now sends its per-artist station songs (`gt_radio_art`) with the song library in `carSetup`, so a station the jukebox has played has the same songs in the car. A station the jukebox has never played may be thin, or empty if its artists rarely made the Hot 100 (Christian Hits): play it on the jukebox, then **Settings → Copy from the jukebox now** on the phone at home.
+
 ## 1.48 — November 28, 2026
 
 - **GriffTunes Car: Playlists tab** (next to My Albums), with **Liked Songs** first and then your own and shared playlists. Like the jukebox, it leaves out other people's playlists, because Spotify won't let personal apps open them.

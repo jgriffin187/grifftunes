@@ -216,7 +216,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.48';
+const CAR_VERSION='1.48.1';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -265,6 +265,7 @@ function jukeboxSync(){
    if(!r.clientId&&!st.get('clientId',''))throw new Error("The jukebox isn't signed in to Spotify yet (Settings → Spotify on the jukebox)");
    if(r.clientId&&r.clientId!==st.get('clientId','')){if(st.get('clientId','')){st.del('tok');TOK=null}st.set('clientId',r.clientId)}
    if(Array.isArray(r.lib)){await kvSet('extra',r.lib);LIB.map=null;LIB.ready=null}
+   if(r.crew&&typeof r.crew==='object')await kvSet('crew',r.crew);
    st.set('syncAt',Date.now());st.set('syncN',(r.lib||[]).length);
    return r;
   }finally{try{peer.destroy()}catch(e){}}
@@ -274,7 +275,7 @@ function jukeboxSync(){
 
 /* ---------- Spotify sign-in (PKCE) and requests ---------- */
 const AUTH='https://accounts.spotify.com',REDIRECT=location.origin+location.pathname.replace(/[^/]*$/,'');
-const SCOPES='user-read-playback-state user-modify-playback-state user-library-read user-read-private playlist-read-private playlist-read-collaborative';
+const SCOPES='user-read-playback-state user-modify-playback-state user-library-read user-read-private playlist-read-private playlist-read-collaborative user-top-read user-follow-read';
 const b64url=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function randStr(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return b64url(a).slice(0,n)}
 let TOK=st.get('tok',null),refreshing=null;
@@ -746,24 +747,71 @@ $('#view').addEventListener('change',e=>{if(e.target.id==='gyR')st.set('gyYear',
 function markNow(){const id=NOW.item&&NOW.item.id;$$('#view .row').forEach(r=>{const im=r.querySelector('img[data-aid]');r.classList.toggle('now',!!id&&!!im&&im.dataset.aid===id)})}
 setInterval(()=>{if(TAB==='countdown'||TAB==='grad')markNow()},2000);
 
-/* ---------- Radio tab: the decade stations, from the song library ---------- */
+/* ---------- Radio tab: the jukebox's stations ---------- */
+// Same stations as the jukebox (and the same FM numbers). None of them search Spotify:
+//  · decades: the Hot 100 songs of those years that the song library has found
+//  · genre stations: the songs the jukebox found for each station's artists (copied over with the library), plus library hits by those artists
+//  · My Library: random Liked Songs · My Artists: library, album and Liked songs by your top and followed artists
 const YR=new Date().getFullYear();
-const STATIONS=[{id:'60s',name:'60s',from:1960,to:1969},{id:'70s',name:'70s',from:1970,to:1979},{id:'80s',name:'80s',from:1980,to:1989},{id:'90s',name:'90s',from:1990,to:1999},{id:'00s',name:'2000s',from:2000,to:2009},{id:'now',name:'Today',from:YR-2,to:YR}].map((s,i)=>Object.assign(s,{fm:(88.1+i*3.9).toFixed(1)}));
+const STATIONS=[
+ {id:'lib',name:'My Library',kind:'library'},{id:'art',name:'My Artists',kind:'artists'},
+ {id:'60s',name:'60s',kind:'year',from:1960,to:1969},{id:'70s',name:'70s',kind:'year',from:1970,to:1979},
+ {id:'80s',name:'80s',kind:'year',from:1980,to:1989},{id:'90s',name:'90s',kind:'year',from:1990,to:1999},
+ {id:'00s',name:'2000s',kind:'year',from:2000,to:2009},{id:'now',name:'Today',kind:'year',from:YR-2,to:YR},
+ {id:'country',name:'Country',kind:'crew',artists:["Garth Brooks", "George Strait", "Alan Jackson", "Tim McGraw", "Kenny Chesney", "Brooks & Dunn", "Shania Twain", "Carrie Underwood", "Luke Bryan", "Blake Shelton", "Morgan Wallen", "Luke Combs", "Chris Stapleton", "Zac Brown Band", "Keith Urban", "Miranda Lambert", "Eric Church", "Jason Aldean", "Toby Keith", "Faith Hill", "Reba McEntire", "Dierks Bentley", "Brad Paisley", "Rascal Flatts", "Thomas Rhett", "Kane Brown", "Lainey Wilson", "Cody Johnson", "Dolly Parton", "Johnny Cash", "Willie Nelson", "Alabama", "Randy Travis", "Martina McBride"]},{id:'classic',name:'Classic Rock',kind:'crew',from:1965,to:1991,artists:["Led Zeppelin", "The Rolling Stones", "The Beatles", "Queen", "Pink Floyd", "Eagles", "Fleetwood Mac", "Lynyrd Skynyrd", "Tom Petty and the Heartbreakers", "Creedence Clearwater Revival", "The Who", "AC/DC", "Aerosmith", "Boston", "Journey", "Foreigner", "Bruce Springsteen", "Bob Seger", "ZZ Top", "Van Halen", "Heart", "Kansas", "Styx", "The Doors", "Jimi Hendrix", "Cheap Trick", "Steve Miller Band", "Def Leppard", "Dire Straits", "The Cars", "REO Speedwagon", "Billy Joel", "Elton John", "Rush", "Bad Company"]},{id:'yacht',name:'Yacht Rock',kind:'crew',from:1974,to:1986,artists:['Michael McDonald','The Doobie Brothers','Christopher Cross','Steely Dan','Kenny Loggins','Toto','Daryl Hall & John Oates','Boz Scaggs','Ambrosia','Player','Pablo Cruise','Little River Band','Robbie Dupree','Michael Franks','Seals and Crofts','England Dan & John Ford Coley','Orleans','Bobby Caldwell','Al Stewart','Gerry Rafferty','Firefall','Rupert Holmes','Ace','Looking Glass','Stephen Bishop','Nicolette Larson','Kenny Rankin','Loggins & Messina','Steve Winwood','Chicago','10cc','Atlanta Rhythm Section','Dan Fogelberg','Bill LaBounty','Peter Allen','Starbuck']},
+ {id:'rock',name:'Rock',kind:'crew',from:1990,artists:["Foo Fighters", "Pearl Jam", "Nirvana", "Red Hot Chili Peppers", "Soundgarden", "Stone Temple Pilots", "Alice In Chains", "Metallica", "Linkin Park", "Green Day", "Matchbox Twenty", "Goo Goo Dolls", "Creed", "Nickelback", "3 Doors Down", "Shinedown", "Imagine Dragons", "The Black Keys", "Kings of Leon", "The Killers", "Audioslave", "Three Days Grace", "Weezer", "Bush", "Collective Soul", "Live", "Incubus", "Fuel", "Breaking Benjamin", "Greta Van Fleet"]},{id:'pop',name:'Pop',kind:'crew',from:2000,artists:["Taylor Swift", "Ed Sheeran", "Bruno Mars", "Katy Perry", "Lady Gaga", "Ariana Grande", "Dua Lipa", "The Weeknd", "Harry Styles", "Justin Timberlake", "Rihanna", "Beyoncé", "Adele", "Maroon 5", "Kelly Clarkson", "P!nk", "Justin Bieber", "Billie Eilish", "Olivia Rodrigo", "Sabrina Carpenter", "Miley Cyrus", "Shawn Mendes", "OneRepublic", "Lizzo", "Doja Cat", "Selena Gomez", "Britney Spears", "Christina Aguilera"]},
+ {id:'hiphop',name:'Hip-Hop',kind:'crew',artists:["Eminem", "Drake", "Kendrick Lamar", "JAY-Z", "Kanye West", "OutKast", "2Pac", "The Notorious B.I.G.", "Nas", "Snoop Dogg", "Dr. Dre", "50 Cent", "Lil Wayne", "Missy Elliott", "Run-DMC", "Beastie Boys", "LL Cool J", "Nelly", "Ludacris", "J. Cole", "Travis Scott", "Wu-Tang Clan", "A Tribe Called Quest", "Salt-N-Pepa", "DJ Jazzy Jeff & The Fresh Prince", "Megan Thee Stallion", "Cardi B", "Nicki Minaj", "Busta Rhymes", "Coolio"]},{id:'rnb',name:'R&B',kind:'crew',artists:["Marvin Gaye", "Stevie Wonder", "Whitney Houston", "Mariah Carey", "Boyz II Men", "Usher", "Alicia Keys", "Beyoncé", "Janet Jackson", "Luther Vandross", "TLC", "Destiny's Child", "Brian McKnight", "Mary J. Blige", "Babyface", "Toni Braxton", "Aaliyah", "SZA", "H.E.R.", "Ne-Yo", "Erykah Badu", "Lauryn Hill", "D'Angelo", "Earth, Wind & Fire", "Prince", "Michael Jackson", "Al Green", "Anita Baker", "Keith Sweat", "Bell Biv DeVoe", "New Edition", "Jodeci"]},
+ {id:'alt',name:'Alternative',kind:'crew',from:1985,artists:["R.E.M.", "The Cure", "Radiohead", "The Smashing Pumpkins", "Beck", "Pixies", "Oasis", "Blur", "Arctic Monkeys", "The Strokes", "Modest Mouse", "Death Cab for Cutie", "Vampire Weekend", "Foster The People", "The White Stripes", "Cage The Elephant", "Twenty One Pilots", "Muse", "Coldplay", "Franz Ferdinand", "Third Eye Blind", "Everclear", "The Offspring", "Sublime", "No Doubt", "Gin Blossoms", "Counting Crows", "Barenaked Ladies", "Fall Out Boy", "Paramore", "Phoenix", "MGMT"]},{id:'dance',name:'Dance',kind:'crew',artists:["Daft Punk", "Calvin Harris", "David Guetta", "Avicii", "Madonna", "Donna Summer", "Bee Gees", "Kylie Minogue", "Robyn", "deadmau5", "Swedish House Mafia", "Zedd", "Kygo", "Marshmello", "The Chainsmokers", "Disclosure", "Fatboy Slim", "The Chemical Brothers", "Basement Jaxx", "Moby", "Black Eyed Peas", "Pitbull", "C+C Music Factory", "Technotronic", "Haddaway", "La Bouche", "Cascada"]},{id:'christian',name:'Christian Hits',kind:'crew',from:1995,artists:["for KING & COUNTRY", "Lauren Daigle", "MercyMe", "Casting Crowns", "Zach Williams", "TobyMac", "Chris Tomlin", "Hillsong Worship", "Hillsong UNITED", "Elevation Worship", "Phil Wickham", "Crowder", "Matthew West", "Jeremy Camp", "Newsboys", "Third Day", "Big Daddy Weave", "Danny Gokey", "Brandon Lake", "Cody Carnes", "Kari Jobe", "Bethel Music", "Anne Wilson", "We The Kingdom", "Tauren Wells", "Jesus Culture", "Rend Collective", "Sidewalk Prophets", "Tenth Avenue North", "Michael W. Smith", "Amy Grant", "Steven Curtis Chapman", "Matt Maher", "Natalie Grant", "CAIN", "Matt Redman", "Jordan Feliz", "Katy Nichole", "Passion", "Josh Baldwin"]}
+].map((st,i,a)=>Object.assign(st,{fm:(88.1+i*(19.8/(a.length-1))).toFixed(1)}));
 const radioArt=t=>artistKey(String((t&&t.artist)||'').split(/,|\bfeat\.?|\bft\./i)[0]);
 function radioSpread(list){const g=new Map();shuffle([...list]).forEach(t=>{const k=radioArt(t);if(!g.has(k))g.set(k,[]);g.get(k).push(t)});const piles=shuffle([...g.values()]),out=[];while(piles.some(p=>p.length))piles.forEach(p=>{if(p.length)out.push(p.shift())});return out}
+const artsOf=a=>[a,...afParts(a)].map(x=>artistKey(x)).filter(Boolean);
+const ST_NOTE={library:'Your Liked Songs',artists:'Your top and followed artists',year:'Hot 100 hits',crew:''};
 function renderRadio(){
  const cur=st.get('station','');
- $('#view').innerHTML=`<div class="cdHead"><h2>Radio</h2><p>Real Hot 100 hits from each decade, 25 songs at a time</p></div><div class="radio">${STATIONS.map(s=>`<button class="st${cur===s.id&&/Radio$/.test(NOW.from)?' on':''}" data-st="${s.id}"><b>${esc(s.name)}</b><small>FM ${s.fm}</small><span>▶ Play</span></button>`).join('')}</div>`;
+ $('#view').innerHTML=`<div class="cdHead"><h2>Radio</h2><p>The jukebox's stations, 25 songs at a time</p></div><div class="radio">${STATIONS.map(s=>`<button class="st${cur===s.id&&/Radio$/.test(NOW.from)?' on':''}" data-st="${s.id}"><b style="${s.name.length>7?'font-size:21px':s.name.length>5?'font-size:26px':''}">${esc(s.name)}</b><small>FM ${s.fm}</small><span>▶ Play</span></button>`).join('')}</div>`;
+}
+async function likedPick(){
+ const first=await api('/me/tracks?limit=1');const total=(first&&first.total)||0;if(!total)return[];
+ const offs=total>50?[...new Set([Math.floor(Math.random()*(total-49)),Math.floor(Math.random()*(total-49))])]:[0];const out=[];
+ for(const o of offs){const j=await api(`/me/tracks?limit=50&offset=${o}&market=from_token`);for(const x of(j&&j.items)||[]){const t=x&&(x.track||x.item);if(t&&t.id&&t.uri&&!t.is_local){const img=(t.album&&t.album.images||[]).find(i=>i.width>=250&&i.width<=700)||(t.album&&t.album.images||[])[0];out.push({id:t.id,uri:t.uri,name:t.name,artist:(t.artists||[]).map(a=>a.name).join(', '),album:t.album&&t.album.name,img:img?img.url:'',duration:t.duration_ms,np:t.is_playable===false||undefined})}}}
+ return out;
+}
+async function myArtists(){
+ const c=st.get('myArts',null);if(c&&Date.now()-c.at<7*864e5)return new Set(c.keys);
+ const top=await api('/me/top/artists?limit=50&time_range=medium_term');const names=((top&&top.items)||[]).map(a=>a.name);
+ try{let p='/me/following?type=artist&limit=50';for(let n=0;p&&n<4;n++){const j=await api(p);const a=j&&j.artists;(a&&a.items||[]).forEach(x=>names.push(x.name));p=a&&a.next?String(a.next).replace('https://api.spotify.com/v1',''):null}}catch(e){}
+ const keys=[...new Set(names.map(n=>artistKey(n)).filter(Boolean))];st.set('myArts',{at:Date.now(),keys});return new Set(keys);
+}
+async function stationPool(s){
+ if(s.kind==='library')return likedPick();
+ CH.hotJ=CH.hotJ||await hotData();await libLoad();
+ const seen=new Set(),pool=[],add=t=>{if(t&&t.id&&!seen.has(t.id)){seen.add(t.id);pool.push(t)}};
+ if(s.kind==='year'){for(const[d,rows]of Object.entries(CH.hotJ.weeks)){const y=+d.slice(0,4);if(y<s.from||y>s.to)continue;for(const r of rows)add(LIB.map.get(libKey(r[1],r[2])))}return pool}
+ if(s.kind==='artists'){
+  const want=await myArtists();if(!want.size)return pool;const hit=a=>artsOf(a).some(k=>want.has(k));
+  for(const a of(ALB.list||st.get('albums',{list:[]}).list||[]))if(hit(a.artist))a.tracks.forEach(t=>add(Object.assign({},t,{img:t.img||a.img})));
+  for(const t of LIB.map.values())if(hit(t.artist))add(t);
+  return pool;
+ }
+ // genre stations
+ const want=new Set(s.artists.map(a=>artistKey(a))),hit=a=>artsOf(a).some(k=>want.has(k));
+ const yr=s.from||s.to?` year:${s.from||1950}-${s.to||new Date().getFullYear()}`:'',crew=(await kvGet('crew'))||{};
+ for(const a of s.artists){const v=crew[a+'|'+yr];if(Array.isArray(v))v.forEach(x=>add({id:x[0],uri:'spotify:track:'+x[0],name:x[1],artist:x[2],album:x[3],img:x[4],duration:x[5]}))}
+ const lo=s.from||1950,hi=s.to||YR;
+ for(const[d,rows]of Object.entries(CH.hotJ.weeks)){const y=+d.slice(0,4);if(y<lo||y>hi)continue;for(const r of rows)if(hit(r[2]))add(LIB.map.get(libKey(r[1],r[2])))}
+ if(s.id==='country'){try{CH.countryJ=CH.countryJ||await fetchJSON('country-top20.json');for(const[y,L]of Object.entries(CH.countryJ.years))if(+y>=lo&&+y<=hi)for(const r of L)add(LIB.map.get(libKey(r.title,r.artist)))}catch(e){}}
+ return pool;
 }
 $('#view').addEventListener('click',async e=>{
  if(TAB!=='radio')return;const b=e.target.closest('[data-st]');if(!b)return;
- const s=STATIONS.find(x=>x.id===b.dataset.st);b.querySelector('span').textContent='Tuning…';
- try{CH.hotJ=CH.hotJ||await hotData();await libLoad()}catch(er){toast("Couldn't load the charts",'warn');renderRadio();return}
- const seen=new Set(),pool=[];
- for(const[d,rows]of Object.entries(CH.hotJ.weeks)){const y=+d.slice(0,4);if(y<s.from||y>s.to)continue;for(const r of rows){const k=libKey(r[1],r[2]);if(seen.has(k))continue;seen.add(k);const t=LIB.map.get(k);if(t)pool.push(t)}}
- const key='radio_'+s.id;let played=new Set(st.get(key,[]));let fresh=pool.filter(t=>!played.has(t.id));if(fresh.length<25){played=new Set();fresh=pool}
- const pick=radioSpread(shuffle(fresh).slice(0,60)).slice(0,25).map(t=>Object.assign({},t,{tag:`${s.name} Radio · FM ${s.fm}`}));
- if(!pick.length){toast('No songs for that station yet','warn');renderRadio();return}
+ const s=STATIONS.find(x=>x.id===b.dataset.st);
+ if(s.kind==='artists'&&!/user-top-read/.test((TOK&&TOK.scope)||'')){const a=await ask('One more Spotify permission','My Artists needs to see your top and followed artists on Spotify. Sign in to Spotify again (just once: no QR code).',[{t:'Sign in to Spotify'},{t:'Not now'}]);if(a===0)login();return}
+ b.querySelector('span').textContent='Tuning…';
+ let pool;try{pool=await stationPool(s)}catch(er){toast("Couldn't tune in: "+er.message,'warn');renderRadio();return}
+ const key='radio_'+s.id;let played=new Set(st.get(key,[]));let fresh=pool.filter(t=>!t.np&&!played.has(t.id));if(fresh.length<25){played=new Set();fresh=pool.filter(t=>!t.np)}
+ const pick=radioSpread(shuffle(fresh).slice(0,80)).slice(0,25).map(t=>Object.assign({},t,{tag:`${s.name} Radio · FM ${s.fm}`}));
+ if(!pick.length){toast(s.kind==='crew'?`No ${s.name} songs on this phone yet. Settings → Copy from the jukebox now, at home.`:'No songs for that station yet','warn');renderRadio();return}
  if(await playList(pick,0,`${s.name} Radio`)){st.set('station',s.id);st.set(key,[...played,...pick.map(t=>t.id)].slice(-300))}
  renderRadio();
 });
