@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.49.2 — December 1, 2026
+
+- The overnight song finder (and **Find songs now while idle**) no longer skips nights when Christmas Mode is on. It still waits until nothing is playing, nothing is in Up Next and no countdown is running.
+
 ## 1.49.1 — November 28, 2026
 
 - GriffTunes Car's Artists tab uses the genre picks made on the jukebox (an artist page's genre menu, `art_grp`), which now come over with the library copy. Artists Josh moved out of Other on the jukebox land in the same chip in the car.

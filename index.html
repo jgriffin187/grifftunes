@@ -5058,7 +5058,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.49.1';
+const GT_VERSION='1.49.2';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -7199,7 +7199,8 @@ setInterval(async()=>{
  if(REMOTE||provider!==SPOTIFY||LIB.busy)return;
  const h=new Date().getHours(),night=S.libNight&&h>=1&&h<6;
  if(!night&&!LIB.manual)return;
- const quiet=(!P.current||P.paused)&&!P.queue.length&&!CD.active&&!XM.active;
+ // Christmas Mode on with nothing playing still counts as quiet (1.49.2)
+ const quiet=(!P.current||P.paused)&&!P.queue.length&&!CD.active;
  if(!quiet||Date.now()<SPBLOCK.until||Date.now()<SPQUOTA.until||SPQ.waiting)return;
  // gentle on purpose (Spotify's blocks hit the whole account): one song a minute, at most 60 Spotify requests an hour of any kind,
  // at most LIB_NIGHT songs a night, and any slow-down from Spotify ends the night's work
