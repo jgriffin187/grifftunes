@@ -98,6 +98,9 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .mv.up{color:#1ed760}.mv.down{color:#ff5b6e}.mv.new{color:var(--gold)}.mv.same{color:var(--faint)}
 .row.miss{opacity:.38}
 .row.now{border-color:var(--gold);background:rgba(255,210,63,.12)}
+.azBar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;padding:6px 8px;margin:0 0 8px;background:var(--bg)}
+.azBar button{flex:1;min-width:0;height:30px;border:0;background:none;color:#fff;font:600 12px Outfit,system-ui,sans-serif;padding:0;border-radius:6px}
+.azBar button:active{background:rgba(255,255,255,.15)}.azBar button:disabled{opacity:.22}
 .note{padding:0 16px;color:var(--faint);font-size:12.5px;text-align:center}
 .gy{display:flex;align-items:center;justify-content:center;gap:18px;padding:14px 16px 4px}
 .gy button{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid var(--stroke);font:700 28px Outfit,system-ui,sans-serif}
@@ -216,7 +219,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.49.1';
+const CAR_VERSION='1.50';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -404,11 +407,11 @@ const ybRange=H=>{const W=Object.keys(H.weeks);const last=W.reduce((a,b)=>a>b?a:
 
 /* ---------- My Albums ---------- */
 function albFrom(a){const img=(a.images||[]).find(i=>i.width>=250&&i.width<=700)||(a.images||[])[0],art=(a.artists||[]).map(x=>x.name).join(', ');
- return{id:a.id,name:a.name,artist:art,img:img?img.url:'',tracks:((a.tracks&&a.tracks.items)||[]).filter(t=>t&&t.uri&&!t.is_local).map(t=>({id:t.id,uri:t.uri,name:t.name,artist:(t.artists||[]).map(x=>x.name).join(', ')||art,album:a.name,img:img?img.url:'',duration:t.duration_ms,np:t.is_playable===false||undefined}))}}
+ return{id:a.id,name:a.name,artist:art,date:a.release_date||'',img:img?img.url:'',tracks:((a.tracks&&a.tracks.items)||[]).filter(t=>t&&t.uri&&!t.is_local).map(t=>({id:t.id,uri:t.uri,name:t.name,artist:(t.artists||[]).map(x=>x.name).join(', ')||art,album:a.name,img:img?img.url:'',duration:t.duration_ms,np:t.is_playable===false||undefined}))}}
 const ALB={list:null,loading:null};
 async function albums(force){
  const c=st.get('albums',null);
- if(!force&&c&&c.list&&c.list.length&&Date.now()-c.at<864e5)return ALB.list=c.list;
+ if(!force&&c&&c.list&&c.list.length&&'date' in c.list[0]&&Date.now()-c.at<864e5)return ALB.list=c.list;
  if(ALB.loading)return ALB.loading;
  ALB.loading=(async()=>{
   let out=[],p='/me/albums?limit=50';
@@ -519,17 +522,25 @@ const spinner=t=>`<div class="loading"><div class="spin"></div>${esc(t)}</div>`;
 
 /* ---------- My Albums tab: cover flow, Shuffle, all albums ---------- */
 const FL={i:0,list:[],touch:0};
+// A–Z by artist (a leading "The" ignored), each artist's newest album first
+const azKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^the\s+/,'').trim();
+const azLetter=s=>{const c=azKey(s).charAt(0).toUpperCase();return/[A-Z]/.test(c)?c:'#'};
+const albSort=list=>list.map((x,i)=>[x,i]).sort(([a,i],[b,j])=>{const p=azKey(a.artist),q=azKey(b.artist);return p<q?-1:p>q?1:String(b.date||'').localeCompare(String(a.date||''))||i-j}).map(([x])=>x);
 async function renderAlbums(){
  const v=$('#view');
  if(!ALB.list)v.innerHTML=spinner('Loading your albums…');
- let list;try{list=await albums()}catch(e){if(TAB==='albums')v.innerHTML=`<div class="loading">Couldn't load your albums<br><small>${esc(e.message)}</small></div>`;return}
+ let list;try{list=albSort(await albums())}catch(e){if(TAB==='albums')v.innerHTML=`<div class="loading">Couldn't load your albums<br><small>${esc(e.message)}</small></div>`;return}
  if(TAB!=='albums')return;
  if(!list.length){v.innerHTML='<div class="loading">No saved albums on this Spotify account</div>';return}
  FL.list=list;if(FL.i>=list.length)FL.i=Math.min(list.length-1,3);
  v.innerHTML=`<div class="flow" id="flow">${list.map((a,i)=>`<div class="fItem" data-fi="${i}"><img src="${esc(a.img)}" alt="" draggable="false" loading="${Math.abs(i-FL.i)<8?'eager':'lazy'}"></div>`).join('')}</div><div class="cap" id="cap"></div>
   <button class="bigBtn gold" id="shufGo">🎲 Shuffle my albums</button><p class="note">25 songs, each from a different album. Keeps playing with the phone locked.</p>
-  <div class="secH">All albums <small>${list.length}</small></div><div class="grid">${list.map((a,i)=>`<div class="tile" data-ai="${i}"><img src="${esc(a.img)}" alt="" loading="lazy"><b>${esc(a.name)}</b><span>${esc(a.artist)}</span></div>`).join('')}</div>`;
+  <div class="secH">All albums <small>${list.length}</small></div>${azBar(list)}<div class="grid">${list.map((a,i)=>`<div class="tile" data-ai="${i}"${i===list.findIndex(x=>azLetter(x.artist)===azLetter(a.artist))?` data-azf="${azLetter(a.artist)}"`:''}><img src="${esc(a.img)}" alt="" loading="lazy"><b>${esc(a.name)}</b><span>${esc(a.artist)}</span></div>`).join('')}</div>`;
  layoutFlow();bindFlow();
+}
+function azBar(list){
+ if(list.length<=20)return'';const have=new Set(list.map(a=>azLetter(a.artist)));
+ return`<div class="azBar">${'#ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(L=>L!=='#'||have.has('#')).map(L=>`<button data-az="${L}"${have.has(L)?'':' disabled'}>${L}</button>`).join('')}</div>`;
 }
 function layoutFlow(){
  const box=$('#flow');if(!box)return;const size=Math.round(Math.min(box.clientHeight*.78,box.clientWidth*.52));box.style.setProperty('--fs',size+'px');
@@ -547,6 +558,7 @@ function bindFlow(){
 }
 $('#view').addEventListener('click',e=>{
  if(e.target.closest('#shufGo')){shuffleGo();return}
+ const z=e.target.closest('[data-az]');if(z){const t=$(`[data-azf="${z.dataset.az}"]`),m=$('#view'),bar=$('.azBar');if(t)m.scrollTo({top:m.scrollTop+t.getBoundingClientRect().top-m.getBoundingClientRect().top-(bar?bar.offsetHeight:0)-8,behavior:'smooth'});return}
  const t=e.target.closest('[data-ai]');if(t){openAlbum(FL.list[+t.dataset.ai]);return}
 });
 addEventListener('resize',()=>layoutFlow());

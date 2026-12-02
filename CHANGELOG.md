@@ -2,6 +2,13 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.50 — December 2, 2026
+
+- **My Albums is sorted by artist, A–Z,** on the jukebox and in GriffTunes Car, instead of the order the albums were saved to Spotify. A leading "The" is ignored (The Highwaymen files under H), and an artist's newest album comes first. The jukebox's cover flow shows the first 11 alphabetically.
+- **A–Z letter strip** on My Albums (when there are more than 20 albums): tap a letter to jump the shelf (jukebox) or the grid (car) to the first artist starting with it. Letters with no artists are dimmed.
+- **Jukebox Shuffle mode now picks from every saved album.** Before, it only ever landed on the 11 albums in the cover flow (the 11 most recently saved). An album outside the cover flow is swapped into it for the spin.
+- Album items now keep their release date (`date`). GriffTunes Car reloads its saved-album list once to pick it up.
+
 ## 1.49.2 — December 1, 2026
 
 - The overnight song finder (and **Find songs now while idle**) no longer skips nights when Christmas Mode is on. It still waits until nothing is playing, nothing is in Up Next and no countdown is running.

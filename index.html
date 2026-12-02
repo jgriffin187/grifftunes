@@ -182,6 +182,9 @@ html.remote .updBtn{display:none!important}
 .aChip small{font-size:12px;opacity:.6;font-weight:500}
 .aChip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .aChip.on small{opacity:.85}
+.artChips.azOn{gap:4px;margin:0 10px}
+.aChip.az{width:34px;height:34px;padding:0;justify-content:center;font-size:14px}
+.aChip.az.off{opacity:.25}
 .aChip.need{border-style:dashed;color:var(--accent2)}
 .aChip.sync{background:transparent;opacity:.8}
 @media (max-width:760px){.shelfHead{flex-wrap:wrap}.artChips{order:3;flex-basis:100%;margin:8px 0 2px}}
@@ -2278,7 +2281,7 @@ function newLabel(d){
  if(days<=0)return 'Out today';if(days===1)return 'Out yesterday';if(days<7)return `Out ${days} days ago`;
  return 'Out '+new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
 }
-const spItem=(x,type)=>x?{id:x.id,type,name:x.name,sub:type==='album'?(x.artists||[]).map(a=>a.name).join(', '):type==='playlist'?('By '+((x.owner&&x.owner.display_name)||'Spotify')):'Artist',img:spImg(x.images),uri:x.uri}:null;
+const spItem=(x,type)=>x?{id:x.id,type,name:x.name,sub:type==='album'?(x.artists||[]).map(a=>a.name).join(', '):type==='playlist'?('By '+((x.owner&&x.owner.display_name)||'Spotify')):'Artist',img:spImg(x.images),uri:x.uri,date:type==='album'&&x.release_date||undefined}:null;
 const songKey=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘`]/g,"'").toLowerCase()
  .replace(/\s*[\(\[](feat|ft|with)\.?[^\)\]]*[\)\]]/g,'')
  .replace(/\s*[\(\[][^\)\]]*(remaster|live|version|edit|mix|mono|stereo|acoustic|demo|bonus)[^\)\]]*[\)\]]/g,'')
@@ -3639,6 +3642,12 @@ const itemAlbums=(it,onFresh)=>cached('albums',it.id||it.name,'',()=>provider.ar
 let ART_ALL=[];
 function artChips(items){
  const box=$('#artChips');if(!box)return items;
+ if(tabId==='albums'){
+  const have=new Set(items.map(x=>azLetter(x.sub)));box.style.display=items.length>20?'':'none';box.classList.add('azOn');
+  box.innerHTML=items.length>20?'#ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(L=>L!=='#'||have.has('#')).map(L=>`<button class="aChip az${have.has(L)?'':' off'}" data-az="${L}"${have.has(L)?'':' disabled'}>${L}</button>`).join(''):'';
+  return items;
+ }
+ box.classList.remove('azOn');
  const isA=tabId==='artists',isX=tabId==='christmas';
  const on=(isA||isX)&&items.some(x=>x.grp);
  box.style.display=on?'':'none';if(!on){box.innerHTML='';return items}
@@ -3651,7 +3660,16 @@ function artChips(items){
  const cur=box.querySelector('.aChip.on');if(cur)requestAnimationFrame(()=>{const br=box.getBoundingClientRect(),cr=cur.getBoundingClientRect();if(cr.left<br.left||cr.right>br.right)box.scrollLeft+=cr.left-br.left-16});
  return f==='all'?items:items.filter(x=>x.grp===f);
 }
+// My Albums: A–Z by artist (a leading "The" ignored), each artist's newest album first
+const azKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^the\s+/,'').trim();
+const azLetter=s=>{const c=azKey(s).charAt(0).toUpperCase();return/[A-Z]/.test(c)?c:'#'};
+function albSort(list){
+ return list.map((x,i)=>[x,i]).sort(([a,i],[b,j])=>{const p=azKey(a.sub),q=azKey(b.sub);
+  return p<q?-1:p>q?1:String(b.date||'').localeCompare(String(a.date||''))||i-j}).map(([x])=>x);
+}
+let MYALB=[];
 function showTabItems(items){
+ if(tabId==='albums'){items=albSort(items);MYALB=items.filter(it=>it&&it.type==='album'&&it.id)}
  items=artChips(items);shufShow(items);
  const ranked=items.some(x=>x.rank);
  renderFlow(ranked?items:items.slice(0,11),ranked?0:null);
@@ -3665,7 +3683,7 @@ async function loadTab(id){
  if(isCd){openCountdown();return}
  if(isYb){openGradPanel();return}
  requestAnimationFrame(()=>{layoutFlow();sizeShelf()});
- const tb=provider.tabs.find(t=>t.id===id);$('#shelfTitle').textContent=tb?tb.name:'';if(id!=='artists'){$('#artChips').style.display='none'}$('#shufBtn').style.display='none';
+ const tb=provider.tabs.find(t=>t.id===id);$('#shelfTitle').textContent=tb?tb.name:'';if(id!=='artists'&&id!=='albums'){$('#artChips').style.display='none'}$('#shufBtn').style.display='none';
  if(!TABC.has(tabKey(id)))$('#shelf').innerHTML=Array.from({length:14},()=>'<div class="tile sk"><div class="art"></div></div>').join('');
  try{
   const mix=id==='christmas'?xmasMix:x=>x;
@@ -3767,7 +3785,7 @@ const smCalm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const smWait=ms=>new Promise(r=>{if(SM.fast)ms=Math.min(ms,25);const t=setTimeout(r,ms);SM.hurry=()=>{clearTimeout(t);r()}});
 function smHurryNow(){SM.fast=true;if(SM.hurry)SM.hurry()}
 function smAlbums(){
- const src=tabId==='albums'&&flow.length?flow:SM.albums,a=(src||[]).filter(it=>it&&it.type==='album'&&it.id);
+ const src=tabId==='albums'&&MYALB.length?MYALB:SM.albums,a=(src||[]).filter(it=>it&&it.type==='album'&&it.id);
  if(a.length)SM.albums=a.map(it=>Object.assign({},it));return SM.albums;
 }
 function smBtn(){
@@ -3811,7 +3829,8 @@ function smPath(from,to,n){
  if(out[out.length-1]!==to)out.push(to);return out;
 }
 async function smSpin(al,live){
- const target=flow.findIndex(it=>it&&it.id===al.id);
+ let target=flow.findIndex(it=>it&&it.id===al.id);
+ if(target<0&&tabId==='albums'&&flow.length>1){let j=0;flow.forEach((_,k)=>{if(Math.abs(k-fi)>Math.abs(j-fi))j=k});const f=flow.slice();f[j]=al;renderFlow(f,fi);target=j}
  if(tabId!=='albums'||target<0||$('.modal.open')||(DECK.open&&!DECK.saver)||LYR.open)return;
  SHUF.on=true;lastFlowTouch=Date.now()+60000;
  const box=$('#flow'),path=smPath(fi,target,flow.length),N=path.length,fx=hueOn()&&S.hueFx&&S.hueMode!=='off';
@@ -5058,7 +5077,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.49.2';
+const GT_VERSION='1.50';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -5495,6 +5514,7 @@ document.addEventListener('click',e=>{
   if(REMOTE){if(RM.owner){P.queue=[];renderQueue();remoteCmd({t:'qclear'});toast('Up Next cleared')}return}
   P.queue=[];saveQueue();renderQueue();sfx('err');toast('Up Next cleared');return}
  if(e.target.closest('#shufBtn')){if(REMOTE){if(RM.owner){sfx('tick');remoteShuffle()}}else if(tabId==='albums')smToggle();else shuffleSpin();return}
+ const az=e.target.closest('[data-az]');if(az){const L=az.dataset.az,sh=$('#shelf'),i=MYALB.findIndex(x=>azLetter(x.sub)===L),t=i>=0&&sh.children[i];if(t){sfx('tick');sh.scrollTo({left:Math.max(0,t.offsetLeft-sh.offsetLeft-4)})}return}
  const ag=e.target.closest('[data-agrp]');if(ag){sfx('tick');if(tabId==='christmas')XMF=ag.dataset.agrp;else ARTF=ag.dataset.agrp;showTabItems(ART_ALL);return}
  if(e.target.closest('#followSync')){sfx('tick');const b=$('#followSync');b.textContent='Syncing…';b.disabled=true;const n0=(store.get('sp_follow',{items:[]}).items||[]).length;followedArtists(true).then(l=>{TABC.delete(tabKey('artists'));const d=l.length-n0;toast(FOLLOW_NEED?'Sign in to Spotify again to sync the artists you follow':d>0?`Synced: ${d} new artist${d>1?'s':''} (${l.length} followed)`:`Synced: ${l.length} followed artists`);if(tabId==='artists')loadTab('artists')});return}
  if(e.target.closest('#followSign')){sfx('tick');toast('Sign in to Spotify once more so GriffTunes can see the artists you follow');setTimeout(()=>spLogin(false),1200);return}
