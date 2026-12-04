@@ -2470,7 +2470,7 @@ const SPOTIFY={
   const c=store.get('nr_cache',null);
   if(c&&c.items&&c.items.length){
    if(c.at<nrWeekStart()&&!this.nrBusy){this.nrBusy=true;this.newReleasesBuild().then(()=>{TABC.delete(tabKey('new'))}).catch(()=>{}).finally(()=>{this.nrBusy=false})}
-   return c.items;
+   return nrSort(c.items);
   }
   if(this.nrBusy&&this.nrP)return this.nrP;
   this.nrBusy=true;this.nrP=this.newReleasesBuild().finally(()=>{this.nrBusy=false;this.nrP=null});
@@ -2503,6 +2503,7 @@ const SPOTIFY={
   if(out.length&&!limited){const old=store.get('nr_cache',null);
    // keep "For you" picks from earlier builds that are still new, since each build only checks 8 of your artists
    if(old&&old.items){const ids=new Set(out.map(x=>x.id)),cut=new Date(Date.now()-45*864e5).toISOString().slice(0,10);old.items.filter(x=>x&&!ids.has(x.id)&&/For you/.test(x.sub||'')&&(x.rd||'')>=cut).forEach(x=>{const i=out.findIndex(y=>!/For you/.test(y.sub||''));out.splice(i<0?out.length:i,0,x)})}
+   out.splice(0,out.length,...nrSort(out));
    store.set('nr_cache',{at:Date.now(),items:out.map(slimI).map((x,i)=>Object.assign(x,{rd:out[i].rd}))})}
   return out;
  },
@@ -3917,6 +3918,8 @@ async function smShow(){
  }finally{SM.busy=false;SM.fast=false;SM.hurry=null}
 }
 // most recent Friday at 5 AM local time (new music is out everywhere by then)
+// New Releases order: "For you" picks first, then everything else; newest release first within each group
+function nrSort(items){const fy=x=>/For you/.test((x&&x.sub)||''),byD=(a,b)=>String(b.rd||'').localeCompare(String(a.rd||''));return items.filter(fy).sort(byD).concat(items.filter(x=>!fy(x)).sort(byD))}
 function nrWeekStart(now=new Date()){const d=new Date(now);d.setHours(5,0,0,0);const back=(d.getDay()-5+7)%7;d.setDate(d.getDate()-back);if(d>now)d.setDate(d.getDate()-7);return d.getTime()}
 // Friday morning refresh: once the week turns over, rebuild New Releases when nothing is playing (or by noon regardless)
 setInterval(()=>{
@@ -5077,7 +5080,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.50';
+const GT_VERSION='1.50.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;

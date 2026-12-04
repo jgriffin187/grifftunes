@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.50.1 — December 4, 2026
+
+- **New Releases is in release-date order within each group.** "For you" picks still come first, then everything else, newest first in both. Before, "For you" albums carried over from earlier weekly builds were tacked onto the end of the "For you" group instead of sorted in. The list already saved on the jukebox is re-sorted when the tab opens, so there's no need to wait for Friday's rebuild.
+
 ## 1.50 — December 2, 2026
 
 - **My Albums is sorted by artist, A–Z,** on the jukebox and in GriffTunes Car, instead of the order the albums were saved to Spotify. A leading "The" is ignored (The Highwaymen files under H), and an artist's newest album comes first. The jukebox's cover flow shows the first 11 alphabetically.
