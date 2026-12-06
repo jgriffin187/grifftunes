@@ -9,7 +9,8 @@ const KEEP = [/\/vendor\//, /\/photos\//, /\/atw\//, /\/efz-bell\.mp3$/];
 // is under 6 hours old; after that the network is asked first, and the saved copy is the fallback when it can't be reached.
 // Hey DJ (wake.js and its models in wake/) and the About text: served from the copy on the jukebox, so Hey DJ starts even
 // without internet, and refreshed in the background so a retrained "Hey DJ" model arrives on the next load.
-const FRESHEN = [/\/wake\//, /\/wake\.js$/, /\/about\.html$/];
+// The Josh DJ's planner (dj.js) the same way, so the DJ works in the car without signal.
+const FRESHEN = [/\/wake\//, /\/wake\.js$/, /\/about\.html$/, /\/dj\.js$/];
 const DATA = /\/(hot100-top20|country-top20|dance-top25|grad-facts|song-library)\.json$/, DATA_FRESH = 6 * 3600e3;
 const REFRESH = [/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, /^https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/commons\//, /^https:\/\/i\.scdn\.co\/image\/ab67616d0000b2737e12e3a6154eb79f0ee4b36c$/];
 // GriffTunes Car (car.html) is its own page: keep its offline copy apart from the jukebox's

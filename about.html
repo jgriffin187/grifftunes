@@ -75,6 +75,19 @@
 </ul>
 </section>
 
+<section id="ab-joshdj">
+<h3>🎧 Josh DJ</h3>
+<p>Your own DJ, like the DJ in the Spotify app. Tap <b>🎧</b> next to the radio button in Now Playing (or say “Hey DJ, play my DJ”, or use the couch remote) and GriffTunes plays your music in <b>sets</b> of about 7 songs on a theme: “90s Country”, “On Repeat”, “Spotlight: Snoop Dogg”, “Back in Rotation”, “Back to ’94”, “Deep Cuts” and so on. <b>DJ Griff introduces every set</b> (Settings → DJ Griff → Josh DJ; it needs his keys and a speaker he can talk on) and stays quiet in between.</p>
+<ul>
+<li><b>What it knows:</b> your Liked Songs, saved albums, your own playlists, your top tracks and artists (last month, six months and all time), the artists you follow, what the jukebox plays and skips, and (once you sign in to Spotify again after 1.51) what Spotify saw you play on your phone or in the car. Settings → DJ Griff shows how many of your songs it knows.</li>
+<li><b>New music:</b> about 15% of each set (Settings can make it 10–30%): chart hits from the song library and the stations' songs, by artists and styles you like, that aren't in your Spotify library yet. Coming up and DJ Griff point them out.</li>
+<li><b>Steering:</b> 🎧 again or “switch it up” starts a new set right away. “More country”, “more hip hop”, “something newer” or “older stuff” steers the next three sets. Skipping a song in its first half counts against it (twice as much during a DJ set); two skips and it stops coming up.</li>
+<li><b>Never the same thing twice in a row:</b> a song that played in the last two days waits, the last 300 planned songs aren't planned again, and the same kind of set rarely comes back to back.</li>
+<li><b>Gentle on Spotify:</b> no Spotify search at all. The first time, a quick look (about 10 requests); then a full look once a day, one request every 2.5 seconds. 📻 opens the Alpine radio to switch back to a station; its knob turns the radio (and the DJ) off.</li>
+<li><b>In the car:</b> GriffTunes Car's Radio tab has a Josh DJ tile. It plans 8 sets (about 3½ hours) from the same profile, copied with <b>Copy from the jukebox</b>, and hands them to Spotify as one list, so it keeps going with the phone locked. Coming up shows each song's set. No DJ Griff voice in the car.</li>
+</ul>
+</section>
+
 <section id="ab-dj">
 <h3>🎙 DJ Griff</h3>
 <p>A radio-style host who comes on every 3–5 songs to introduce the next one, sometimes with a fun fact about the artist or the song's chart run. He knows when a song was requested, which radio station is on, where a countdown is, when an album or playlist is carrying on and when it's Christmas. He only comes on after a song ends by itself, never after a skip. The latest line also shows on screen.</p>
@@ -348,6 +361,7 @@
 <ul>
 <li><b>Browser storage (<code>jbx.*</code> keys):</b> settings, credits, the queue, Spotify keys, Hue pairing, the Spotify block timer and request log, DJ Griff's keys, plus caches: artist and album lists (refreshed daily, kept up to a week), New Releases (a week, from Friday morning), followed artists (20 hours), radio artists (3 days), Wikipedia facts (30 days), paintings and more. If storage fills up, caches are cleared first so settings always save.</li>
 <li><b>In memory:</b> browse tabs (refreshed quietly after 3 minutes) and playlists (re-checked after 2 minutes).</li>
+<li><b>Josh DJ:</b> the profile of your music in IndexedDB <code>grifftunes-dj</code> (rebuilt from Spotify if it's lost), plus <code>jbx.dj_hist</code> (plays and skips, the 4,000 most recent songs) and <code>jbx.dj_state</code> (the last sets), which go in the backup. The planner is <code>dj.js</code>, shared with GriffTunes Car.</li>
 <li><b>Song library (IndexedDB <code>grifftunes/songs</code>):</b> every chart song matched to Spotify, kept for good. It fills in overnight (1–6 AM, while idle). An optional <code>song-library.json</code> in the repo is loaded as a head start.</li>
 <li><b>Countdowns start immediately:</b> the first song to play is found first, and the rest are looked up in the background in play order.</li>
 </ul>

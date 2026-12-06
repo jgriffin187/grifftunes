@@ -246,6 +246,11 @@ html.remote .updBtn{display:none!important}
 .times{display:flex;justify-content:space-between;font-size:13px;color:var(--faint);margin-top:6px;font-variant-numeric:tabular-nums;position:relative}
 .ctrls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 10px;margin-top:10px;position:relative}
 .ctrls .vol{flex:1 1 100%;order:9;padding:2px 4px 0}
+/* 1.51: seven round buttons (🎧 Josh DJ joined) on one line */
+html:not(.remote) .ctrls{column-gap:8px}
+html:not(.remote) .ctrls>.devBtn,html:not(.remote) .ctrls>.skipBtn{width:46px;height:46px}
+html:not(.remote) .ctrls>.playBtn{width:60px;height:60px}
+html:not(.remote) .ctrls>.devBtn svg,html:not(.remote) .ctrls>.skipBtn svg{width:20px;height:20px}
 .ctrls .vol input{flex:1;min-width:0}
 .playBtn{width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;box-shadow:0 0 28px color-mix(in srgb,var(--accent) 60%,transparent);flex:none}
 .playBtn svg,.skipBtn svg{width:28px;height:28px;fill:#fff}
@@ -257,6 +262,9 @@ html.remote .updBtn{display:none!important}
 .devBtn.on{color:#1ed760;border-color:rgba(30,215,96,.6);box-shadow:0 0 18px rgba(30,215,96,.35)}
 .devBtn:active{transform:scale(.92)}
 .radioBtn.on{color:#ffb238;border-color:rgba(255,178,56,.7);box-shadow:0 0 18px rgba(255,178,56,.45)}
+.djBtn.on{color:#4fd1ff;border-color:rgba(79,209,255,.7);box-shadow:0 0 18px rgba(79,209,255,.45);animation:djGlow 2.4s ease-in-out infinite}
+@keyframes djGlow{50%{box-shadow:0 0 26px rgba(79,209,255,.7)}}
+@media (prefers-reduced-motion:reduce){.djBtn.on{animation:none}}
 .houseTag.radioTag{background:rgba(255,178,56,.18);color:#ffc35c;border:1px solid rgba(255,178,56,.4)}
 .radio{margin:10px 0 6px;position:relative}
 .rTop{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-family:Bungee;letter-spacing:.06em}
@@ -1452,7 +1460,7 @@ html:not(.remote) .askType{display:none}
 .btnRow.center{justify-content:center}
 html.remote.noPhoneCoins #coinBtn,html.remote #gear,html.remote #phoneBtn,html.remote #qrMini,html.remote .qX,html.remote .clock{display:none!important}
 html.remote .badge{display:flex!important}
-html.remote.owner .ctrls>#playBtn,html.remote.owner .ctrls>#skipBtn,html.remote.owner .ctrls>#devBtn{display:grid!important}
+html.remote.owner .ctrls>#playBtn,html.remote.owner .ctrls>#skipBtn,html.remote.owner .ctrls>#devBtn,html.remote.owner .ctrls>#djBtn{display:grid!important}
 html.remote.owner .ctrls>#deckBtn,html.remote.owner .ctrls>#lyrBtn{display:grid!important}
 html.remote.owner .qX{display:grid!important}
 html.remote:not(.owner) .qClear{display:none!important}
@@ -1699,6 +1707,7 @@ html.remote .modesBtn{height:44px;padding:0 14px 0 10px;font-size:12px}
      <button class="skipBtn" id="skipBtn" aria-label="Skip" data-icon="skip"></button>
      <button class="devBtn" id="devBtn" aria-label="Choose speaker" data-icon="speaker"></button>
      <button class="devBtn radioBtn" id="radioBtn" aria-label="Radio" data-icon="radio"></button>
+     <button class="devBtn djBtn" id="djBtn" aria-label="Josh DJ: your music in sets. Tap again for a new set" data-icon="dj"></button>
      <button class="devBtn lyrBtn" id="lyrBtn" aria-label="Lyrics" data-icon="lyrics"></button>
      <button class="devBtn deckBtn" id="deckBtn" aria-label="Turntable view" data-icon="deck"></button>
      <div class="vol"><span data-icon="vol"></span><button class="volStep" id="volDn" aria-label="A little quieter">&minus;</button><input type="range" id="vol" min="0" max="100"><button class="volStep" id="volUp" aria-label="A little louder">+</button><b class="volNum" id="volNum"></b></div>
@@ -1927,7 +1936,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const tmo=ms=>{const c=new AbortController();setTimeout(()=>c.abort(new DOMException('timed out','TimeoutError')),ms);return c.signal};
 // The two big caches (song lists, ~0.5 MB, and the radio's artist songs) are read all the time: keep them parsed in memory
 // instead of decoding the whole thing from storage on every look-up
-const MEMO=new Map(),MEMO_KEYS=new Set(['gt_lists','gt_radio_art']),SOON=new Map();
+const MEMO=new Map(),MEMO_KEYS=new Set(['gt_lists','gt_radio_art','dj_hist']),SOON=new Map();
 const store={
  get(k,d){if(MEMO.has(k))return MEMO.get(k);try{const v=localStorage.getItem('jbx.'+k);if(v==null)return d;const o=JSON.parse(v);if(MEMO_KEYS.has(k))MEMO.set(k,o);return o}catch(e){return d}},
  set(k,v){if(MEMO_KEYS.has(k))MEMO.set(k,v);if(SOON.has(k)){clearTimeout(SOON.get(k));SOON.delete(k)}const val=JSON.stringify(v);try{localStorage.setItem('jbx.'+k,val);return true}catch(e){}
@@ -1944,7 +1953,7 @@ addEventListener('storage',e=>{if(e.key&&e.key.startsWith('jbx.'))MEMO.delete(e.
 addEventListener('pagehide',()=>{for(const k of[...SOON.keys()])store.set(k,MEMO.has(k)?MEMO.get(k):store.get(k))});
 const REMOTE_ROOM=new URLSearchParams(location.search).get('remote');
 const REMOTE=!!REMOTE_ROOM;
-const DEFAULTS={name:'GriffTunes',mode:'demo',clientId:'',freePlay:false,coinCredits:10,house:true,attractSecs:90,sfx:true,osk:true,volume:70,saver:'art',artSecs:40,autoFs:true,wake:true,phones:true,phoneVol:true,phoneCoins:true,radio:false,station:'80s',hue:null,hueMode:'auto',hueBri:80,hueFx:true,hueSaver:true,hueRadio:false,huePlugs:[],spkAuto:true,spkIdle:30,spkDevice:'',spkDeviceId:'',lyricsSaver:false,eiSaver:true,weekRefresh:true,refreshDay:0,refreshTime:'04:00',xmas:false,xmasSrc:'top',libNight:true,asst:true,asSpeak:true,hey:false,wakeThr:.5,wakeModel:'dj'};
+const DEFAULTS={name:'GriffTunes',mode:'demo',clientId:'',freePlay:false,coinCredits:10,house:true,attractSecs:90,sfx:true,osk:true,volume:70,saver:'art',artSecs:40,autoFs:true,wake:true,phones:true,phoneVol:true,phoneCoins:true,radio:false,station:'80s',hue:null,hueMode:'auto',hueBri:80,hueFx:true,hueSaver:true,hueRadio:false,huePlugs:[],spkAuto:true,spkIdle:30,spkDevice:'',spkDeviceId:'',lyricsSaver:false,eiSaver:true,weekRefresh:true,refreshDay:0,refreshTime:'04:00',xmas:false,xmasSrc:'top',libNight:true,asst:true,asSpeak:true,hey:false,wakeThr:.5,wakeModel:'dj',djSets:true,djNew:.15};
 const S=Object.assign({},DEFAULTS,store.get('settings',{}));
 // "Listen for Hey DJ" and "Keep the screen awake" used to share one setting (S.wake), so turning Hey DJ off also let
 // the screen sleep. Hey DJ gets its own (S.hey), starting as it is now; the screen stays awake (its usual default).
@@ -1981,6 +1990,7 @@ const I={
  sparkle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
  hand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8a8 8 0 0 0 16 0v-3a2 2 0 0 0-4 0"/></svg>',
+ dj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="1.6"/><rect x="16.5" y="14" width="5" height="7" rx="1.6"/></svg>',
  radio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="13" rx="2.5"/><path d="M6 8 17 3"/><circle cx="16" cy="14.5" r="3"/><path d="M5.5 12.5h5M5.5 16.5h5"/></svg>',
  bulbspk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-1.6 .6) scale(.8)" stroke-width="2.4"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></g><path class="spkCone" d="M14 10.2h1.6l2.6-2.2v8l-2.6-2.2H14z" stroke-width="1.7"/><path class="spkW" d="M20.3 9.6a3.4 3.4 0 0 1 0 4.8" stroke-width="1.7"/><path class="spkW w2" d="M22.4 7.6a6.3 6.3 0 0 1 0 8.8" stroke-width="1.7"/></svg>',
  speaker:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="14" r=".8" fill="currentColor"/><circle cx="12" cy="6.5" r=".8" fill="currentColor"/></svg>',
@@ -2072,7 +2082,7 @@ const DEMO=(()=>{
 /* ---------- Spotify auth + API (PKCE, no server needed) ---------- */
 const SP_AUTH='https://accounts.spotify.com';
 const REDIRECT=location.origin+location.pathname.replace(/index\.html$/i,'').replace(/\/?$/,'/');
-const SCOPES='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state user-library-read playlist-read-private playlist-read-collaborative user-top-read user-follow-read';
+const SCOPES='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state user-library-read playlist-read-private playlist-read-collaborative user-top-read user-follow-read user-read-recently-played';
 let tok=store.get('sp_tokens',null);
 const b64url=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function randStr(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return b64url(a).slice(0,n)}
@@ -2551,6 +2561,7 @@ const SPOTIFY={
  async stationTracks(st){
   const rnd=n=>Math.floor(Math.random()*n);
   if(st.kind==='mix')return mixTracks(st);
+  if(st.kind==='dj')return djxNextSet();
   if(st.kind==='library'){
    const first=await api('/me/tracks?limit=1');const total=(first&&first.total)||0;
    const offs=total>50?[rnd(total-49),rnd(total-49)]:[0];
@@ -2995,7 +3006,7 @@ function renderNP(){
  $('#npArtist').textContent=c?c.artist:(REMOTE?'Tap any album to get the party started':'Tap any album, or…');
  $('#houseBtn').style.display=c||REMOTE?'none':'';
  $('#houseTag').style.display=c&&(c.house||c.radio||c.cd||c.cont)?'':'none';
- $('#houseTag').textContent=c&&c.cd?(c.cd.chart==='xmas'?'CHRISTMAS MODE':c.cd.chart==='xmascd'?`CHRISTMAS COUNTDOWN · #${c.cd.pos}`:c.cd.chart==='grad'?`CLASS OF ${c.cd.year} · #${c.cd.pos}`:c.cd.chart==='dance'?`DANCE COUNTDOWN · #${c.cd.pos}`:`${c.cd.chart==='country'?'COUNTRY GOLD':'COUNTDOWN'} · #${c.cd.pos} · ${c.cd.year}`):c&&c.radio?'RADIO · '+c.radio:c&&c.cont&&!c.house?('FROM · '+String(c.cont).toUpperCase()).slice(0,40):'HOUSE MIX';
+ $('#houseTag').textContent=c&&c.cd?(c.cd.chart==='xmas'?'CHRISTMAS MODE':c.cd.chart==='xmascd'?`CHRISTMAS COUNTDOWN · #${c.cd.pos}`:c.cd.chart==='grad'?`CLASS OF ${c.cd.year} · #${c.cd.pos}`:c.cd.chart==='dance'?`DANCE COUNTDOWN · #${c.cd.pos}`:`${c.cd.chart==='country'?'COUNTRY GOLD':'COUNTDOWN'} · #${c.cd.pos} · ${c.cd.year}`):c&&c.djSet?'JOSH DJ · '+c.djSet.name:c.radio?'RADIO · '+c.radio:c&&c.cont&&!c.house?('FROM · '+String(c.cont).toUpperCase()).slice(0,40):'HOUSE MIX';
  $('#houseTag').classList.toggle('cdTag',!!(c&&c.cd));
  $('#houseTag').classList.toggle('radioTag',!!(c&&c.radio));
  renderRadio();
@@ -3064,7 +3075,7 @@ async function startTrack(t,house=false,radio=null,cd=null){
  P.current=Object.assign({},t,{house,radio,cd});if(radio)RADIO.recent.add(t.id);ctxSet(t,house||radio||cd);P.pos=0;
  if(!REMOTE)try{ymDockFor(P.current)}catch(e){}
  if(!REMOTE&&!t.img&&t.id)asCover(Object.assign({},t)).then(x=>{if(x.img&&P.current&&P.current.id===t.id&&!P.current.img){P.current.img=x.img;t.img=x.img;renderNP();accentFrom(P.current);if(DECK.open)try{deck3Info()}catch(e){}}});P.dur=t.duration||0;P.paused=false;
- if(!REMOTE){store.set('np_now',{t:slimT(P.current),at:Date.now()});djPlan();playLog(t,house,radio,cd);DJ.hist=(DJ.hist||[]).concat([{name:t.name,artist:t.artist,at:Date.now()}]).slice(-8)}
+ if(!REMOTE){store.set('np_now',{t:slimT(P.current),at:Date.now()});djPlan();playLog(t,house,radio,cd);if(!cd)djxNote(t);DJ.hist=(DJ.hist||[]).concat([{name:t.name,artist:t.artist,at:Date.now()}]).slice(-8)}
  renderNP();accentFrom(t);markNow();hueTrack();if(xmLook())xmasFlySoon();else{ymSync();if(ymLook()){ymFlySoon();ymPlayed(P.current)}}
  try{await engine.play(t);UNPLAY.n=0;PLAYERR.n=0;playOk(t)}
  catch(e){
@@ -3202,6 +3213,7 @@ async function djFacts(t){
  return out;
 }
 function djWhy(t,how){
+ if(t.djSet)return djSetWhy(t);
  if(t.cd){const c=t.cd;if(c.chart==='xmas'||c.chart==='xmascd')return`It's Christmas Mode: a Christmas song${c.pos?`, No. ${c.pos} in the Christmas countdown`:''}. Make it festive.`;
   if(c.chart==='grad')return`It's the Class of ${c.year} countdown: No. ${c.pos} of that school year's biggest songs. Celebrate the class first; any joke comes second.`;
   if(c.chart==='dance')return`It's the dance countdown: No. ${c.pos||'?'} on this week's Billboard Dance/Electronic Songs chart. Bring club energy.`;
@@ -3298,15 +3310,17 @@ async function djPeek(){
  if(CD.active||XM.active||SM.on)return null;
  const cx=P.ctx;
  if(cx){try{const list=(await itemTracks(cx.it))||[];let i=list.findIndex(x=>x&&x.id===cx.tid);if(i<0)i=typeof cx.i==='number'?cx.i:-1;const n=list.slice(i+1).find(x=>x&&x.uri&&x.id!==cx.tid);if(n)return{t:Object.assign({},n,{cont:cx.it.name}),how:'ctx'}}catch(e){}return null}
- if(S.radio&&RADIO.buf.length){let i=RADIO.buf.findIndex(x=>!RADIO.arts.includes(radioArt(x)));if(i<0)i=0;return{t:Object.assign({},RADIO.buf[i],{radio:stationById(S.station).name}),how:'radio'}}
+ if(S.radio&&RADIO.buf.length){let i=djxLive()?0:RADIO.buf.findIndex(x=>!RADIO.arts.includes(radioArt(x)));if(i<0)i=0;return{t:Object.assign({},RADIO.buf[i],{radio:stationById(S.station).name}),how:'radio'}}
  return null;
 }
 function djPlan(){
- if(!djOn()||DJ.left>1)return;
+ const sets=djxLive()&&djSetOn();
+ if(!sets&&(!djOn()||DJ.left>1))return;
  const cur=P.current,seq=START_SEQ;
  setTimeout(async()=>{
-  if(START_SEQ!==seq||!djOn())return;
+  if(START_SEQ!==seq)return;
   const pk=await djPeek();if(!pk||START_SEQ!==seq)return;
+  if(pk.t.djSet?(pk.t.djSet.i!==0||!djSetOn()):(!djOn()||DJ.left>1))return;
   const p=djMake(pk.t,pk.how,cur);p.catch(()=>{});djDrop(DJ.prep);DJ.prep={id:pk.t.id,p};
  },8000);
 }
@@ -3391,9 +3405,13 @@ function djPlay(url){
 }
 // called between songs that ended on their own: is it time for a break, and is a clip ready? (null = no break)
 async function djClip(t,how){
- if(!djOn()||djRoute()==='none')return null;
- if(--DJ.left>0)return null;
- DJ.left=3+Math.floor(Math.random()*3);
+ // Josh DJ: DJ Griff introduces every set (its first song) and stays quiet in between
+ if(t.djSet){if(t.djSet.i!==0||!djSetOn()||djRoute()==='none')return null}
+ else{
+  if(!djOn()||djRoute()==='none')return null;
+  if(--DJ.left>0)return null;
+  DJ.left=3+Math.floor(Math.random()*3);
+ }
  let clip=null;
  try{
   if(DJ.prep&&DJ.prep.id===t.id)clip=await Promise.race([DJ.prep.p,sleep(6000).then(()=>null)]);
@@ -3484,7 +3502,7 @@ async function advance(ended=false){
  advancing=true;advAt=Date.now();
  // DJ Griff may talk before the next song when the last one ended on its own; if anything else starts a song meanwhile, that wins
  const go=async(t,how,house=false,radio=null,cd=null)=>{
-  if(ended===true&&djOn()){
+  if(ended===true&&(djOn()||(t.djSet&&djSetOn()))){
    const seq=START_SEQ,route=djRoute(),clip=await djClip(Object.assign({},t,{cd:cd||t.cd,radio:radio||t.radio}),how);
    if(clip&&START_SEQ===seq&&!stale()){
     if(route==='local'){await djTalkOver(clip,()=>startTrack(t,house,radio,cd));return true}
@@ -4161,7 +4179,7 @@ async function mixTracks(st){
   for(const a of shuffle([...st.artists])){
    const k='top|'+asFlat(afLead(a));
    if(fresh(k)){list=list.concat(C[k].tracks.filter(t=>t.yr>=st.from&&t.yr<=st.to));continue}
-   if(looked>=3||Date.now()<SPBLOCK.until)continue;
+   if(looked>=3||Date.now()<SPBLOCK.until||Date.now()-store.get('top_gone',0)<30*864e5)continue;
    const seed=(X.byA.get(asFlat(afLead(a)))||[]).find(t=>asArtMatch(t.artist,a));if(!seed)continue;
    looked++;
    try{
@@ -4169,7 +4187,7 @@ async function mixTracks(st){
     const tt=await api(`/artists/${ar.id}/top-tracks?market=from_token`);
     const tr=((tt&&tt.tracks)||[]).filter(Boolean).map(x=>Object.assign(slimT(spT(x)),{yr:+String((x.album&&x.album.release_date)||'').slice(0,4)||0})).filter(t=>t&&t.uri);
     C[k]={at:Date.now(),tracks:tr};changed=true;list=list.concat(tr.filter(t=>t.yr>=st.from&&t.yr<=st.to));
-   }catch(e){if(e.status===429||e.status===403)break}
+   }catch(e){if(e.status===403||e.status===404){store.set('top_gone',Date.now());break}if(e.status===429)break}
   }
   if(changed){const ks=Object.keys(C);if(ks.length>200)ks.sort((x,y)=>C[x].at-C[y].at).slice(0,ks.length-200).forEach(x=>delete C[x]);try{store.set('gt_radio_art',C)}catch(e){}}
  }
@@ -4217,6 +4235,11 @@ function asRoughControl(tx){
  if(/^clear (the )?(queue|up next)$/.test(t))return C('clear');
  if(/^(what'?s (playing|this song)|who sings this|what song is this)$/.test(t))return C('nowplaying');
  if(/^(radio off|turn (off )?the radio( off)?)$/.test(t))return C('radiooff');
+ if(/^(play my dj|(the )?dj mode|start (the|my) dj|be my dj|josh dj|play (the )?josh dj( station)?|turn on (the|my) dj)$/.test(t))return C('djon');
+ if(/^(switch it up|change it up|next set|new set|mix it up)$/.test(t))return C('djnext');
+ m=t.match(/^more (country|pop|hip ?hop|rap|rock)$/);if(m)return C('djmore',{genre:/hip|rap/.test(m[1])?'hiphop':m[1]});
+ if(/^(something newer|newer stuff|newer songs|play newer stuff)$/.test(t))return C('djmore',{target:'newer'});
+ if(/^(something older|older stuff|older songs|throwbacks|play some throwbacks)$/.test(t))return C('djmore',{target:'older'});
  m=t.match(/^play the (.+?) station$/);if(m)return C('radio',{station:m[1]});
  if(/^(turn )?(the )?lights? (on)$|^turn on the lights$/.test(t))return C('lightson');
  if(/^(turn )?(the )?lights? (off)$|^turn off the lights$/.test(t))return C('lightsoff');
@@ -4238,7 +4261,7 @@ async function asControl(q,res,src){
  const vol=v=>{v=Math.max(0,Math.min(100,Math.round(v)));setVol(v);try{volShow()}catch(e){}return v};
  const paidBack=()=>{const cur=P.current;if(cur&&!cur.house&&!cur.radio&&!cur.cd&&!cur.cont&&!P.queue.some(x=>x.id===cur.id)){P.queue.unshift(Object.assign(slimT(cur),{house:undefined,radio:undefined,cd:undefined,ctx:false,cont:undefined}));saveQueue();renderQueue()}};
  switch(a){
-  case'skip':{const was=P.current&&P.current.name;sfx('tick');await advance();res.say=was?`⏭ Skipped “${was}”.`:'⏭ Playing.';return}
+  case'skip':{const was=P.current&&P.current.name;sfx('tick');djxSkip();await advance();res.say=was?`⏭ Skipped “${was}”.`:'⏭ Playing.';return}
   case'pause':if(P.current&&!P.paused){await togglePlay();res.say='⏸ Paused.'}else res.say='Nothing is playing.';return;
   case'resume':if(P.current&&P.paused){await togglePlay();res.say='▶ Playing.'}else if(!P.current){await advance();res.say='▶ Playing.'}else res.say='It\'s already playing.';return;
   case'volup':res.say=`🔊 Volume ${vol(S.volume+(q.amount>0?Math.min(30,q.amount):5))}.`;return;
@@ -4248,9 +4271,18 @@ async function asControl(q,res,src){
   case'unmute':res.say=`🔊 Volume ${vol(S.volume>0?S.volume:(S.preMute||40))}.`;return;
   case'clear':{const n=P.queue.length;P.queue=[];saveQueue();renderQueue();try{hostSync()}catch(e){}res.say=n?`🗑 Cleared ${n} song${n===1?'':'s'} from Up Next.`:'Up Next was already empty.';return}
   case'radio':{
+   if(/\bdj\b|deejay/i.test(q.station)){if(!djxLive())await djxStart();res.say='🎧 Josh DJ.';return}
    const i=asStation(q.station);if(i<0){res.state='other';res.say=`There's no “${q.station}” station. Try 80s, Country, Classic Rock or Yacht Rock.`;return}
    paidBack();if(!S.radio){S.radio=true;saveS();renderRadio();renderQueue()}
    await tune(i);res.say=`📻 ${STATIONS[i].name} radio.`;return}
+  case'djon':case'djnext':case'djmore':{
+   if(provider!==SPOTIFY){res.state='other';res.say='The DJ needs Spotify.';return}
+   const g=String(q.genre||'').toLowerCase().replace(/[^a-z]/g,''),tg=String(q.target||'').toLowerCase();
+   const steer=a==='djmore'?(['pop','country','hiphop','rock'].includes(g)?{g}:g==='rap'?{g:'hiphop'}:/new/.test(tg)?{era:'newer'}:/old|throw/.test(tg)?{era:'older'}:null):null;
+   if(a==='djon'&&djxLive()){res.say='🎧 The DJ is already on. Say “switch it up” for a new set.';return}
+   let ok=false;try{ok=await(djxLive()?djxNext(steer):djxStart(steer))}catch(e){res.state='other';res.say="The DJ couldn't start: "+e.message;return}
+   const sn=steer?(steer.g?{pop:'pop',country:'country',hiphop:'hip-hop',rock:'rock'}[steer.g]:steer.era)+' ':'';
+   res.say=ok?(a==='djmore'?`🎧 More ${sn}from the DJ.`:a==='djnext'?'🎧 New set.':'🎧 Josh DJ.'):"🎧 The DJ couldn't get a set going. Try again in a minute.";return}
   case'radiooff':if(S.radio){S.radio=false;saveS();renderRadio();renderQueue();try{hostSync()}catch(e){}res.say=P.current&&P.current.radio?'📻 Radio off. This song will finish.':'📻 Radio off.'}else res.say='The radio is already off.';return;
   case'lightson':case'lightsoff':{
    if(!hueOn()){res.state='other';res.say='Hue lights aren\'t connected in Settings.';return}
@@ -4571,7 +4603,7 @@ function asStep(txt){
 // what's playing, so Gemini can tell the background song's lyrics from the request
 function asNowLine(){const c=P.current;return c&&!P.paused?`\nPlaying in the room right now: "${c.name}" by ${afLead(c.artist)}. Its lyrics are not a request.`:''}
 // What Hey DJ understands beyond song requests: shared by the typed/heard text (asParse) and the recording (asParseAudio)
-const AS_KINDS=()=>` kind is "roast" when they ask DJ Griff to roast, make fun of, diss or rate someone's music taste; then target is "me" (themselves), "room" (us, everyone, the room, this party) or the person's first name, and title and artist are empty.${FAM.length?` People in the Family tab: ${FAM.map(m=>famNames(m).join(' / ')).join('; ')}. When the person to roast sounds like one of them (or is called "my wife", "my son", "mom" and so on, and one of these names says so), set target to that name exactly as written here.`:''} kind is "christmas" when they announce Christmas or ask for Christmas Mode: "it's beginning to look a lot like Christmas" said as an announcement (but "play It's Beginning to Look a Lot Like Christmas" is a song request), "turn on Christmas mode", "let's get festive", "it's Christmas time"; target is "on", or "off" for "turn off Christmas mode", "Christmas is over", "no more Christmas music". kind is "fitz" for "the gales of November came early" (or close to it) said as an announcement, or "start the Fitz memorial" / "Fitz mode" / "ring the bell for the Fitzgerald"; but "play The Wreck of the Edmund Fitzgerald" is a song request. kind is "control" for playback controls and questions about the music; then action is one of: "skip" (next track, skip this song), "pause", "resume" (unpause, keep playing), "volup" / "voldown" (turn it up / down; amount 5 normally, 15 for "a lot", "way up"), "volset" (set the volume to a number; amount is that number from 0 to 100), "mute", "unmute", "clear" (clear the queue / Up Next), "nowplaying" (what's playing, who sings this, what song is this), "radio" (play a radio station; station is its name, one of: ${STATIONS.map(x=>x.name).join(', ')}), "radiooff", "lightson", "lightsoff", "speakerson", "speakersoff", "mirrorballon", "mirrorballoff" (turn the mirrorball / disco ball on or off). kind is "mix" when they ask for a style or era of music rather than one song, album or artist ("play some 90s country", "80s pop", "90s rap", "current hits", "70s disco", "yacht rock", "90s grunge"); then name is a short station name ("90s Country"), from and to are the years (current hits: the last two years), genre is one of pop, country, hiphop, rock, other, and artists lists 25 to 40 artists who had hits in that style in those years. "Play the 80s station" (a station by name) is a control, not a mix. kind is "yacht" for Yacht Mode: "set sail", "let's get smooth", "yacht mode", "yacht rock mode" → target "on"; "dock the boat", "yacht mode off", "drop anchor" → target "off". lyric: when they pick a song by quoting its lyrics ("the song that goes…", "the one with the lyrics…", or words that are clearly a line from a song rather than its title), copy those lyric words here exactly as said; otherwise empty.`;
+const AS_KINDS=()=>` kind is "roast" when they ask DJ Griff to roast, make fun of, diss or rate someone's music taste; then target is "me" (themselves), "room" (us, everyone, the room, this party) or the person's first name, and title and artist are empty.${FAM.length?` People in the Family tab: ${FAM.map(m=>famNames(m).join(' / ')).join('; ')}. When the person to roast sounds like one of them (or is called "my wife", "my son", "mom" and so on, and one of these names says so), set target to that name exactly as written here.`:''} kind is "christmas" when they announce Christmas or ask for Christmas Mode: "it's beginning to look a lot like Christmas" said as an announcement (but "play It's Beginning to Look a Lot Like Christmas" is a song request), "turn on Christmas mode", "let's get festive", "it's Christmas time"; target is "on", or "off" for "turn off Christmas mode", "Christmas is over", "no more Christmas music". kind is "fitz" for "the gales of November came early" (or close to it) said as an announcement, or "start the Fitz memorial" / "Fitz mode" / "ring the bell for the Fitzgerald"; but "play The Wreck of the Edmund Fitzgerald" is a song request. kind is "control" for playback controls and questions about the music; then action is one of: "skip" (next track, skip this song), "pause", "resume" (unpause, keep playing), "volup" / "voldown" (turn it up / down; amount 5 normally, 15 for "a lot", "way up"), "volset" (set the volume to a number; amount is that number from 0 to 100), "mute", "unmute", "clear" (clear the queue / Up Next), "nowplaying" (what's playing, who sings this, what song is this), "radio" (play a radio station; station is its name, one of: ${STATIONS.map(x=>x.name).join(', ')}), "radiooff", "lightson", "lightsoff", "speakerson", "speakersoff", "mirrorballon", "mirrorballoff" (turn the mirrorball / disco ball on or off), "djon" (start Josh's own DJ, the one that plays his music in sets like Spotify's DJ: "play my DJ", "DJ mode", "start the DJ", "be my DJ", "play the Josh DJ"), "djnext" (a new DJ set right now: "switch it up", "next set", "change it up"), "djmore" (steer the DJ's next sets: "more country", "more hip hop", "something newer", "older stuff", "throwbacks"; genre is pop, country, hiphop or rock, or target is "newer" or "older"). kind is "mix" when they ask for a style or era of music rather than one song, album or artist ("play some 90s country", "80s pop", "90s rap", "current hits", "70s disco", "yacht rock", "90s grunge"); then name is a short station name ("90s Country"), from and to are the years (current hits: the last two years), genre is one of pop, country, hiphop, rock, other, and artists lists 25 to 40 artists who had hits in that style in those years. "Play the 80s station" (a station by name) is a control, not a mix. kind is "yacht" for Yacht Mode: "set sail", "let's get smooth", "yacht mode", "yacht rock mode" → target "on"; "dock the boat", "yacht mode off", "drop anchor" → target "off". lyric: when they pick a song by quoting its lyrics ("the song that goes…", "the one with the lyrics…", or words that are clearly a line from a song rather than its title), copy those lyric words here exactly as said; otherwise empty.`;
 // The answer's shape: Gemini fills this in (heard: what the person said, only when Gemini listened to the recording)
 function asSchema(heard){
  const p={kind:{type:'STRING',enum:['song','album','artist','roast','christmas','fitz','control','mix','yacht','other','unclear']},title:{type:'STRING'},artist:{type:'STRING'},also:{type:'ARRAY',items:{type:'OBJECT',properties:{title:{type:'STRING'},artist:{type:'STRING'}},required:['title','artist']}},when:{type:'STRING',enum:['queue','next','now']},target:{type:'STRING'},action:{type:'STRING'},amount:{type:'NUMBER'},station:{type:'STRING'},name:{type:'STRING'},from:{type:'NUMBER'},to:{type:'NUMBER'},genre:{type:'STRING'},artists:{type:'ARRAY',items:{type:'STRING'}},lyric:{type:'STRING'}};
@@ -5080,7 +5112,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.50.1';
+const GT_VERSION='1.51';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -5174,6 +5206,16 @@ function openSettings(){
   <div class="btnRow"><button class="btn" id="djPrev">▶ Preview DJ Griff</button></div>
   <div class="note" id="djStat" style="min-height:0"></div>
  </div>
+ <div class="field"><span class="lab">Josh DJ</span>
+  ${tg('fDjSets','DJ Griff introduces each Josh DJ set',S.djSets!==false)}
+  <div class="note" style="margin-top:0">Tap 🎧 next to the radio button (or say “Hey DJ, play my DJ”) for your own DJ: sets of about 7 songs on a theme, like “90s Country”, “On Repeat”, “Spotlight: Snoop Dogg” or “Back in Rotation”, picked from your Liked Songs, saved albums, playlists and what you play most. Tap 🎧 again (or say “switch it up”) for a new set; “more country” or “something newer” steers the next few. Skipping a song early counts against it. Works with DJ Griff off too: he only introduces the sets.</div>
+  <span class="lab" style="margin-top:12px">New music in each set</span>
+  <select id="fDjNew">${[[.1,'About 10%'],[.15,'About 15% (1 song in most sets)'],[.2,'About 20%'],[.3,'About 30%']].map(([v,n])=>`<option value="${v}" ${v===djxRatio()?'selected':''}>${n}</option>`).join('')}</select>
+  <div class="note" style="margin-top:6px">New-to-you songs are chart hits from the song library and the stations' songs, by artists and styles you like, that aren't in your Spotify library yet.</div>
+  <div class="note" id="djxStat">${esc(djxStatText())}</div>
+  <div class="btnRow"><button class="btn" id="djxRebuild">Refresh what the DJ knows</button></div>
+  <div class="note" style="margin-top:0">It refreshes by itself once a day, slowly (a request every few seconds, never a Spotify search). GriffTunes Car gets it with <b>Copy from the jukebox</b>.</div>
+ </div>
  <div class="field"><span class="lab">Song requests by voice</span>
   ${tg('fAsst','Ask DJ button on the touchscreen and guests\' phones',asOn())}
   ${tg('fAsSpeak','DJ Griff answers out loud',S.asSpeak!==false)}
@@ -5189,7 +5231,7 @@ function openSettings(){
 
  <div class="field"><details class="djSetup hdHelp"><summary>What “Hey DJ” knows · every command</summary>
   <div class="note" style="margin-top:10px">Say “Hey DJ”, pause a beat, then the request. The same words work on the <b>Ask DJ</b> button and from phones (guests’ phones can’t use the controls). Gemini understands looser wording too, like “can you make it louder”.</div>
-  <table class="hdTable"><tr class="hdGrp"><th colspan="2">Songs and albums</th></tr><tr><td>“Play Purple Rain by Prince”</td><td>Adds it to the end of Up Next · 1 credit. Starts right away if the music is paused or stopped, or only the radio, house mix or a countdown is on.</td></tr><tr><td>“…play it next” / “…after this one”</td><td>Puts it at the front of Up Next · 2 credits.</td></tr><tr><td>“…play it now” / “stop this and play…”</td><td>Cuts in right away · 3 credits. A paid song that gets cut off goes back to the front of Up Next.</td></tr><tr><td>“Play the Mase song from the Rugrats soundtrack”</td><td>Describe a song (a movie, a lyric, a scene) and Gemini works out which one.</td></tr><tr><td>“Play the song that goes ‘water so clear you can see to the bottom’”</td><td>Quote some lyrics: it searches Google for them first, then finds the song.</td></tr><tr><td>“Play some Prince”</td><td>Shows a few of that artist’s songs to tap.</td></tr><tr><td>“Play the Alanis Morissette Jagged Little Pill album”</td><td>The whole album · 5 credits (“…now” and “…next” work too).</td></tr><tr class="hdGrp"><th colspan="2">Stations</th></tr><tr><td>“Play the 80s station” (any station)</td><td>Switches to that radio station now · free.</td></tr><tr><td>“Play some 90s country” / “80s pop” / “90s rap” / “current hits” / “yacht rock”</td><td>A made-to-order station from those years and artists · free. Plays until you change stations.</td></tr><tr><td>“Radio off”</td><td>Turns the radio off; the song playing finishes.</td></tr><tr class="hdGrp"><th colspan="2">Controls (jukebox and couch remote; not guests’ phones)</th></tr><tr><td>“Next track” / “skip this song”</td><td>Same as the Skip button.</td></tr><tr><td>“Pause” / “unpause” / “resume”</td><td>Pauses or carries on.</td></tr><tr><td>“Turn it up” / “turn it down”</td><td>Volume ±5 (“a lot” or “way up” is ±15).</td></tr><tr><td>“Volume to 40”</td><td>Sets the volume.</td></tr><tr><td>“Mute” / “unmute”</td><td>Volume to 0 / back to where it was.</td></tr><tr><td>“Clear the queue”</td><td>Empties Up Next right away (no undo).</td></tr><tr><td>“Lights on” / “lights off”</td><td>Same as the Lights window.</td></tr><tr><td>“Speakers on” / “speakers off”</td><td>Switches the Evolve smart plugs.</td></tr><tr><td>“Turn the mirrorball on” / “mirrorball off”</td><td>Switches the mirrorball’s smart plug.</td></tr><tr class="hdGrp"><th colspan="2">Questions and fun</th></tr><tr><td>“What’s playing?” / “who sings this?”</td><td>DJ Griff answers out loud, sometimes with a fact.</td></tr><tr><td>“Roast me”</td><td>About 30 seconds on your music taste (your Spotify + what’s played tonight). Free.</td></tr><tr><td>“Roast Liz” / “roast Carson”</td><td>Roasts that person’s playlists and Liked Songs from the Family tab (nicknames work: Liz finds an Elizabeth).</td></tr><tr><td>“Roast the room” / “roast us”</td><td>Roasts what’s been played in the last few hours.</td></tr><tr class="hdGrp"><th colspan="2">Modes</th></tr><tr><td>“It’s beginning to look a lot like Christmas”</td><td>Christmas Mode on and a Christmas song right away. “Christmas is over” turns it off.</td></tr><tr><td>“The gales of November came early”</td><td>The Edmund Fitzgerald memorial, same as the Fitz button.</td></tr><tr><td>“Set sail” / “let’s get smooth”</td><td>Yacht Mode on and the Yacht Rock station. “Dock the boat” turns both off.</td></tr><tr><td>“Play the ten minute version” / “All Too Well mode”</td><td>All Too Well (10 Minute Version) right away, with the scarf, leaves and lights · free. Not from guests’ phones.</td></tr></table>
+  <table class="hdTable"><tr class="hdGrp"><th colspan="2">Songs and albums</th></tr><tr><td>“Play Purple Rain by Prince”</td><td>Adds it to the end of Up Next · 1 credit. Starts right away if the music is paused or stopped, or only the radio, house mix or a countdown is on.</td></tr><tr><td>“…play it next” / “…after this one”</td><td>Puts it at the front of Up Next · 2 credits.</td></tr><tr><td>“…play it now” / “stop this and play…”</td><td>Cuts in right away · 3 credits. A paid song that gets cut off goes back to the front of Up Next.</td></tr><tr><td>“Play the Mase song from the Rugrats soundtrack”</td><td>Describe a song (a movie, a lyric, a scene) and Gemini works out which one.</td></tr><tr><td>“Play the song that goes ‘water so clear you can see to the bottom’”</td><td>Quote some lyrics: it searches Google for them first, then finds the song.</td></tr><tr><td>“Play some Prince”</td><td>Shows a few of that artist’s songs to tap.</td></tr><tr><td>“Play the Alanis Morissette Jagged Little Pill album”</td><td>The whole album · 5 credits (“…now” and “…next” work too).</td></tr><tr class="hdGrp"><th colspan="2">Josh DJ</th></tr><tr><td>“Play my DJ” / “DJ mode” / “be my DJ”</td><td>Starts your own DJ: sets picked from your music, with DJ Griff introducing each one · free. Same as tapping 🎧.</td></tr><tr><td>“Switch it up” / “next set”</td><td>Drops the rest of this set and starts a new one.</td></tr><tr><td>“More country” / “more hip hop” / “something newer” / “older stuff”</td><td>Steers the DJ's next three sets (and starts the DJ if it's off).</td></tr><tr class="hdGrp"><th colspan="2">Stations</th></tr><tr><td>“Play the 80s station” (any station)</td><td>Switches to that radio station now · free.</td></tr><tr><td>“Play some 90s country” / “80s pop” / “90s rap” / “current hits” / “yacht rock”</td><td>A made-to-order station from those years and artists · free. Plays until you change stations.</td></tr><tr><td>“Radio off”</td><td>Turns the radio off; the song playing finishes.</td></tr><tr class="hdGrp"><th colspan="2">Controls (jukebox and couch remote; not guests’ phones)</th></tr><tr><td>“Next track” / “skip this song”</td><td>Same as the Skip button.</td></tr><tr><td>“Pause” / “unpause” / “resume”</td><td>Pauses or carries on.</td></tr><tr><td>“Turn it up” / “turn it down”</td><td>Volume ±5 (“a lot” or “way up” is ±15).</td></tr><tr><td>“Volume to 40”</td><td>Sets the volume.</td></tr><tr><td>“Mute” / “unmute”</td><td>Volume to 0 / back to where it was.</td></tr><tr><td>“Clear the queue”</td><td>Empties Up Next right away (no undo).</td></tr><tr><td>“Lights on” / “lights off”</td><td>Same as the Lights window.</td></tr><tr><td>“Speakers on” / “speakers off”</td><td>Switches the Evolve smart plugs.</td></tr><tr><td>“Turn the mirrorball on” / “mirrorball off”</td><td>Switches the mirrorball’s smart plug.</td></tr><tr class="hdGrp"><th colspan="2">Questions and fun</th></tr><tr><td>“What’s playing?” / “who sings this?”</td><td>DJ Griff answers out loud, sometimes with a fact.</td></tr><tr><td>“Roast me”</td><td>About 30 seconds on your music taste (your Spotify + what’s played tonight). Free.</td></tr><tr><td>“Roast Liz” / “roast Carson”</td><td>Roasts that person’s playlists and Liked Songs from the Family tab (nicknames work: Liz finds an Elizabeth).</td></tr><tr><td>“Roast the room” / “roast us”</td><td>Roasts what’s been played in the last few hours.</td></tr><tr class="hdGrp"><th colspan="2">Modes</th></tr><tr><td>“It’s beginning to look a lot like Christmas”</td><td>Christmas Mode on and a Christmas song right away. “Christmas is over” turns it off.</td></tr><tr><td>“The gales of November came early”</td><td>The Edmund Fitzgerald memorial, same as the Fitz button.</td></tr><tr><td>“Set sail” / “let’s get smooth”</td><td>Yacht Mode on and the Yacht Rock station. “Dock the boat” turns both off.</td></tr><tr><td>“Play the ten minute version” / “All Too Well mode”</td><td>All Too Well (10 Minute Version) right away, with the scarf, leaves and lights · free. Not from guests’ phones.</td></tr></table>
  </details></div>
  <div class="field"><details class="djSetup" id="djSetup"${(!djKey()||DJ.fails)?' open':''}><summary>Setup · keys, WiiM and Firebase</summary>
   <span class="lab" style="margin-top:12px">Voice key · Google Cloud (Text-to-Speech)</span>
@@ -5285,6 +5327,10 @@ function openSettings(){
  $('#fDjVoice').onchange=e=>{S.djVoice=e.target.value;saveS();DJ.prep=null};
  $('#fDjLead').onchange=e=>{S.djLead=+e.target.value;saveS();DJ.prep=null};
  $('#fDjBoost').onchange=e=>{S.djBoost=+e.target.value;saveS()};
+ $('#fDjSets').onchange=e=>{S.djSets=e.target.checked;saveS()};
+ $('#fDjNew').onchange=e=>{S.djNew=+e.target.value;saveS()};
+ $('#djxRebuild').onclick=async()=>{if(DJX.building)return;const b=$('#djxRebuild');b.disabled=true;const t=setInterval(djxShow,1000);djxShow();try{await djxBuild(false);toast('🎧 The DJ is up to date')}catch(e){toast("The DJ couldn't look through your music: "+e.message,'warn')}clearInterval(t);djxShow()};
+ djxProfile().then(djxShow);
  $('#fDjTone').onchange=e=>{S.djTone=e.target.value;saveS();djDrop(DJ.prep);DJ.prep=null;DJ.lines=[]};
  $('#djPrev').onclick=()=>djPreview();
  $('#fAsst').onchange=e=>{S.asst=e.target.checked;saveS();asBtnSync();hostSync()};
@@ -5533,7 +5579,7 @@ $('#coinBtn').onclick=insertCoin;
 $('#gear').onclick=openSettings;
 $('#playBtn').onclick=togglePlay;
 $('#houseBtn').onclick=startHouse;
-$('#skipBtn').onclick=()=>{sfx('tick');if(REMOTE){if(RM.owner)remoteCmd({t:'skip'});return}advance()};
+$('#skipBtn').onclick=()=>{sfx('tick');if(REMOTE){if(RM.owner)remoteCmd({t:'skip'});return}djxSkip();advance()};
 $('#xmasBtn').onclick=()=>{if(REMOTE){remoteCd({t:'xmas',on:!XM.active});return}xmasSet(!XM.active)};
 $('#albumBack').onclick=()=>{if(ALB.back)openItem(ALB.back)};
 $('#albumAll').onclick=()=>{if(!ALB.tracks.length)return;if(enqueueAlbum(ALB.tracks,ALB.it.name,ALB.it.img,'',isPlaylist(ALB.it)?'playlist':'album'))closeModal($('#albumModal'))};
@@ -5687,7 +5733,7 @@ async function hostHandle(c,d){
   return;
  }
  if(d.t==='ping'){reply({ok:true});return}
- const OWNER_ONLY=['play','skip','qdel','qclear','devices','transfer','deck','lyrics','power','shuffle','reload','spcheck','mode','carSetup'];
+ const OWNER_ONLY=['play','skip','qdel','qclear','devices','transfer','deck','lyrics','power','shuffle','reload','spcheck','mode','carSetup','dj'];
  if(OWNER_ONLY.includes(d.t)&&!c.owner){sendTo(c,{t:'error',id:d.id,msg:'Only the couch remote can do that'});return}
  try{
   if(d.t==='play'){await togglePlay();hostSync();reply({ok:true});return}
@@ -5697,7 +5743,8 @@ async function hostHandle(c,d){
    const crew={};for(const[k,v]of Object.entries(store.get('gt_radio_art',{}))){if(v&&Array.isArray(v.tracks)&&v.tracks.length)crew[k]=v.tracks.filter(t=>t&&t.id).map(t=>[t.id,t.name||'',t.artist||'',t.album||'',t.img||'',t.duration||0])}
    // each artist's Greatest Hits that the jukebox has looked up (the car's Artists tab never searches Spotify itself)
    const hits={};for(const[k,v]of Object.entries(store.get('gt_lists',{}))){const m=k.match(/^spotify:(?:artist|hits):([^:]+):/);if(m&&v&&Array.isArray(v.tracks)&&v.tracks.length)hits[m[1]]=v.tracks.filter(t=>t&&t.id).map(t=>[t.id,t.name||'',t.artist||'',t.album||'',t.img||'',t.duration||0])}
-   reply({ok:true,clientId:S.clientId||'',lib,crew,hits,artGrp:store.get('art_grp',{})});toast(`🚗 GriffTunes Car copied the song library (${lib.length.toLocaleString()} songs)`);return}
+   let dj=null;try{dj=await djxCar()}catch(e){}
+   reply({ok:true,clientId:S.clientId||'',lib,crew,hits,artGrp:store.get('art_grp',{}),dj});toast(`🚗 GriffTunes Car copied the song library (${lib.length.toLocaleString()} songs)`);return}
   // couch remote: reload GriffTunes on the jukebox (the music keeps playing on the speaker and is picked back up; the queue is saved)
   // couch remote: check Spotify search once (at most every 10 minutes, so checking never adds to a block)
   if(d.t==='spcheck'){
@@ -5748,7 +5795,8 @@ async function hostHandle(c,d){
    S.lyricsSaver=on;if(!!S.dkLyr!==on){S.dkLyr=on;DECK.lyrKey=null;if(DECK.open)dkLyrRender()}saveS();
    if(on&&P.current&&(LYR.cur!==P.current.id||!LYR.data)&&!LYR.loading){LYR.cur=null;lyrTrack()}
    lyrSaverLine();hostSync();reply({ok:true,on});return}
-  if(d.t==='skip'){sfx('tick');await advance();reply({ok:true});return}
+  if(d.t==='skip'){sfx('tick');djxSkip();await advance();reply({ok:true});return}
+  if(d.t==='dj'){await djxTap();hostSync();reply({ok:true});return}
   if(d.t==='qclear'){P.queue=[];saveQueue();renderQueue();toast('Up Next cleared from the couch remote');hostSync();reply({ok:true});return}
   if(d.t==='qdel'){const i=d.i|0;if(P.queue[i]&&P.queue[i].id===d.tid){P.queue.splice(i,1);saveQueue();renderQueue()}hostSync();reply({ok:true});return}
   if(d.t==='devices'){const list=engine.devices?await engine.devices(true):[];reply(list.filter(x=>x.id!==engine.deviceId&&!staleSelf(x)).map(x=>({id:x.id,name:x.name,type:x.type,is_restricted:!!x.is_restricted})));return}
@@ -6122,6 +6170,214 @@ $('#devList').addEventListener('click',async e=>{
 });
 
 /* ---------- Radio ---------- */
+/* ---------- Josh DJ (1.51): a personal DJ in sets, like the DJ in the Spotify app ----------
+   🎧 (next to the radio button), "Hey DJ, play my DJ" or the couch remote starts the "Josh DJ" station: sets of about
+   7 songs on a theme ("90s Country", "On Repeat", "Spotlight: Snoop Dogg", "Back in Rotation", "Back to '94"…) picked by
+   dj.js from a profile of Josh's own music, with about 15% new-to-you songs (chart hits from the song library and the
+   stations' songs, by artists and styles he likes, that aren't in his library). DJ Griff introduces every set. 🎧 again,
+   or "switch it up", starts a new set; "more country" / "something newer" steers the next three sets.
+   The profile comes from Spotify, gently and never with search: a quick look (about 10 requests) the first time, then the
+   full one (Liked Songs, saved albums, his own playlists, top tracks and artists, followed artists; 2.5 s apart) at most
+   once a day. It's kept in this browser's database (grifftunes-dj) and rebuilt from Spotify if it's ever lost.
+   What the jukebox plays and skips is kept in dj_hist (in the backup), plus what Spotify says Josh played elsewhere
+   (phone, car) when the sign-in allows it (user-read-recently-played). GriffTunes Car gets the profile with carSetup. */
+const DJ_ST={id:'dj',name:'Josh DJ',kind:'dj',fm:'87.7'};
+const DJX={prof:null,building:null,prog:'',sets:new Map(),hello:false};
+const djxLive=()=>!!S.radio&&S.station==='dj';
+const djxRatio=()=>{const v=+S.djNew;return v>0&&v<=.5?v:.15};
+const djSetOn=()=>S.djSets!==false&&!REMOTE&&!!djKey()&&provider===SPOTIFY;
+const djxRP=()=>!!(tok&&tok.scope&&tok.scope.split(' ').includes('user-read-recently-played'));
+let DJXDB=null;
+function djxDB(){if(!DJXDB)DJXDB=new Promise((res,rej)=>{try{const r=indexedDB.open('grifftunes-dj',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return DJXDB}
+async function djxGet(k){try{const d=await djxDB();return await new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)})}catch(e){return undefined}}
+async function djxPut(k,v){try{const d=await djxDB();await new Promise(res=>{const tx=d.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror=res})}catch(e){}}
+async function djxEngine(){if(!window.GTDJ)await loadScript('dj.js?v='+GT_VERSION);return window.GTDJ}
+async function djxProfile(){if(!DJX.prof)DJX.prof=(await djxGet('profile'))||null;return DJX.prof}
+// What GriffTunes has seen: {trackId: [plays, skips, last played]}, the 4,000 most recent songs
+const djxHist=()=>store.get('dj_hist',{});
+function djxNote(t,skip,at){
+ if(!t||!t.id||REMOTE)return;
+ const H=djxHist(),h=H[t.id]||[0,0,0];
+ if(skip)h[1]+=skip;else{h[0]++;h[2]=Math.max(h[2]||0,at||Date.now())}
+ H[t.id]=h;
+ const ks=Object.keys(H);if(ks.length>4300)ks.sort((a,b)=>(H[a][2]||0)-(H[b][2]||0)).slice(0,ks.length-4000).forEach(k=>delete H[k]);
+ store.setSoon('dj_hist',H,4000);
+}
+// A skip (the skip button, the couch remote or "Hey DJ, skip") before the song is half over counts against it; double during a DJ set
+function djxSkip(){try{const c=P.current;if(c&&c.id&&!c.cd&&P.dur>0&&P.pos<P.dur*.5)djxNote(c,c.djSet?2:1)}catch(e){}}
+// What Spotify saw Josh play anywhere (his phone, the car…) since the last look. The jukebox's own plays are already counted.
+async function djxRecent(get,add){
+ if(!djxRP())return 0;
+ const last=store.get('dj_rp_at',0),H=djxHist();
+ const j=await get(`/me/player/recently-played?limit=50${last?'&after='+last:''}`);
+ let n=0,max=last;
+ for(const x of(j&&j.items)||[]){
+  const t=x&&x.track,at=Date.parse(x&&x.played_at)||0;if(!t||!t.id||!at)continue;
+  max=Math.max(max,at);if(add){const r=add(t,64);if(r)r.sp=Math.max(r.sp,at)}
+  const h=H[t.id];if(at<=last||(h&&Math.abs((h[2]||0)-at)<20*60e3))continue;
+  djxNote(t,0,at);n++;
+ }
+ store.set('dj_rp_at',max);return n;
+}
+const DJX_COMP=/greatest hits|best of|the very best|collection|essential|anthology|\bhits\b|\bgold\b|number ones|#1'?s|platinum|ultimate|definitive|remaster|deluxe|anniversary|expanded|edition|soundtrack|that's what i call|\blive\b/i;
+async function djxBuild(quick){
+ if(DJX.building)return DJX.building;
+ DJX.building=(async()=>{
+  if(provider!==SPOTIFY||REMOTE||!tok)throw new Error('Sign in to Spotify first (Settings → Music)');
+  const G=await djxEngine(),gap=quick?300:2500,now=Date.now();let calls=0;
+  const get=async p=>{if(Date.now()<SPBLOCK.until)throw Object.assign(new Error('Spotify asked GriffTunes to slow down'),{status:429});if(calls++)await sleep(gap);DJX.prog=`${calls} Spotify request${calls===1?'':'s'}`;return api(p)};
+  const next=j=>j&&j.next?String(j.next).replace('https://api.spotify.com/v1',''):null;
+  const sec=async fn=>{try{await fn()}catch(e){if(e.status===429||e.status===401)throw e;console.warn('[Josh DJ]',e)}};
+  const T=new Map(),A=new Map();
+  const add=(t,flag,al)=>{
+   if(!t||!t.id||!t.uri||t.is_local||t.type==='episode')return null;
+   al=al||t.album||{};const name=t.name||'',album=al.name||'';
+   if(XMAS_RE.test(name+' '+album))return null;
+   let r=T.get(t.id);
+   if(!r){r={id:t.id,name,artist:(t.artists||[]).map(a=>a.name).join(', '),aid:((t.artists||[])[0]||{}).id||'',album,img:spImg(al.images),dur:t.duration_ms||0,
+    ry:+String(al.release_date||'').slice(0,4)||0,comp:al.album_type==='compilation'||DJX_COMP.test(album),f:0,pl:0,ts:99,tm:99,tl:99,added:0,sp:0};T.set(t.id,r)}
+   if(!r.img)r.img=spImg(al.images);
+   r.f|=flag;return r;
+  };
+  const art=(a,v)=>{if(!a||!a.name)return;const k=G.artKey(a.name),x=A.get(k)||{name:a.name,id:a.id||'',w:0};x.w+=v;if(!x.id&&a.id)x.id=a.id;A.set(k,x)};
+  // top tracks and artists: the last month, six months, and years
+  for(const[range,fl,key,wt]of[['short_term',8,'ts',1],['medium_term',16,'tm',.8],['long_term',32,'tl',.6]]){
+   await sec(async()=>{const j=await get(`/me/top/tracks?limit=50&time_range=${range}`);((j&&j.items)||[]).forEach((t,i)=>{const r=add(t,fl);if(r)r[key]=Math.min(r[key],i)})});
+   await sec(async()=>{const j=await get(`/me/top/artists?limit=50&time_range=${range}`);((j&&j.items)||[]).forEach((a,i)=>art(a,wt*(1-i/60)))});
+  }
+  await sec(()=>djxRecent(get,add));
+  // Liked Songs (the quick look: the newest 150)
+  await sec(async()=>{let p='/me/tracks?limit=50&market=from_token',n=0;const max=quick?3:60;
+   while(p&&n<max){const j=await get(p);n++;for(const x of(j&&j.items)||[]){const r=add(x&&(x.track||x.item),1);if(r){const at=Date.parse(x.added_at)||0;r.added=Math.max(r.added,at);if(at&&now-at>730*864e5)r.f|=256}}p=next(j)}});
+  // saved albums, each with its songs
+  await sec(async()=>{let p='/me/albums?limit=50&market=from_token',n=0;const max=quick?1:20;
+   while(p&&n<max){const j=await get(p);n++;for(const x of(j&&j.items)||[]){const al=x&&(x.album||x.item);if(!al)continue;((al.tracks&&al.tracks.items)||[]).forEach(t=>add(t,2,al))}p=next(j)}});
+  // his own playlists (the full look only): up to 40 of them, 200 songs each
+  if(!quick)await sec(async()=>{
+   if(!SPOTIFY.me)SPOTIFY.me=await get('/me');const me=SPOTIFY.me.id;
+   let p='/me/playlists?limit=50',n=0;const mine=[];
+   while(p&&n<4){const j=await get(p);n++;((j&&j.items)||[]).forEach(x=>{if(x&&((x.owner&&x.owner.id===me)||x.collaborative)&&!XMAS_RE.test(x.name||''))mine.push(x)});p=next(j)}
+   for(const pl of mine.slice(0,40)){let q=`/playlists/${pl.id}/items?limit=100&market=from_token`,k=0;const seen=new Set();
+    while(q&&k<2){const j=await get(q);k++;for(const e of(j&&j.items)||[]){const r=add(e&&(e.item||e.track),4);if(r&&!seen.has(r.id)){seen.add(r.id);r.pl++}}q=next(j)}}
+  });
+  await sec(async()=>{(await followedArtists()).forEach(a=>art(a,.35))});
+  if(!T.size)throw new Error("Spotify didn't send any of your music");
+  // years: the chart year when the song is in the song library (exact, by Spotify id, or by title + artist), else the
+  // album's year unless it's a compilation or a remaster (then unknown); genres: the same as the Artists tab
+  await libLoad();const Y=await mixYears();await artGenres();
+  const idY=new Map(),nmY=new Map();
+  for(const[k,v]of LIB.map){if(!v||!v.t||!v.t.id)continue;const y=Y.get(k);if(!y)continue;idY.set(v.t.id,y);nmY.set(G.songKey(v.t.name)+'|'+G.artKey(v.t.artist),y)}
+  const cnt={},nameOf={};for(const r of T.values()){const k=G.artKey(r.artist);cnt[k]=(cnt[k]||0)+1;nameOf[k]=nameOf[k]||String(r.artist).split(', ')[0]}
+  for(const[k,c]of Object.entries(cnt))art({name:nameOf[k]},Math.min(.6,Math.log2(1+c)/8));
+  const maxW=Math.max(.01,...[...A.values()].map(x=>x.w)),aw=k=>{const x=A.get(k);return x?x.w/maxW:0};
+  const rows=[];
+  for(const r of T.values()){
+   const k=G.artKey(r.artist),cy=idY.get(r.id)||nmY.get(G.songKey(r.name)+'|'+k)||0,y=cy||(r.comp?0:r.ry);
+   const g=artGrp({id:r.aid,name:String(r.artist).split(', ')[0]});
+   let s=0;if(r.f&8)s+=1.6*(1-r.ts/60);if(r.f&16)s+=1.2*(1-r.tm/60);if(r.f&32)s+=1-r.tl/60;
+   if(r.f&1)s+=.9+(r.added&&now-r.added<120*864e5?.4:0);if(r.f&2)s+=.5;s+=Math.min(.9,.35*r.pl);if(r.f&64)s+=.5;s+=.9*aw(k);
+   rows.push([r.id,r.name,r.artist,r.album,r.img,r.dur,y,g,+s.toFixed(2),r.f|(cy?512:0),r.sp]);
+  }
+  rows.sort((a,b)=>b[8]-a[8]);if(rows.length>5000)rows.length=5000;
+  // new-to-you songs: chart hits (song library) and the stations' songs, by artists he likes or from the decades and
+  // genres he plays most, that aren't in his library
+  const known=new Set(rows.map(x=>G.songKey(x[1])+'|'+G.artKey(x[2]))),ids=new Set(T.keys());
+  const bw=new Map();rows.forEach(x=>{if(!x[6])return;const b=Math.floor(x[6]/10)*10+'|'+x[7];bw.set(b,(bw.get(b)||0)+x[8])});
+  const maxB=Math.max(1,...bw.values()),D=[],seen=new Set();
+  const consider=(t,y)=>{
+   if(!t||!t.id||ids.has(t.id)||seen.has(t.id)||unplayable(t))return;
+   const ak=G.artKey(t.artist),sk=G.songKey(t.name)+'|'+ak;if(known.has(sk)||XMAS_RE.test(t.name+' '+(t.album||'')))return;
+   const g=artGrp({id:'',name:String(t.artist).split(', ')[0]}),b=y?bw.get(Math.floor(y/10)*10+'|'+g)||0:0,s=2*aw(ak)+b/maxB;
+   if(s<.25)return;seen.add(t.id);known.add(sk);
+   D.push([t.id,t.name||'',t.artist||'',t.album||'',t.img||'',t.duration||0,y||0,g,+s.toFixed(2)]);
+  };
+  for(const[k,v]of LIB.map)if(v&&v.t)consider(v.t,Y.get(k)||0);
+  for(const v of Object.values(store.get('gt_radio_art',{})))if(v&&Array.isArray(v.tracks))v.tracks.forEach(t=>consider(t,idY.get(t&&t.id)||(t&&t.yr)||0));
+  D.sort((a,b)=>b[8]-a[8]);if(D.length>900)D.length=900;
+  const a={};[...A.entries()].sort((x,y)=>y[1].w-x[1].w).slice(0,400).forEach(([k,x])=>{if(x.w/maxW>=.04)a[k]=[x.name,+(x.w/maxW).toFixed(2),artGrp({id:x.id,name:x.name})]});
+  const prof={v:1,at:Date.now(),quick:!!quick,calls,rp:djxRP(),t:rows,d:D,a,
+   n:{liked:[...T.values()].filter(r=>r.f&1).length,albums:[...T.values()].filter(r=>r.f&2).length,lists:[...T.values()].filter(r=>r.f&4).length}};
+  await djxPut('profile',prof);DJX.prof=prof;
+  return prof;
+ })().finally(()=>{DJX.building=null;DJX.prog='';djxShow()});
+ return DJX.building;
+}
+// Every 30 minutes: what Spotify saw Josh play elsewhere (every 2 hours), and a fresh profile once a day
+async function djxTick(){
+ if(REMOTE||provider!==SPOTIFY||!tok||Date.now()<SPBLOCK.until)return;
+ try{if(djxRP()&&Date.now()-store.get('dj_rp_poll',0)>2*3600e3){store.set('dj_rp_poll',Date.now());await djxRecent(p=>api(p),null)}}catch(e){}
+ const p=await djxProfile();
+ if(!DJX.building&&(!p||(p.quick&&Date.now()-p.at>5*60e3)||Date.now()-p.at>22*3600e3||(!p.rp&&djxRP())))djxBuild(false).catch(e=>console.warn('[Josh DJ] profile',e));
+}
+if(!REMOTE){setTimeout(djxTick,3*60e3);setInterval(djxTick,30*60e3)}
+// The next set: planned by dj.js from the profile and the jukebox's history
+async function djxNextSet(){
+ const G=await djxEngine();
+ let p=await djxProfile();
+ if(!p){toast('🎧 The DJ is getting to know your music…');p=await djxBuild(true)}
+ const st=Object.assign(G.newState(),store.get('dj_state',{}));
+ const s=G.plan(G.prep(p,djxHist()),st,{ratio:djxRatio(),size:7});
+ store.set('dj_state',st);
+ if(!s)throw new Error("the DJ doesn't know enough of your music yet");
+ DJX.sets.set(s.n,{name:s.name,desc:s.desc,fresh:s.fresh});if(DJX.sets.size>6)DJX.sets.delete(DJX.sets.keys().next().value);
+ return s.tracks;
+}
+// What DJ Griff is told before a set's first song
+function djSetWhy(t){
+ const d=t.djSet,info=DJX.sets.get(d.n)||{name:d.name,desc:''};
+ const songs=[t].concat(RADIO.buf.filter(x=>x.djSet&&x.djSet.n===d.n&&x.id!==t.id)),nw=songs.filter(x=>x.djSet&&x.djSet.isNew);
+ const hello=DJX.hello;DJX.hello=false;
+ return`This is Josh's own DJ: the Josh DJ station plays sets built from Josh's Spotify listening (his Liked Songs, saved albums, playlists and what he plays most), like the DJ in the Spotify app. ${hello?'Josh just turned the DJ on: welcome him in, then':'A new set starts now:'} introduce the set "${d.name}" (${info.desc}) by its name and its vibe, then bring in the first song. The songs in this set: ${songs.slice(0,8).map(x=>`"${x.name}" by ${afLead(x.artist)}`).join('; ')}.${nw.length?` New to Josh, not in his library yet: ${nw.map(x=>`"${x.name}" by ${afLead(x.artist)}`).join('; ')}. You may tease that something new is coming.`:''}`;
+}
+// The first song of a set, with DJ Griff's intro when he's on (used when the DJ starts and on "switch it up")
+async function djxGo(t){
+ const seq=START_SEQ;
+ if(t.djSet&&t.djSet.i===0&&djSetOn()&&djRoute()!=='none'){
+  let clip=null;try{clip=await Promise.race([djMake(t,'radio',P.current),sleep(12000).then(()=>{throw new Error('took too long')})])}catch(e){djFail(e)}
+  if(clip&&START_SEQ===seq){
+   DJ.fails=0;DJ.lines.push(clip.text);DJ.lines=DJ.lines.slice(-6);toast(`🎙 DJ Griff · ${clip.text}`,t.img);setTimeout(()=>URL.revokeObjectURL(clip.url),60000);
+   if(djRoute()==='local'){await djTalkOver(clip,()=>startTrack(t,false,DJ_ST.name));return true}
+   try{await djPlayWiim(clip.url,clip.secs)}catch(e){if(/reach the WiiM/.test(e&&e.message))wiimWarn('DJ Griff had no sound');djFail(e)}
+  }
+  if(START_SEQ!==seq)return false;
+ }
+ await startTrack(t,false,DJ_ST.name);return true;
+}
+function djxPaidBack(){const cur=P.current;if(cur&&!cur.house&&!cur.radio&&!cur.cd&&!cur.cont&&!P.queue.some(x=>x.id===cur.id)){P.queue.unshift(Object.assign(slimT(cur),{house:undefined,radio:undefined,cd:undefined,ctx:false,cont:undefined}));saveQueue();renderQueue()}}
+function djxSteer(steer){if(!steer)return;const st=store.get('dj_state',{});st.steer=Object.assign({left:3},steer);store.set('dj_state',st)}
+// Start the DJ now (a paid song that was playing goes back to the front of Up Next)
+async function djxStart(steer){
+ if(provider!==SPOTIFY){toast('The DJ needs Spotify (Settings → Music)','warn');return false}
+ djxSteer(steer);djxPaidBack();if(S.station!=='dj')S.djPrev=S.station;
+ xmasOffForRadio(DJ_ST);ymOffForRadio(DJ_ST);
+ if(CD.active){CD.active=false;CD.grad=null;CD.list=[];CD.idx=0;if(typeof renderCountdown==='function')renderCountdown()}
+ S.radio=true;S.station='dj';saveS();RADIO.buf=[];RADIO.for=null;RADIO.arts=[];renderRadio();renderQueue();try{hostSync()}catch(e){}
+ DJX.hello=true;toast('🎧 Josh DJ · warming up');
+ const t=await radioNext();if(!t||!djxLive()){DJX.hello=false;return false}
+ return djxGo(t);
+}
+// A new set now ("switch it up", or 🎧 while the DJ is on); the rest of the current set is dropped
+async function djxNext(steer){
+ if(!djxLive())return djxStart(steer);
+ djxSteer(steer);djxPaidBack();RADIO.buf=[];RADIO.for=null;
+ const t=await radioNext();if(!t||!djxLive())return false;
+ return djxGo(t);
+}
+async function djxTap(){
+ if(REMOTE){if(RM.owner)remoteCmd({t:'dj'});return}
+ sfx('tick');try{await(djxLive()?djxNext():djxStart())}catch(e){toast("The DJ couldn't start: "+e.message,'warn')}
+}
+// Settings → DJ Griff → Josh DJ
+function djxStatText(){
+ const p=DJX.prof;
+ if(DJX.building)return`Looking through your music on Spotify… (${DJX.prog||'starting'})`;
+ if(!p)return provider===SPOTIFY?"The DJ hasn't looked at your music yet. It does the first time you tap 🎧, or tap Refresh below.":'Sign in to Spotify (Settings → Music) to use the DJ.';
+ const h=Math.round((Date.now()-p.at)/36e5);
+ return`Knows ${p.t.length.toLocaleString()} of your songs (${p.n.liked.toLocaleString()} Liked Songs, ${p.n.albums.toLocaleString()} from saved albums${p.n.lists?`, ${p.n.lists.toLocaleString()} from your playlists`:''}) and ${p.d.length.toLocaleString()} new-to-you songs. Updated ${h<1?'within the last hour':h<48?h+' hours ago':Math.round(h/24)+' days ago'}${p.quick?' (a quick first look; the full one follows by itself)':''}.${djxRP()?'':' To also count what you play on your phone and in the car, sign in to Spotify again (Settings → Music → Sign in).'}`;
+}
+function djxShow(){const el=$('#djxStat');if(el)el.textContent=djxStatText();const b=$('#djxRebuild');if(b)b.disabled=!!DJX.building}
+// GriffTunes Car: the profile and the history (no keys)
+async function djxCar(){const p=await djxProfile();return p?{p,h:djxHist(),ratio:djxRatio(),at:Date.now()}:null}
 const YR=new Date().getFullYear();
 const STATIONS=[
  {id:'lib',name:'My Library',kind:'library'},{id:'art',name:'My Artists',kind:'artists'},
@@ -6134,7 +6390,7 @@ const STATIONS=[
  {id:'alt',name:'Alternative',kind:'crew',from:1985,artists:["R.E.M.", "The Cure", "Radiohead", "The Smashing Pumpkins", "Beck", "Pixies", "Oasis", "Blur", "Arctic Monkeys", "The Strokes", "Modest Mouse", "Death Cab for Cutie", "Vampire Weekend", "Foster The People", "The White Stripes", "Cage The Elephant", "Twenty One Pilots", "Muse", "Coldplay", "Franz Ferdinand", "Third Eye Blind", "Everclear", "The Offspring", "Sublime", "No Doubt", "Gin Blossoms", "Counting Crows", "Barenaked Ladies", "Fall Out Boy", "Paramore", "Phoenix", "MGMT"]},{id:'dance',name:'Dance',kind:'crew',artists:["Daft Punk", "Calvin Harris", "David Guetta", "Avicii", "Madonna", "Donna Summer", "Bee Gees", "Kylie Minogue", "Robyn", "deadmau5", "Swedish House Mafia", "Zedd", "Kygo", "Marshmello", "The Chainsmokers", "Disclosure", "Fatboy Slim", "The Chemical Brothers", "Basement Jaxx", "Moby", "Black Eyed Peas", "Pitbull", "C+C Music Factory", "Technotronic", "Haddaway", "La Bouche", "Cascada"]},{id:'christian',name:'Christian Hits',kind:'crew',from:1995,artists:["for KING & COUNTRY", "Lauren Daigle", "MercyMe", "Casting Crowns", "Zach Williams", "TobyMac", "Chris Tomlin", "Hillsong Worship", "Hillsong UNITED", "Elevation Worship", "Phil Wickham", "Crowder", "Matthew West", "Jeremy Camp", "Newsboys", "Third Day", "Big Daddy Weave", "Danny Gokey", "Brandon Lake", "Cody Carnes", "Kari Jobe", "Bethel Music", "Anne Wilson", "We The Kingdom", "Tauren Wells", "Jesus Culture", "Rend Collective", "Sidewalk Prophets", "Tenth Avenue North", "Michael W. Smith", "Amy Grant", "Steven Curtis Chapman", "Matt Maher", "Natalie Grant", "CAIN", "Matt Redman", "Jordan Feliz", "Katy Nichole", "Passion", "Josh Baldwin"]}
 ].map((st,i,a)=>Object.assign(st,{fm:(88.1+i*(19.8/(a.length-1))).toFixed(1)}));
 const MIX={st:store.get('mix_station',null)};
-const stationById=id=>id==='mix'&&MIX.st?MIX.st:STATIONS.find(x=>x.id===id)||STATIONS[4];
+const stationById=id=>id==='dj'?DJ_ST:id==='mix'&&MIX.st?MIX.st:STATIONS.find(x=>x.id===id)||STATIONS[4];
 const RADIO={buf:[],for:null,loading:null,recent:new Set(),arts:[]};
 // Radio variety: the buffer is dealt out round-robin by artist (random order within each), and the next song skips
 // any artist heard in the last 4 radio songs when another choice is waiting.
@@ -6181,12 +6437,14 @@ async function radioFill(st){
  RADIO.for=st.id;
  RADIO.loading=(async()=>{
   let got=[];
-  for(let tries=0;tries<2&&got.length<4;tries++){
+  for(let tries=0;tries<(st.kind==='dj'?1:2)&&got.length<4;tries++){
    try{got=((await provider.stationTracks(st))||[]).filter(t=>t&&t.uri&&!RADIO.recent.has(t.id));RADIO.err=got.length?null:'Spotify sent back no songs for it'}catch(e){console.warn('Radio',e);RADIO.err=e.message;if(e.status===429)break}
   }
   if(RADIO.for!==st.id)return;
+  if(st.kind==='dj'&&!got.length)return;
   const have=new Set(RADIO.buf.map(t=>t.id));
-  RADIO.buf=radioSpread(RADIO.buf.concat(got.filter(t=>!have.has(t.id))));
+  // the DJ's sets play in their own order, one set after another
+  RADIO.buf=st.kind==='dj'?RADIO.buf.concat(got.filter(t=>!have.has(t.id))):radioSpread(RADIO.buf.concat(got.filter(t=>!have.has(t.id))));
  })().finally(()=>{RADIO.loading=null});
  return RADIO.loading;
 }
@@ -6195,10 +6453,12 @@ async function radioNext(){
  if(RADIO.for!==st.id){RADIO.buf=[];RADIO.for=st.id}
  if(!RADIO.buf.length)await radioFill(st);
  if(RADIO.recent.size>150)RADIO.recent=new Set([...RADIO.recent].slice(-100));
- let i=RADIO.buf.findIndex(x=>!RADIO.arts.includes(radioArt(x)));if(i<0)i=0;
+ let i=st.kind==='dj'?0:RADIO.buf.findIndex(x=>!RADIO.arts.includes(radioArt(x)));if(i<0)i=0;
  const t=RADIO.buf.splice(i,1)[0];
  if(t){RADIO.arts=RADIO.arts.concat(radioArt(t)).slice(-4);decadePlayed(t);await decArtNow(t)}
- if(RADIO.buf.length<6)radioFill(st);
+ if(t&&t.djSet&&t.djSet.i===0)toast(`🎧 Josh DJ · ${t.djSet.name}`);
+ // the DJ plans its next set while the last two songs of this one are left
+ if(RADIO.buf.length<(st.kind==='dj'?3:6))radioFill(st);
  if(!t)toast(`Couldn't tune in to ${st.name} right now${RADIO.err?' · '+RADIO.err:''}`,'warn');
  return t||null;
 }
@@ -6223,10 +6483,10 @@ function renderRadio(){
  // radio button means the station comes back after the picks, and tapping it brings the dial back to switch now.
  const c=P.current,dialOn=!!S.radio&&(!c||!!c.radio||(RADIO.peek!=null&&RADIO.peek===c.id));
  np.classList.toggle('radioOn',dialOn);$('#radio').style.display=dialOn&&!alpOn()?'':'none';{const m=$('#alpMini');if(m)m.style.display=dialOn&&alpOn()?'block':'none'}
- $('#radioBtn').classList.toggle('on',!!S.radio);
- const cs=stationById(S.station),i=Math.max(0,STATIONS.indexOf(cs));
- $('#rName').textContent=cs.name;$('#rFm').textContent='FM '+cs.fm;
- $$('#band .st').forEach((el,k)=>el.classList.toggle('on',k===i));
+ $('#radioBtn').classList.toggle('on',!!S.radio&&S.station!=='dj');{const b=$('#djBtn');if(b)b.classList.toggle('on',djxLive())}
+ const cs=stationById(S.station),ix=STATIONS.indexOf(cs),i=Math.max(0,ix);
+ $('#rName').textContent=cs.kind==='dj'&&c&&c.djSet?'Josh DJ · '+c.djSet.name:cs.name;$('#rFm').textContent='FM '+cs.fm;
+ $$('#band .st').forEach((el,k)=>el.classList.toggle('on',k===ix));
  const dl=$('#dial');dl.scrollLeft=0;if(!dl.classList.contains('dragging'))placeBand(i);
  if(typeof alpRender==='function')alpRender();
 }
@@ -6290,7 +6550,8 @@ async function toggleRadio(){
   if(stEl)tune(+stEl.dataset.st);else renderRadio()};
  dial.addEventListener('pointerup',end);dial.addEventListener('pointercancel',()=>{x0=null;dial.classList.remove('dragging');renderRadio()});
 })();
-$('#radioBtn').onclick=()=>{if(alpOn()&&!S.radio){alpOpen();return}if(alpOn()&&ALP.open)alpClose();toggleRadio()};
+$('#djBtn').onclick=()=>djxTap();
+$('#radioBtn').onclick=()=>{if(alpOn()&&(!S.radio||djxLive())){alpOpen();return}if(alpOn()&&ALP.open)alpClose();toggleRadio()};
 buildDial();
 /* ---------- Alpine car-radio faceplate (the jukebox's radio) ----------
    Modeled on Josh's own 1990s Alpine 7280 cassette deck: the 📻 button opens the
@@ -6300,8 +6561,8 @@ buildDial();
    and name and, like an RDS radio, scrolls the song now playing. Jukebox only; phones keep the dial. */
 const ALP_LOGO='M 956 131 C 912 132, 911 133, 909 157 C 907 175, 907 234, 908 303 C 909 340, 909 384, 909 401 C 909 417, 910 431, 910 432 C 911 432, 911 443, 912 454 C 914 491, 916 495, 941 496 C 968 497, 977 493, 982 481 L 984 476 985 435 C 985 413, 986 393, 987 392 C 991 375, 1008 369, 1052 369 C 1082 369, 1183 367, 1190 366 C 1199 365, 1221 360, 1223 359 C 1226 357, 1241 344, 1245 340 C 1247 337, 1251 333, 1254 331 C 1263 322, 1263 320, 1272 290 C 1275 279, 1275 266, 1273 249 C 1272 241, 1271 227, 1271 220 C 1270 198, 1266 188, 1255 173 C 1241 155, 1237 151, 1211 138 C 1199 132, 1184 131, 1083 131 C 1038 131, 997 131, 993 131 C 988 130, 971 131, 956 131 M 1932 131 C 1917 131, 1893 131, 1879 131 C 1851 131, 1845 131, 1837 136 C 1829 139, 1829 141, 1827 158 C 1825 182, 1826 389, 1828 401 C 1830 409, 1830 424, 1829 437 C 1828 443, 1828 449, 1829 458 C 1830 464, 1831 473, 1831 477 C 1832 487, 1834 492, 1839 494 L 1843 496 1869 497 C 1923 499, 2147 499, 2163 497 C 2183 496, 2186 493, 2186 468 L 2186 454 2183 448 C 2179 438, 2176 438, 2144 436 C 2116 434, 2109 434, 2009 434 C 1932 433, 1928 433, 1918 428 C 1906 423, 1904 419, 1903 395 C 1902 362, 1905 353, 1919 347 L 1924 345 1987 344 C 2022 344, 2065 344, 2082 344 C 2128 344, 2135 342, 2142 331 C 2148 318, 2148 298, 2141 290 C 2135 283, 2122 282, 2061 281 C 2001 281, 1959 279, 1951 278 C 1946 277, 1941 277, 1935 278 C 1919 280, 1906 274, 1903 262 C 1900 256, 1900 215, 1902 208 C 1907 193, 1923 189, 1975 189 C 2015 189, 2110 187, 2123 186 C 2133 185, 2138 185, 2146 186 C 2158 187, 2163 186, 2171 179 L 2176 173 2177 166 C 2178 153, 2172 142, 2163 137 C 2158 135, 2156 135, 2141 134 C 2131 133, 2122 133, 2120 132 C 2117 132, 2093 132, 2066 131 C 2039 131, 2004 131, 1988 131 C 1972 131, 1947 131, 1932 131 M 1317 133 C 1302 135, 1300 138, 1299 161 C 1299 169, 1298 182, 1297 189 C 1295 201, 1295 205, 1296 213 C 1297 220, 1297 226, 1296 237 C 1295 248, 1295 254, 1296 261 C 1296 266, 1297 278, 1297 289 C 1297 299, 1298 318, 1298 331 C 1299 343, 1299 379, 1300 410 C 1300 470, 1301 478, 1304 485 C 1309 494, 1315 496, 1339 496 C 1367 496, 1374 491, 1378 469 C 1379 458, 1379 333, 1377 301 C 1376 289, 1376 262, 1376 241 L 1375 202 1374 198 C 1372 194, 1372 190, 1371 174 C 1370 146, 1367 138, 1357 133 C 1352 131, 1327 131, 1317 133 M 1430 132 C 1417 133, 1409 136, 1407 141 C 1405 145, 1404 164, 1403 217 C 1402 271, 1404 389, 1406 416 C 1406 424, 1406 435, 1406 445 C 1404 473, 1408 489, 1419 494 L 1424 497 1441 497 C 1466 497, 1473 495, 1478 484 L 1479 480 1479 408 C 1478 245, 1478 247, 1484 240 C 1488 234, 1495 235, 1501 243 C 1502 245, 1506 249, 1509 253 C 1511 256, 1516 262, 1518 265 C 1520 269, 1524 274, 1527 277 C 1531 281, 1535 285, 1536 288 C 1538 290, 1542 295, 1545 299 C 1556 311, 1571 330, 1583 349 C 1586 353, 1592 360, 1595 364 C 1598 367, 1602 371, 1603 374 C 1607 381, 1626 404, 1638 418 C 1642 422, 1647 428, 1650 433 C 1653 437, 1658 444, 1661 447 C 1663 450, 1667 455, 1669 458 C 1674 467, 1694 488, 1699 491 C 1711 496, 1727 498, 1758 496 L 1776 495 1782 492 C 1793 487, 1797 475, 1797 451 C 1797 442, 1797 414, 1797 388 C 1798 353, 1798 340, 1797 333 C 1796 328, 1796 312, 1796 292 C 1795 243, 1794 214, 1792 202 C 1791 195, 1789 183, 1788 175 C 1788 166, 1787 155, 1786 150 C 1785 140, 1784 137, 1777 134 C 1770 130, 1738 132, 1729 136 C 1722 140, 1723 134, 1722 250 C 1722 358, 1722 353, 1718 374 C 1715 386, 1708 389, 1703 380 C 1701 377, 1696 371, 1692 367 C 1689 363, 1684 358, 1683 356 C 1681 353, 1674 346, 1668 339 C 1662 332, 1654 323, 1652 319 C 1649 316, 1645 309, 1641 305 C 1638 302, 1634 296, 1632 293 C 1625 282, 1611 264, 1603 255 C 1598 250, 1591 241, 1586 235 C 1581 229, 1576 221, 1573 219 C 1571 217, 1568 212, 1566 209 C 1564 206, 1559 200, 1556 196 C 1552 192, 1549 188, 1549 188 C 1549 187, 1546 184, 1543 180 C 1539 176, 1534 170, 1531 165 C 1528 160, 1523 155, 1520 152 C 1518 150, 1513 146, 1510 143 C 1503 138, 1496 134, 1486 133 C 1475 132, 1442 131, 1430 132 M 466 133 C 465 134, 461 134, 457 135 C 444 137, 443 138, 417 163 C 405 175, 389 190, 383 196 C 376 202, 369 209, 366 213 C 363 217, 355 226, 347 234 C 331 249, 248 333, 235 347 C 230 352, 217 366, 205 377 C 194 389, 182 401, 180 405 C 178 408, 174 412, 172 414 C 169 417, 166 421, 163 424 C 161 427, 152 437, 144 445 C 105 484, 101 493, 116 497 C 122 498, 182 497, 187 495 C 196 492, 205 486, 209 480 C 212 477, 217 471, 221 466 C 225 462, 232 454, 237 449 C 242 443, 252 432, 260 424 C 269 416, 277 408, 278 406 C 280 403, 291 391, 303 379 C 328 352, 338 341, 344 334 C 346 332, 350 327, 353 324 C 357 320, 363 314, 367 309 C 372 303, 377 298, 381 295 C 386 292, 390 289, 392 285 C 394 282, 398 278, 400 276 C 403 274, 409 268, 413 264 C 430 243, 467 209, 473 207 C 484 205, 485 212, 485 286 C 485 288, 485 304, 485 321 C 484 341, 485 355, 486 363 C 486 369, 487 383, 487 395 C 487 406, 488 424, 488 435 C 489 447, 490 459, 489 464 C 488 485, 498 495, 521 496 C 547 497, 559 490, 562 473 C 563 466, 563 337, 561 265 C 560 237, 558 207, 558 206 C 557 206, 558 201, 558 196 C 560 183, 559 169, 553 155 C 546 136, 544 135, 513 135 C 500 134, 485 134, 479 134 C 472 133, 467 133, 466 133 M 598 137 C 596 138, 593 140, 592 141 C 588 149, 584 229, 586 277 C 587 304, 587 310, 587 322 C 587 331, 588 371, 590 385 C 590 390, 591 398, 590 404 C 590 410, 590 422, 591 433 C 592 442, 593 456, 594 464 C 596 489, 600 495, 613 496 C 629 498, 862 497, 870 495 C 880 493, 882 488, 885 462 C 887 452, 882 439, 876 436 C 870 432, 866 432, 776 431 L 689 430 684 429 C 674 425, 671 420, 667 406 C 665 398, 666 402, 665 303 C 664 277, 663 245, 663 232 C 662 218, 660 195, 660 180 C 657 135, 658 136, 622 135 L 603 135 598 137 M 1093 189 C 1077 190, 1063 190, 1062 190 C 1061 191, 1048 191, 1034 192 C 982 194, 980 196, 982 260 C 983 305, 983 306, 1026 306 C 1038 306, 1064 306, 1084 307 C 1103 307, 1130 307, 1144 307 L 1168 308 1175 305 C 1188 301, 1197 296, 1199 292 C 1209 278, 1209 225, 1200 207 C 1195 196, 1180 191, 1152 190 C 1141 190, 1130 189, 1127 189 C 1123 188, 1108 189, 1093 189';
 const ALP_BANDS=[['60s','70s','80s','90s','00s','now'],['country','classic','yacht','rock','pop','hiphop'],['rnb','alt','dance','christian','lib','art']];
-const ALP_NAMES={lib:'MY LIBRARY',art:'MY ARTISTS','60s':'60S','70s':'70S','80s':'80S','90s':'90S','00s':'2000S',now:'TODAY',country:'COUNTRY',classic:'CLASSIC ROCK',yacht:'YACHT ROCK',rock:'ROCK',pop:'POP',hiphop:'HIP-HOP',rnb:'R&B',alt:'ALTERNATIVE',dance:'DANCE',christian:'CHRISTIAN'};
-const ALP_SHORT={lib:'MY LIB',art:'ARTISTS',alt:'ALT',classic:'CLASSIC',yacht:'YACHT',christian:'CHRSTN'};
+const ALP_NAMES={dj:'JOSH DJ',lib:'MY LIBRARY',art:'MY ARTISTS','60s':'60S','70s':'70S','80s':'80S','90s':'90S','00s':'2000S',now:'TODAY',country:'COUNTRY',classic:'CLASSIC ROCK',yacht:'YACHT ROCK',rock:'ROCK',pop:'POP',hiphop:'HIP-HOP',rnb:'R&B',alt:'ALTERNATIVE',dance:'DANCE',christian:'CHRISTIAN'};
+const ALP_SHORT={dj:'JOSH DJ',lib:'MY LIB',art:'ARTISTS',alt:'ALT',classic:'CLASSIC',yacht:'YACHT',christian:'CHRSTN'};
 const ALP_NW=12;   // characters on the name line
 const ALP={open:false,band:0,shown:null,roll:null,msg:null,msgT:null,rds:0,rdsAt:0,closeT:null,mono:false,loud:false,dx:true};
 const alpOn=()=>!REMOTE;   // the jukebox always uses the Alpine faceplate; phones keep the dial
@@ -9235,7 +9496,7 @@ function deckInfo(){
  $('#dkLbl').style.backgroundImage=c&&c.img?`url("${c.img}")`:'';
  $('#dkBg').style.backgroundImage=c&&c.img?`url("${c.img}")`:'';
  $('#dkTitle').textContent=c?c.name:'Pick a song';$('#dkArtist').textContent=c?c.artist:'GriffTunes';
- $('#dkState').textContent=!c?'STANDBY':P.paused?'PAUSED':(c.cd?(c.cd.chart==="xmas"?"CHRISTMAS MODE":c.cd.chart==="xmascd"?`CHRISTMAS #${c.cd.pos}`:c.cd.chart==="grad"?`CLASS OF ${c.cd.year} · #${c.cd.pos}`:`COUNTDOWN #${c.cd.pos}`):c.radio?'RADIO · '+c.radio.toUpperCase():'PLAYING');
+ $('#dkState').textContent=!c?'STANDBY':P.paused?'PAUSED':(c.cd?(c.cd.chart==="xmas"?"CHRISTMAS MODE":c.cd.chart==="xmascd"?`CHRISTMAS #${c.cd.pos}`:c.cd.chart==="grad"?`CLASS OF ${c.cd.year} · #${c.cd.pos}`:`COUNTDOWN #${c.cd.pos}`):c.djSet?'JOSH DJ · '+c.djSet.name.toUpperCase():c.radio?'RADIO · '+c.radio.toUpperCase():'PLAYING');
  $('#dkTime').textContent=`${fmt(P.pos)} / ${fmt(P.dur)}`;
  $('#dkVol').value=S.volume;$('#dkCtlVol').value=S.volume;
 }
@@ -9288,7 +9549,7 @@ function mqFit(el){
 try{const ro=new ResizeObserver(es=>es.forEach(e=>{const el=e.target;if(el.clientWidth!==el._mqW)mqFit(el)}));setTimeout(()=>{const t=document.getElementById('dk3Title');if(t)ro.observe(t)},0)}catch(e){}
 function deck3Info(){
  const c=P.current;
- $('#dk3State').textContent=!c?'STANDBY':P.paused?'PAUSED':(c.cd?(c.cd.chart==="xmas"?"CHRISTMAS MODE":c.cd.chart==="xmascd"?`CHRISTMAS #${c.cd.pos}`:c.cd.chart==="grad"?`CLASS OF ${c.cd.year} · #${c.cd.pos}`:`COUNTDOWN #${c.cd.pos}`):c.radio?'RADIO · '+c.radio.toUpperCase():'NOW PLAYING');
+ $('#dk3State').textContent=!c?'STANDBY':P.paused?'PAUSED':(c.cd?(c.cd.chart==="xmas"?"CHRISTMAS MODE":c.cd.chart==="xmascd"?`CHRISTMAS #${c.cd.pos}`:c.cd.chart==="grad"?`CLASS OF ${c.cd.year} · #${c.cd.pos}`:`COUNTDOWN #${c.cd.pos}`):c.djSet?'JOSH DJ · '+c.djSet.name.toUpperCase():c.radio?'RADIO · '+c.radio.toUpperCase():'NOW PLAYING');
  mqSet($('#dk3Title'),c?c.name:'Pick a song');$('#dk3Artist').textContent=c?c.artist:'Tap the start button';
  dkNextRender();dkCtlRender();dkLyrRender();dkLyrSync();
  // The record always gets the song's real album art, in every mode (Christmas, Yacht, radio, countdowns…); only the
@@ -9514,6 +9775,7 @@ const TIPS={
  devRefresh:'Look for speakers again',
  alpMini:'Open the radio to change stations',
  radioBtn:()=>S.radio?'Radio is on: tap to turn it off':'Radio: nonstop music when Up Next is empty',
+ djBtn:()=>djxLive()?'Josh DJ is on: tap for a new set':'Josh DJ: your own music in sets, with DJ Griff',
  lyrBtn:'Show sing-along lyrics',
  dkCtlPlay:()=>P.current&&!P.paused?'Pause':'Play',
  dkCtlNext:'Next song',

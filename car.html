@@ -115,6 +115,9 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .st small{display:block;font:400 13px Bungee,Outfit,system-ui,sans-serif;color:#ff9b3d;letter-spacing:1px;margin-top:4px}
 .st span{position:absolute;right:12px;bottom:10px;font-size:12px;color:var(--faint)}
 .st.on{border-color:var(--gold);box-shadow:0 0 22px rgba(255,210,63,.35)}
+.st.djSt{grid-column:1/-1;height:auto;min-height:124px;padding-bottom:34px;background:linear-gradient(135deg,rgba(79,209,255,.30),rgba(150,90,255,.20) 60%,rgba(255,255,255,.04));border-color:rgba(79,209,255,.45)}
+.st.djSt small{color:#4fd1ff}.st.djSt em{display:block;font-style:normal;font-size:13px;color:var(--muted);margin-top:6px;padding-right:60px}
+.st.djSt.on{border-color:#4fd1ff;box-shadow:0 0 22px rgba(79,209,255,.4)}
 /* mini player */
 #mini{position:fixed;left:10px;right:10px;bottom:calc(10px + var(--sb));height:68px;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 8px;border-radius:18px;background:rgba(24,12,44,.94);border:1px solid var(--stroke);box-shadow:0 10px 34px rgba(0,0,0,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:20}
 #mini img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:rgba(255,255,255,.08);flex:none}
@@ -219,7 +222,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.50';
+const CAR_VERSION='1.51';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -270,6 +273,7 @@ function jukeboxSync(){
    if(Array.isArray(r.lib)){await kvSet('extra',r.lib);LIB.map=null;LIB.ready=null}
    if(r.crew&&typeof r.crew==='object')await kvSet('crew',r.crew);
    if(r.hits&&typeof r.hits==='object')await kvSet('hits',r.hits);
+   if(r.dj&&r.dj.p){await kvSet('dj',r.dj);st.set('djN',r.dj.p.t.length)}
    if(r.artGrp&&typeof r.artGrp==='object'){st.set('artGrpOv',r.artGrp);if(typeof ARTS!=='undefined'&&ARTS.list)ARTS.list.forEach(x=>{if(x.grp!=='top'&&r.artGrp[x.id])x.grp=r.artGrp[x.id]})}
    st.set('syncAt',Date.now());st.set('syncN',(r.lib||[]).length);
    return r;
@@ -469,6 +473,7 @@ async function poll(){
   try{const j=await api('/me/player',{now:true});
    if(j&&j.item){const it=j.item,img=(it.album&&it.album.images||[]).find(i=>i.width>=250&&i.width<=700)||(it.album&&it.album.images||[])[0];
     NOW.item={id:it.id,uri:it.uri,name:it.name,artist:(it.artists||[]).map(a=>a.name).join(', '),album:it.album&&it.album.name,img:img?img.url:'',duration:it.duration_ms};
+    {const m=NOW.list.find(x=>x.id===it.id||x.uri===it.uri);if(m&&m.tag)NOW.item.tag=m.tag}
     NOW.playing=!!j.is_playing;NOW.pos=j.progress_ms||0;NOW.dur=it.duration_ms||0;NOW.at=performance.now();NOW.dev=j.device&&j.device.id;NOW.devName=j.device&&j.device.name;NOW.devType=j.device&&j.device.type}
    else{NOW.playing=false;if(!j)NOW.item=NOW.item&&NOW.list.length?NOW.item:null}
   }catch(e){}
@@ -876,7 +881,7 @@ const artsOf=a=>[a,...afParts(a)].map(x=>artistKey(x)).filter(Boolean);
 const ST_NOTE={library:'Your Liked Songs',artists:'Your top and followed artists',year:'Hot 100 hits',crew:''};
 function renderRadio(){
  const cur=st.get('station','');
- $('#view').innerHTML=`<div class="cdHead"><h2>Radio</h2><p>The jukebox's stations, 25 songs at a time</p></div><div class="radio">${STATIONS.map(s=>`<button class="st${cur===s.id&&/Radio$/.test(NOW.from)?' on':''}" data-st="${s.id}"><b style="${s.name.length>7?'font-size:21px':s.name.length>5?'font-size:26px':''}">${esc(s.name)}</b><small>FM ${s.fm}</small><span>▶ Play</span></button>`).join('')}</div>`;
+ $('#view').innerHTML=`<div class="cdHead"><h2>Radio</h2><p>The jukebox's stations, 25 songs at a time</p></div><div class="radio"><button class="st djSt${/^Josh DJ/.test(NOW.from)?' on':''}" data-dj><b>Josh DJ</b><small>Your music in sets</small><em>Like the jukebox's DJ: themed sets from your own music, with a few new-to-you songs. About 3 hours.</em><span>▶ Play</span></button>${STATIONS.map(s=>`<button class="st${cur===s.id&&/Radio$/.test(NOW.from)?' on':''}" data-st="${s.id}"><b style="${s.name.length>7?'font-size:21px':s.name.length>5?'font-size:26px':''}">${esc(s.name)}</b><small>FM ${s.fm}</small><span>▶ Play</span></button>`).join('')}</div>`;
 }
 async function likedPick(){
  const first=await api('/me/tracks?limit=1');const total=(first&&first.total)||0;if(!total)return[];
@@ -911,7 +916,9 @@ async function stationPool(s){
  return pool;
 }
 $('#view').addEventListener('click',async e=>{
- if(TAB!=='radio')return;const b=e.target.closest('[data-st]');if(!b)return;
+ if(TAB!=='radio')return;
+ const dj=e.target.closest('[data-dj]');if(dj){if(DJC.busy)return;dj.querySelector('span').textContent='Picking sets…';await djGo();renderRadio();return}
+ const b=e.target.closest('[data-st]');if(!b)return;
  const s=STATIONS.find(x=>x.id===b.dataset.st);
  if(s.kind==='artists'&&!/user-top-read/.test((TOK&&TOK.scope)||'')){const a=await ask('One more Spotify permission','My Artists needs to see your top and followed artists on Spotify. Sign in to Spotify again (just once: no QR code).',[{t:'Sign in to Spotify'},{t:'Not now'}]);if(a===0)login();return}
  b.querySelector('span').textContent='Tuning…';
@@ -922,6 +929,27 @@ $('#view').addEventListener('click',async e=>{
  if(await playList(pick,0,`${s.name} Radio`)){st.set('station',s.id);st.set(key,[...played,...pick.map(t=>t.id)].slice(-300))}
  renderRadio();
 });
+
+/* ---------- Josh DJ (1.51): the jukebox's DJ, without the talking ----------
+   The jukebox sends its DJ profile (and what it has played and skipped) with Copy from the jukebox. dj.js plans 8 sets
+   here (about 55 songs, ~3½ hours), handed to Spotify as one list like the stations, so it keeps going with the phone
+   locked. Coming up shows each song's set ("DJ · 90s Country"). No Spotify requests besides starting the music. */
+const DJC={busy:false};
+async function djEngine(){if(!window.GTDJ)await loadScript('dj.js?v='+CAR_VERSION);return window.GTDJ}
+async function djGo(){
+ DJC.busy=true;
+ try{
+  const d=await kvGet('dj');
+  if(!d||!d.p){toast('The DJ needs to learn your music from the jukebox first: Settings → Copy from the jukebox now (at home, with GriffTunes open on the jukebox).','warn');return false}
+  const G=await djEngine(),X=G.prep(d.p,d.h||{}),state=Object.assign(G.newState(),st.get('djState',{})),list=[];
+  for(let i=0;i<8;i++){const s=G.plan(X,state,{ratio:d.ratio,size:7});if(!s)break;
+   s.tracks.forEach(t=>list.push(Object.assign({},t,{tag:`DJ · ${s.name}${t.djSet.isNew?' · new to you':''}`})))}
+  if(!list.length){toast("The DJ doesn't know enough of your music yet. Tap 🎧 on the jukebox once, then copy from the jukebox again.",'warn');return false}
+  if(!await playList(list,0,'Josh DJ'))return false;
+  st.set('djState',state);return true;
+ }catch(e){toast("The DJ couldn't start: "+e.message,'warn');return false}
+ finally{DJC.busy=false}
+}
 
 /* ---------- updates: the phone checks for a newer GriffTunes Car when it opens or comes back ---------- */
 // GitHub Pages lets browsers keep a page for 10 minutes, and a home-screen app has no reload button, so GriffTunes Car
@@ -939,7 +967,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function renderSettings(){
  const at=st.get('syncAt',0),ago=at?Math.round((Date.now()-at)/36e5):null;
  $('#setBody').innerHTML=`<div class="set">
-  <h5>Song library</h5><p>${LIB.map?LIB.map.size.toLocaleString()+' songs. ':''}${at?`Copied from the jukebox ${ago<1?'within the last hour':ago<48?ago+' hours ago':Math.round(ago/24)+' days ago'} (${(st.get('syncN',0)).toLocaleString()} of the jukebox's own finds).`:'Not copied from the jukebox yet.'} It refreshes by itself once a day when the jukebox can be reached.</p>
+  <h5>Song library</h5><p>${LIB.map?LIB.map.size.toLocaleString()+' songs. ':''}${at?`Copied from the jukebox ${ago<1?'within the last hour':ago<48?ago+' hours ago':Math.round(ago/24)+' days ago'} (${(st.get('syncN',0)).toLocaleString()} of the jukebox's own finds).`:'Not copied from the jukebox yet.'} It refreshes by itself once a day when the jukebox can be reached.${st.get('djN',0)?` The Josh DJ knows ${(+st.get('djN',0)).toLocaleString()} of your songs.`:' The Josh DJ (Radio tab) learns your music from the jukebox here too.'}</p>
   <button class="btn" id="setSync">Copy from the jukebox now</button>
   <h5>Spotify</h5><p>Music plays through the Spotify app on this phone${st.get('devName','')?` (${esc(st.get('devName',''))})`:''}. Keep Spotify's Shuffle off; GriffTunes turns it off when it starts a list.</p>
   <button class="btn" id="setAlb">Reload my albums, playlists and artists</button><button class="btn" id="setOut">Sign out of Spotify</button>
