@@ -2,6 +2,11 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.52.3 — December 6, 2026
+
+- **Fixed: the overnight song finder hadn't been running.** With the WiiM picked as the speaker, GriffTunes checked it with Spotify every 30 seconds around the clock, even with nothing playing: about 120 Spotify requests an hour. The finder (gentle on purpose) won't start once there have been 60 Spotify requests in the past hour, so it never got a turn, and Country Gold's "left to find" stopped moving. Now the speaker check is every 5 minutes with nothing on and every 2 minutes while paused (still every 30 s mid-song, every 3 s near a song's end). Overnight that's ~12 requests an hour, leaving the finder room for its 150 songs a night. It's also gentler on Spotify all day.
+- Settings → Song library now says why when a night went by with nothing looked up (music was playing, songs in Up Next, Spotify's search allowance used up, a slow-down, or the hour's request budget).
+
 ## 1.52.2 — December 6, 2026
 
 - **Josh DJ: DJ Griff introduces a set even when you skip into it.** Like all of DJ Griff's talk, set intros only happened when the previous song ended on its own, so skipping through a set (easy to do while trying the DJ out) meant the next set started in silence. Now a set's first song always gets its intro, however it's reached. His every-few-songs talk outside the DJ still waits for a song to end on its own.

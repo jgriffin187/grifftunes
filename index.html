@@ -2765,10 +2765,12 @@ const SpotifyEngine={
  },
  useLocal(why){if(this.target){console.info('[GriffTunes] stopped controlling',this.targetName,why||'');if(why)toast(why,'warn')}this.target=null;this.targetName=null;this.stopPoll();renderDevChip()},
  useDevice(d){this.target=d.id;this.targetName=d.name;this.expect=null;this.startPoll();renderDevChip()},
- // Checks the speaker every 30s mid-song (the position is tracked locally in between), every 3s in a song's last 15s, every 30s while paused
+ // Checks the speaker every 30s mid-song (the position is tracked locally in between), every 3s in a song's last 15s, every 2 min while paused
+ // and every 5 min with nothing on (1.52.3: a 30 s idle check was ~120 Spotify requests an hour all night, which kept the overnight song finder,
+ // capped at 60 requests an hour of any kind, from ever starting)
  startPoll(){this.stopPoll();this.pollT=setInterval(()=>{
   const st=this.st,left=st?st.duration-(st.position+(st.paused?0:performance.now()-this.stAt)):Infinity;
-  const gap=Date.now()<SPBLOCK.until?Infinity:this.expect?2000:P.paused?30000:left<15000?3000:30000;
+  const gap=Date.now()<SPBLOCK.until?Infinity:this.expect?2000:!P.current?300000:P.paused?120000:left<15000?3000:30000;
   if(Date.now()-(this.lastPoll||0)>=gap)this.pollRemote()},1000);this.pollRemote()},
  stopPoll(){clearInterval(this.pollT);this.pollT=null},
  matchItem(it,id){return!!it&&(it.id===id||(it.linked_from&&it.linked_from.id===id))},
@@ -5116,7 +5118,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.52.2';
+const GT_VERSION='1.52.3';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -7575,12 +7577,17 @@ setInterval(async()=>{
  if(!night&&!LIB.manual)return;
  // Christmas Mode on with nothing playing still counts as quiet (1.49.2)
  const quiet=(!P.current||P.paused)&&!P.queue.length&&!CD.active;
- if(!quiet||Date.now()<SPBLOCK.until||Date.now()<SPQUOTA.until||SPQ.waiting)return;
+ // why the finder is waiting, for the Settings line (1.52.3)
+ const wait=why=>{if(night&&!LIB.manual){const W=store.get('lib_wait',{});if(W.why!==why||Date.now()-W.at>600e3)store.set('lib_wait',{why,at:Date.now()})}};
+ if(!quiet){wait(P.current&&!P.paused?'music was playing':P.queue.length?'songs were in Up Next':'a countdown was running');return}
+ if(Date.now()<SPQUOTA.until){wait("Spotify's search allowance was used up");return}
+ if(Date.now()<SPBLOCK.until||SPQ.waiting){wait('Spotify asked GriffTunes to slow down');return}
  // gentle on purpose (Spotify's blocks hit the whole account): one song a minute, at most 60 Spotify requests an hour of any kind,
  // at most LIB_NIGHT songs a night, and any slow-down from Spotify ends the night's work
  if(LIB.stopDay===new Date().toDateString())return;
  if(SPBLOCK.strikes&&Date.now()-SPBLOCK.until<3600e3){LIB.stopDay=new Date().toDateString();libNote('Spotify asked GriffTunes to slow down');return}
- if(spLog().filter(x=>Date.now()-x<30e3).length>=3||spLog().filter(x=>Date.now()-x<3600e3).length>=60)return;
+ if(spLog().filter(x=>Date.now()-x<30e3).length>=3)return;
+ if(spLog().filter(x=>Date.now()-x<3600e3).length>=60){wait('GriffTunes had already used its hour of Spotify requests');return}
  {const L=store.get('lib_night',null);if(!LIB.manual&&L&&L.d===new Date(Date.now()-6*3600e3).toDateString()&&L.n>=LIB_NIGHT)return}
  LIB.busy=true;
  try{
@@ -7595,7 +7602,7 @@ setInterval(async()=>{
 const LIB_NIGHT=150;
 // What the last night of finding did, for the Settings line
 function libNote(stop,n){const d=new Date(Date.now()-6*3600e3).toDateString(),L=store.get('lib_night',{});const o=L.d===d?L:{d,n:0};if(n)o.n+=n;if(stop)o.stop=stop;o.at=Date.now();store.set('lib_night',o)}
-function libNightText(){const L=store.get('lib_night',null);if(!L||Date.now()-L.at>36*3600e3)return'';return` · Last run: ${L.n.toLocaleString()} looked up${L.stop?` (stopped: ${L.stop})`:''}`}
+function libNightText(){const L=store.get('lib_night',null);if(!L||Date.now()-L.at>36*3600e3){if(!S.libNight)return'';const W=store.get('lib_wait',null);return W&&Date.now()-W.at<36*3600e3?` · Last night: nothing looked up (${W.why})`:''}return` · Last run: ${L.n.toLocaleString()} looked up${L.stop?` (stopped: ${L.stop})`:''}`}
 function libText(){const s=libStats(),total=LIB.cand?LIB.cand.length:8600;return`${s.found.toLocaleString()} songs saved${s.missing?` · ${s.missing} not on Spotify`:''} ${(()=>{const l=Math.max(0,total-s.found-s.missing);return l?` · about ${l.toLocaleString()} left to find`:' · all chart songs found'})()}`}
 
 /* ---------- Christmas fireplace screensaver (replaces the paintings while Christmas Mode is on) ---------- */
