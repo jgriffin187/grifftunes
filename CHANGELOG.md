@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.51.1 — December 5, 2026
+
+- Fixed: 1.51 left the jukebox blank (no tabs or albums) when nothing was playing at startup. The new Now Playing badge for DJ sets read the current song before checking there was one, which stopped GriffTunes from finishing loading.
+
 ## 1.51 — December 5, 2026
 
 - **🎧 Josh DJ: your own DJ, like the one in Spotify.** A new 🎧 button next to the radio button (also on the couch remote) plays your music in sets of about 7 songs on a theme: "90s Country", "On Repeat", "Spotlight: Snoop Dogg", "Back in Rotation", "Back to '94", "Deep Cuts". **DJ Griff introduces every set** and stays quiet in between (Settings → DJ Griff → Josh DJ → "DJ Griff introduces each Josh DJ set", on by default; it works whether or not his every-few-songs talk is on). 🎧 again starts a new set. The LCD, the Now Playing badge and the turntable show the set's name.

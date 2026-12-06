@@ -3006,7 +3006,7 @@ function renderNP(){
  $('#npArtist').textContent=c?c.artist:(REMOTE?'Tap any album to get the party started':'Tap any album, or…');
  $('#houseBtn').style.display=c||REMOTE?'none':'';
  $('#houseTag').style.display=c&&(c.house||c.radio||c.cd||c.cont)?'':'none';
- $('#houseTag').textContent=c&&c.cd?(c.cd.chart==='xmas'?'CHRISTMAS MODE':c.cd.chart==='xmascd'?`CHRISTMAS COUNTDOWN · #${c.cd.pos}`:c.cd.chart==='grad'?`CLASS OF ${c.cd.year} · #${c.cd.pos}`:c.cd.chart==='dance'?`DANCE COUNTDOWN · #${c.cd.pos}`:`${c.cd.chart==='country'?'COUNTRY GOLD':'COUNTDOWN'} · #${c.cd.pos} · ${c.cd.year}`):c&&c.djSet?'JOSH DJ · '+c.djSet.name:c.radio?'RADIO · '+c.radio:c&&c.cont&&!c.house?('FROM · '+String(c.cont).toUpperCase()).slice(0,40):'HOUSE MIX';
+ $('#houseTag').textContent=c&&c.cd?(c.cd.chart==='xmas'?'CHRISTMAS MODE':c.cd.chart==='xmascd'?`CHRISTMAS COUNTDOWN · #${c.cd.pos}`:c.cd.chart==='grad'?`CLASS OF ${c.cd.year} · #${c.cd.pos}`:c.cd.chart==='dance'?`DANCE COUNTDOWN · #${c.cd.pos}`:`${c.cd.chart==='country'?'COUNTRY GOLD':'COUNTDOWN'} · #${c.cd.pos} · ${c.cd.year}`):c&&c.djSet?'JOSH DJ · '+c.djSet.name:c&&c.radio?'RADIO · '+c.radio:c&&c.cont&&!c.house?('FROM · '+String(c.cont).toUpperCase()).slice(0,40):'HOUSE MIX';
  $('#houseTag').classList.toggle('cdTag',!!(c&&c.cd));
  $('#houseTag').classList.toggle('radioTag',!!(c&&c.radio));
  renderRadio();
@@ -5112,7 +5112,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.51';
+const GT_VERSION='1.51.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
