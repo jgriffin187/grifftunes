@@ -3325,7 +3325,7 @@ function djPlan(){
  },8000);
 }
 function djFail(e){
- DJ.fails++;console.warn('DJ Griff',e);
+ DJ.fails++;DJ.lastErr=e;DJ.lastErrAt=Date.now();console.warn('DJ Griff',e);
  if(DJ.fails>=2&&!DJ.warned){DJ.warned=true;toast(`🎙 DJ Griff couldn't get on the air · ${String(e&&e.message||e).slice(0,90)}`,'warn')}
 }
 // --- WiiM over Wi-Fi: upload the clip to Firebase Storage, then ask the WiiM (local HTTP API) to play that link ---
@@ -3502,11 +3502,13 @@ async function advance(ended=false){
  advancing=true;advAt=Date.now();
  // DJ Griff may talk before the next song when the last one ended on its own; if anything else starts a song meanwhile, that wins
  const go=async(t,how,house=false,radio=null,cd=null)=>{
+  if(ended===true&&t.djSet&&t.djSet.i===0&&!djSetOn())djxQuietNote(t);
   if(ended===true&&(djOn()||(t.djSet&&djSetOn()))){
    const seq=START_SEQ,route=djRoute(),clip=await djClip(Object.assign({},t,{cd:cd||t.cd,radio:radio||t.radio}),how);
+   if(!clip&&t.djSet&&t.djSet.i===0)djxQuietNote(t,route!=='none'&&DJ.lastErr&&Date.now()-DJ.lastErrAt<60e3?DJ.lastErr:null);
    if(clip&&START_SEQ===seq&&!stale()){
     if(route==='local'){await djTalkOver(clip,()=>startTrack(t,house,radio,cd));return true}
-    try{await djPlayWiim(clip.url,clip.secs)}catch(e){if(/reach the WiiM/.test(e&&e.message))wiimWarn('DJ Griff had no sound');djFail(e)}
+    try{await djPlayWiim(clip.url,clip.secs)}catch(e){if(/reach the WiiM/.test(e&&e.message))wiimWarn('DJ Griff had no sound');djFail(e);djxQuietNote(t,e)}
    }
    if(START_SEQ!==seq){if(how==='queue'){P.queue.unshift(t);saveQueue();renderQueue()}return false}}
   // a newer skip took over while this one was stuck: a paid pick goes back to the front of Up Next, anything else is dropped
@@ -5112,7 +5114,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.52';
+const GT_VERSION='1.52.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -6401,18 +6403,31 @@ function djSetWhy(t){
  const hello=DJX.hello;DJX.hello=false;
  return`This is Josh's own DJ: the Josh DJ station plays sets built from Josh's Spotify listening (his Liked Songs, saved albums, playlists and what he plays most), like the DJ in the Spotify app. ${hello?'Josh just turned the DJ on: welcome him in, then':'A new set starts now:'} introduce the set "${d.name}" (${info.desc}) by its name and its vibe, then bring in the first song. The songs in this set: ${songs.slice(0,8).map(x=>`"${x.name}" by ${afLead(x.artist)}`).join('; ')}.${nw.length?` New to Josh, not in his library yet: ${nw.map(x=>`"${x.name}" by ${afLead(x.artist)}`).join('; ')}. You may tease that something new is coming.`:''}`;
 }
+// Why DJ Griff can't introduce a set right now ('' when he can)
+function djxQuiet(){
+ if(S.djSets===false)return'';   // turned off on purpose: no note
+ if(!djKey())return"DJ Griff has no voice key yet (Settings → DJ Griff)";
+ if(djRoute()==='none')return`DJ Griff can only talk through the WiiM, and the music is playing on ${engine.targetName||'another speaker'}${S.djWiim&&S.djBucket?'':' (or the WiiM talk-over isn\'t set up in Settings → DJ Griff)'}`;
+ return'';
+}
+// A set started without its intro: say why, once per set
+function djxQuietNote(t,err){
+ if(!t||!t.djSet||t.djSet.i!==0||DJX.quietFor===t.djSet.n)return;
+ const why=err?`DJ Griff couldn't introduce this set · ${String(err&&err.message||err).slice(0,90)}`:djxQuiet();
+ if(why){DJX.quietFor=t.djSet.n;toast('🎙 '+why,'warn')}
+}
 // The first song of a set, with DJ Griff's intro when he's on (used when the DJ starts and on "switch it up")
 async function djxGo(t){
  const seq=START_SEQ;
  if(t.djSet&&t.djSet.i===0&&djSetOn()&&djRoute()!=='none'){
-  let clip=null;try{clip=await Promise.race([djMake(t,'radio',P.current),sleep(12000).then(()=>{throw new Error('took too long')})])}catch(e){djFail(e)}
+  let clip=null;try{clip=await Promise.race([djMake(t,'radio',P.current),sleep(15000).then(()=>{throw new Error('he took too long to get ready')})])}catch(e){djFail(e);djxQuietNote(t,e)}
   if(clip&&START_SEQ===seq){
    DJ.fails=0;DJ.lines.push(clip.text);DJ.lines=DJ.lines.slice(-6);toast(`🎙 DJ Griff · ${clip.text}`,t.img);setTimeout(()=>URL.revokeObjectURL(clip.url),60000);
    if(djRoute()==='local'){await djTalkOver(clip,()=>startTrack(t,false,DJ_ST.name));return true}
-   try{await djPlayWiim(clip.url,clip.secs)}catch(e){if(/reach the WiiM/.test(e&&e.message))wiimWarn('DJ Griff had no sound');djFail(e)}
+   try{await djPlayWiim(clip.url,clip.secs)}catch(e){if(/reach the WiiM/.test(e&&e.message))wiimWarn('DJ Griff had no sound');djFail(e);djxQuietNote(t,e)}
   }
   if(START_SEQ!==seq)return false;
- }
+ }else djxQuietNote(t);
  await startTrack(t,false,DJ_ST.name);return true;
 }
 function djxPaidBack(){const cur=P.current;if(cur&&!cur.house&&!cur.radio&&!cur.cd&&!cur.cont&&!P.queue.some(x=>x.id===cur.id)){P.queue.unshift(Object.assign(slimT(cur),{house:undefined,radio:undefined,cd:undefined,ctx:false,cont:undefined}));saveQueue();renderQueue()}}

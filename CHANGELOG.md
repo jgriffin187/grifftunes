@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.52.1 — December 6, 2026
+
+- **Josh DJ: DJ Griff says why when he can't introduce a set.** Once per set, a note explains it: no voice key, the music is playing on a speaker he can't talk through (he talks only through the WiiM, or the Chromebox itself), or the error when getting his line ready failed. Before, a set started silently with no clue. His intro also gets 15 s to get ready instead of 12.
+
 ## 1.52 — December 5, 2026
 
 - **Josh DJ picks up new listening habits.** Start listening to a new artist and the DJ notices within a couple of hours:
