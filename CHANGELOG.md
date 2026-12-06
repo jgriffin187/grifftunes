@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.52.2 — December 6, 2026
+
+- **Josh DJ: DJ Griff introduces a set even when you skip into it.** Like all of DJ Griff's talk, set intros only happened when the previous song ended on its own, so skipping through a set (easy to do while trying the DJ out) meant the next set started in silence. Now a set's first song always gets its intro, however it's reached. His every-few-songs talk outside the DJ still waits for a song to end on its own.
+
 ## 1.52.1 — December 6, 2026
 
 - **Josh DJ: DJ Griff says why when he can't introduce a set.** Once per set, a note explains it: no voice key, the music is playing on a speaker he can't talk through (he talks only through the WiiM, or the Chromebox itself), or the error when getting his line ready failed. Before, a set started silently with no clue. His intro also gets 15 s to get ready instead of 12.

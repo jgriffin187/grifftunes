@@ -3502,8 +3502,10 @@ async function advance(ended=false){
  advancing=true;advAt=Date.now();
  // DJ Griff may talk before the next song when the last one ended on its own; if anything else starts a song meanwhile, that wins
  const go=async(t,how,house=false,radio=null,cd=null)=>{
-  if(ended===true&&t.djSet&&t.djSet.i===0&&!djSetOn())djxQuietNote(t);
-  if(ended===true&&(djOn()||(t.djSet&&djSetOn()))){
+  // DJ Griff talks when a song ends on its own; a Josh DJ set gets its intro however it starts (skipping into it too)
+  const setStart=!!(t.djSet&&t.djSet.i===0);
+  if(setStart&&!djSetOn())djxQuietNote(t);
+  if((ended===true&&djOn()&&!t.djSet)||(setStart&&djSetOn())){
    const seq=START_SEQ,route=djRoute(),clip=await djClip(Object.assign({},t,{cd:cd||t.cd,radio:radio||t.radio}),how);
    if(!clip&&t.djSet&&t.djSet.i===0)djxQuietNote(t,route!=='none'&&DJ.lastErr&&Date.now()-DJ.lastErrAt<60e3?DJ.lastErr:null);
    if(clip&&START_SEQ===seq&&!stale()){
@@ -5114,7 +5116,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.52.1';
+const GT_VERSION='1.52.2';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
