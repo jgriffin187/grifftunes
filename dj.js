@@ -14,11 +14,12 @@
      t: [id, name, artist, album, img, durationMs, year, genre, score, flags, lastSeenOnSpotifyMs]
      d: [id, name, artist, album, img, durationMs, year, genre, score]
      a: {artistKey: [name, weight 0–1, genre]}
+     hot: {artistKey: {name, n: plays in the last 7 days, isNew}} artists Josh is hooked on right now (1.52)
    History: {trackId: [plays, skips, lastPlayedMs]}
 */
 (function(){
 'use strict';
-const F={liked:1,album:2,pl:4,topS:8,topM:16,topL:32,recent:64,old:256,hit:512};
+const F={liked:1,album:2,pl:4,topS:8,topM:16,topL:32,recent:64,old:256,hit:512,more:1024};
 const GN={pop:'Pop',country:'Country',hiphop:'Hip-Hop',rock:'Rock'};
 const DAY=864e5;
 const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -35,7 +36,9 @@ function prep(p,hist){
   y:+r[6]||0,g:r[7]||'other',s:+r[8]||0,f:disc?0:(+r[9]||0),sp:disc?0:(+r[10]||0),ak:artKey(r[2]),k:songKey(r[1])+'|'+artKey(r[2]),disc});
  const T=(p.t||[]).filter(r=>r&&r[0]).map(r=>mk(r,false)),known=new Set(T.map(t=>t.k)),ids=new Set(T.map(t=>t.id));
  const D=(p.d||[]).filter(r=>r&&r[0]).map(r=>mk(r,true)).filter(d=>!known.has(d.k)&&!ids.has(d.id));
- return{T,D,A:p.a||{},H:hist||{},at:p.at||0};
+ // an artist he's hooked on: their songs come back sooner and score higher
+ const hot=p.hot||{};T.forEach(t=>{t.hot=hot[t.ak]||null});D.forEach(d=>{d.hot=hot[d.ak]||null});
+ return{T,D,A:p.a||{},H:hist||{},hot,at:p.at||0};
 }
 const newState=()=>({n:0,sets:[],ids:[],acc:0,steer:null});
 function stats(X){return{songs:X?X.T.length:0,fresh:X?X.D.length:0,artists:X?Object.keys(X.A).length:0,at:X?X.at:0}}
@@ -47,6 +50,7 @@ function live(t,X,ctx){
  const last=Math.max(h?+h[2]||0:0,t.sp||0),ago=last?(ctx.now-last)/DAY:1e9;
  let s=t.s;
  if(t.disc){if(h&&h[1]>0)return-1;if(ago<45)return-1}
+ else if(t.hot){if(ago<.25)return-1;s+=.8*Math.min(1,(t.hot.n||0)/8)}   // hooked: back after 6 hours, not 2 days
  else{if(ago<2)return-1;if(ago<7)s*=.55}
  if(h){const p=+h[0]||0,k=+h[1]||0;if(k>=2&&k>=p*.5)return-1;s+=Math.min(1,.12*p)-.9*k}
  return Math.max(.01,s);
@@ -80,7 +84,14 @@ function themes(X,ctx){
   const comp=elig.filter(([t])=>t.ak!==ak&&t.g===g&&(!my||!t.y||Math.abs(t.y-my)<=7));
   if(comp.length<3)continue;
   out.push({kind:'spot',key:'spot:'+ak,ak,g,y:my,name:`Spotlight: ${a?a[0]:lead(L[0][0].artist)}`,
-   desc:`a spotlight on ${a?a[0]:lead(L[0][0].artist)}, one of Josh's favorite artists, plus a few songs that go with them`,pool:L,comp,w:sumTop(L,4)*.55+aw*3});
+   desc:`a spotlight on ${a?a[0]:lead(L[0][0].artist)}, one of Josh's favorite artists, plus a few songs that go with them`,pool:L,comp,w:sumTop(L,4)*.55+aw*3+(X.hot&&X.hot[ak]?2.5:0)});
+ }
+ // an artist he's suddenly hooked on (new to him): "New Obsession: Zach Bryan"
+ for(const[ak,h]of Object.entries(X.hot||{})){
+  if(!h||!h.isNew)continue;const L=elig.filter(([t])=>t.ak===ak);if(L.length<3)continue;
+  const{g}=topGenre(L);let comp=elig.filter(([t])=>t.ak!==ak&&t.g===g&&g!=='other');
+  if(comp.length<3)comp=elig.filter(([t])=>t.ak!==ak&&(t.f&(F.recent|F.topS)));
+  out.push({kind:'hot',key:'hot:'+ak,ak,g,name:`New Obsession: ${h.name}`,desc:`${h.name}, an artist Josh just discovered and has been playing nonstop (${h.n} plays this week), plus a few songs that go with them`,pool:L,comp,w:(sumTop(L,6)+6+(h.n||0)/2)*1.5});   // strong: it comes up in the first set or two, then waits its turn
  }
  // what he's been playing lately
  const rep=elig.filter(([t])=>t.f&(F.topS|F.recent)||((X.H[t.id]||[])[0]>=2&&ctx.now-((X.H[t.id]||[])[2]||0)<30*DAY));
@@ -126,6 +137,7 @@ function fresh(th,X,ctx,n,setArts){
  const fit=d=>{
   if(th.kind==='era')return d.y&&decOf(d.y)===th.dec&&(th.g==='other'||d.g===th.g)?2+(X.A[d.ak]?1:0):0;
   if(th.kind==='year')return d.y&&Math.abs(d.y-th.y)<=1?2+(X.A[d.ak]?1:0):0;
+  if(th.kind==='hot')return d.ak===th.ak?3:(th.g!=='other'&&d.g===th.g&&X.A[d.ak])?1:0;
   if(th.kind==='spot')return d.ak===th.ak?3:(d.g===th.g&&(!th.y||!d.y||Math.abs(d.y-th.y)<=7)&&X.A[d.ak])?1.5:0;
   if(setArts.has(d.ak))return 2.5;
   return d.g===th.g&&X.A[d.ak]?1:0;
@@ -162,16 +174,21 @@ function plan(X,state,opt){
   if(!list.length)return null;
  }
  // the best few of each kind, so a dozen "Back to '9x" years can't crowd out everything else
- const capK={year:2,spot:3,era:4},nK={};
+ const capK={year:2,spot:3,era:4,hot:2},nK={};
  list=list.map(th=>Object.assign(th,{ww:weigh(th,ctx)})).sort((a,b)=>b.ww-a.ww).filter(th=>(nK[th.kind]=(nK[th.kind]||0)+1)<=(capK[th.kind]||1)).slice(0,8);
- const th=pickWeighted(list,t=>t.ww);
+ // a new obsession that hasn't had its set lately usually goes first
+ const fresh0=list.find(t=>t.kind==='hot'&&t.ww>t.w*.5);
+ const th=fresh0&&Math.random()<.65?fresh0:pickWeighted(list,t=>t.ww);
  // a steer ("more country", "something newer") also narrows a mixed set to the songs that fit it, when there are enough
  const st=ctx.steer,fits=t=>st.g?t.g===st.g:st.era==='newer'?t.y>=2005:st.era==='older'?t.y&&t.y<=1995:true;
  if(st&&(st.g||st.era)){const p=th.pool.filter(([t])=>fits(t));if(p.length>=5&&p.length<th.pool.length)th.pool=p;if(th.comp){const c=th.comp.filter(([t])=>fits(t));if(c.length>=3)th.comp=c}}
  // how many new songs: the ratio, carried from set to set so 15% of 7 songs comes out right over a few sets
  const want=(state.acc||0)+ratio*size;let nNew=Math.min(2,Math.floor(want+1e-9));
  let fam;
- if(th.kind==='spot'){
+ if(th.kind==='hot'){
+  const star=draw(th.pool,Math.min(4,size-nNew-2),4,ctx);
+  fam=star.concat(draw(th.comp,size-nNew-star.length,2,ctx));
+ }else if(th.kind==='spot'){
   const star=draw(th.pool,Math.min(3,size-nNew-2),3,ctx);
   fam=star.concat(draw(th.comp,size-nNew-star.length,2,ctx));
  }else fam=draw(th.pool,size-nNew,2,ctx);
@@ -180,7 +197,7 @@ function plan(X,state,opt){
  // a set that couldn't find its new songs carries them over to the next one (never more than 2 waiting)
  state.acc=Math.max(0,Math.min(1.5,want-nw.length));
  // short of familiar songs? top the set up from the same pool with a looser artist limit
- if(fam.length+nw.length<size&&th.kind!=='spot')fam=fam.concat(draw(th.pool,size-fam.length-nw.length,4,ctx));
+ if(fam.length+nw.length<size)fam=fam.concat(draw(th.comp||th.pool,size-fam.length-nw.length,th.comp?3:4,ctx));
  const tracks=order(fam,nw);
  state.n=(state.n||0)+1;
  state.sets=(state.sets||[]).concat([{key:th.key,kind:th.kind,g:th.g,name:th.name,at:now}]).slice(-12);

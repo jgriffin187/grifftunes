@@ -5112,7 +5112,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.51.1';
+const GT_VERSION='1.52';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -5330,7 +5330,7 @@ function openSettings(){
  $('#fDjSets').onchange=e=>{S.djSets=e.target.checked;saveS()};
  $('#fDjNew').onchange=e=>{S.djNew=+e.target.value;saveS()};
  $('#djxRebuild').onclick=async()=>{if(DJX.building)return;const b=$('#djxRebuild');b.disabled=true;const t=setInterval(djxShow,1000);djxShow();try{await djxBuild(false);toast('🎧 The DJ is up to date')}catch(e){toast("The DJ couldn't look through your music: "+e.message,'warn')}clearInterval(t);djxShow()};
- djxProfile().then(djxShow);
+ djxProfile().then(djxShow);djxHotNote();
  $('#fDjTone').onchange=e=>{S.djTone=e.target.value;saveS();djDrop(DJ.prep);DJ.prep=null;DJ.lines=[]};
  $('#djPrev').onclick=()=>djPreview();
  $('#fAsst').onchange=e=>{S.asst=e.target.checked;saveS();asBtnSync();hostSync()};
@@ -6200,21 +6200,94 @@ function djxNote(t,skip,at){
  const H=djxHist(),h=H[t.id]||[0,0,0];
  if(skip)h[1]+=skip;else{h[0]++;h[2]=Math.max(h[2]||0,at||Date.now())}
  H[t.id]=h;
+ if(!skip&&!at)djxSeen().then(()=>djxSeenAdd({id:t.id,name:t.name,artist:t.artist,album:t.album,img:t.img,dur:t.duration},Date.now(),true)).catch(()=>{});
  const ks=Object.keys(H);if(ks.length>4300)ks.sort((a,b)=>(H[a][2]||0)-(H[b][2]||0)).slice(0,ks.length-4000).forEach(k=>delete H[k]);
  store.setSoon('dj_hist',H,4000);
+}
+/* 1.52: every song Josh plays, kept whole (IndexedDB grifftunes-dj "seen", the 1,500 most recent), with its play times.
+   Spotify's own recently-played list only reaches back 50 songs, and the history above keeps just counts. From these,
+   artists he's suddenly hooked on ("hot": 3+ plays in 7 days) get a New Obsession set, their songs come back after 6
+   hours instead of 2 days, and the newest two albums of a hot artist who's new to him are fetched ("hotx", ~4 requests). */
+async function djxSeen(){if(!DJX.seen)DJX.seen=(await djxGet('seen'))||{};return DJX.seen}
+let djxSeenT=null;
+function djxSeenAdd(o,at,count){
+ const SN=DJX.seen;if(!SN||!o||!o.id||XMAS_RE.test((o.name||'')+' '+(o.album||'')))return;
+ let e=SN[o.id];if(!e)e=SN[o.id]={id:o.id,n:o.name||'',a:o.artist||'',al:o.album||'',img:o.img||'',d:o.dur||0,aid:o.aid||'',ry:o.ry||0,comp:!!o.comp,p:[]};
+ if(!e.img&&o.img)e.img=o.img;if(!e.aid&&o.aid)e.aid=o.aid;if(!e.ry&&o.ry){e.ry=o.ry;e.comp=!!o.comp}
+ if(count&&!e.p.some(x=>Math.abs(x-at)<20*60e3))e.p=e.p.concat(at).sort((a,b)=>a-b).slice(-30);
+ const ks=Object.keys(SN);if(ks.length>1600){const last=k=>{const p=SN[k].p;return p.length?p[p.length-1]:0};ks.sort((a,b)=>last(a)-last(b)).slice(0,ks.length-1500).forEach(k=>delete SN[k])}
+ clearTimeout(djxSeenT);djxSeenT=setTimeout(()=>djxPut('seen',DJX.seen),3000);
+}
+const djxSpT=t=>t&&t.id?{id:t.id,name:t.name,artist:(t.artists||[]).map(a=>a.name).join(', '),aid:((t.artists||[])[0]||{}).id||'',album:(t.album&&t.album.name)||'',img:spImg(t.album&&t.album.images),dur:t.duration_ms||0,ry:+String((t.album&&t.album.release_date)||'').slice(0,4)||0,comp:!!t.album&&(t.album.album_type==='compilation'||DJX_COMP.test(t.album.name||''))}:null;
+// Artists he's hooked on right now: 3+ plays in the last 7 days. New to him: barely in his profile and hardly played before.
+function djxHotList(G,p){
+ const now=Date.now(),W=7*864e5,by={};
+ for(const e of Object.values(DJX.seen||{})){
+  const ak=G.artKey(e.a);if(!ak)continue;const x=by[ak]||(by[ak]={name:String(e.a).split(', ')[0],n:0,old:0,days:new Set(),aid:'',id:''});
+  for(const t of e.p){if(now-t<W){x.n++;x.days.add(new Date(t).toDateString())}else if(now-t<90*864e5)x.old++}
+  if(!x.aid&&e.aid)x.aid=e.aid;if(!x.id)x.id=e.id;
+ }
+ const out={};
+ Object.entries(by).filter(([,x])=>x.n>=3).sort((a,b)=>b[1].n-a[1].n).slice(0,5).forEach(([ak,x])=>{
+  const w=p&&p.a&&p.a[ak]?+p.a[ak][1]||0:0;
+  out[ak]={name:x.name,n:x.n,days:x.days.size,isNew:x.old<4&&w<.6,aid:x.aid,id:x.id};
+ });
+ return out;
+}
+// The profile the planner uses: the daily one, plus every song played since, plus the hot artists' newest albums
+async function djxEffective(){
+ const G=await djxEngine();let p=await djxProfile();
+ if(!p){toast('🎧 The DJ is getting to know your music…');p=await djxBuild(true)}
+ await djxSeen();await artGenres();
+ const hot=djxHotList(G,p),have=new Set(p.t.map(r=>r[0])),extra=[];
+ for(const e of Object.values(DJX.seen)){
+  if(have.has(e.id)||!e.p.length)continue;have.add(e.id);
+  extra.push([e.id,e.n,e.a,e.al,e.img,e.d,e.comp?0:e.ry,artGrp({id:e.aid,name:String(e.a).split(', ')[0]}),+(1+.25*Math.min(6,e.p.length)).toFixed(2),64,e.p[e.p.length-1]]);
+ }
+ const HX=(await djxGet('hotx'))||{};
+ for(const[ak,v]of Object.entries(HX))if(hot[ak]&&v&&Array.isArray(v.rows))v.rows.forEach(r=>{if(!have.has(r[0])){have.add(r[0]);extra.push(r)}});
+ return Object.assign({},p,{t:p.t.concat(extra),hot});
+}
+// The newest two albums (or singles) of each hot artist who's new to Josh, once a week per artist, two artists at a time
+async function djxHotFetch(){
+ if(REMOTE||provider!==SPOTIFY||!tok||Date.now()<SPBLOCK.until)return;
+ const G=await djxEngine(),p=await djxProfile();await djxSeen();await artGenres();
+ const hot=djxHotList(G,p),HX=(await djxGet('hotx'))||{};let done=0,changed=false;
+ for(const[ak,h]of Object.entries(hot)){
+  if(!h.isNew||done>=2||(HX[ak]&&Date.now()-HX[ak].at<7*864e5))continue;done++;
+  try{
+   let aid=h.aid;
+   if(!aid&&h.id){const j=await api('/tracks/'+h.id);aid=((j&&j.artists)||[])[0]&&j.artists[0].id;await sleep(2500)}
+   if(!aid)continue;
+   const j=await api(`/artists/${aid}/albums?include_groups=album,single&limit=10`);await sleep(2500);
+   const seenN=new Set(),als=((j&&j.items)||[]).filter(Boolean).sort((a,b)=>String(b.release_date||'').localeCompare(String(a.release_date||''))).filter(a=>{const k=albumKey(String(a.name).replace(/\s*[\(\[][^)\]]*[\)\]]/g,''));if(seenN.has(k))return false;seenN.add(k);return true}).slice(0,2);
+   const rows=[];
+   for(const al of als){
+    const a=await api(`/albums/${al.id}?market=from_token`);await sleep(2500);
+    const img=spImg(a&&a.images),y=+String((a&&a.release_date)||'').slice(0,4)||0;
+    for(const t of((a&&a.tracks&&a.tracks.items)||[])){if(!t||!t.id||XMAS_RE.test(t.name||''))continue;const art=(t.artists||[]).map(x=>x.name).join(', ');
+     rows.push([t.id,t.name,art,a.name||'',img,t.duration_ms||0,y,artGrp({id:aid,name:h.name}),.8,1024,0])}
+   }
+   HX[ak]={at:Date.now(),rows:rows.slice(0,40)};changed=true;
+  }catch(e){if(e.status===429)break;console.warn('[Josh DJ] hot artist',h.name,e)}
+ }
+ for(const k of Object.keys(HX))if(Date.now()-HX[k].at>30*864e5)delete HX[k];
+ if(changed)await djxPut('hotx',HX);
 }
 // A skip (the skip button, the couch remote or "Hey DJ, skip") before the song is half over counts against it; double during a DJ set
 function djxSkip(){try{const c=P.current;if(c&&c.id&&!c.cd&&P.dur>0&&P.pos<P.dur*.5)djxNote(c,c.djSet?2:1)}catch(e){}}
 // What Spotify saw Josh play anywhere (his phone, the car…) since the last look. The jukebox's own plays are already counted.
 async function djxRecent(get,add){
  if(!djxRP())return 0;
- const last=store.get('dj_rp_at',0),H=djxHist();
+ const last=store.get('dj_rp_at',0),H=djxHist();await djxSeen();
  const j=await get(`/me/player/recently-played?limit=50${last?'&after='+last:''}`);
  let n=0,max=last;
  for(const x of(j&&j.items)||[]){
   const t=x&&x.track,at=Date.parse(x&&x.played_at)||0;if(!t||!t.id||!at)continue;
   max=Math.max(max,at);if(add){const r=add(t,64);if(r)r.sp=Math.max(r.sp,at)}
-  const h=H[t.id];if(at<=last||(h&&Math.abs((h[2]||0)-at)<20*60e3))continue;
+  const h=H[t.id],dup=h&&Math.abs((h[2]||0)-at)<20*60e3;
+  if(at>last)djxSeenAdd(djxSpT(t),at,!dup);
+  if(at<=last||dup)continue;
   djxNote(t,0,at);n++;
  }
  store.set('dj_rp_at',max);return n;
@@ -6306,15 +6379,14 @@ async function djxBuild(quick){
 async function djxTick(){
  if(REMOTE||provider!==SPOTIFY||!tok||Date.now()<SPBLOCK.until)return;
  try{if(djxRP()&&Date.now()-store.get('dj_rp_poll',0)>2*3600e3){store.set('dj_rp_poll',Date.now());await djxRecent(p=>api(p),null)}}catch(e){}
+ try{await djxHotFetch()}catch(e){}
  const p=await djxProfile();
  if(!DJX.building&&(!p||(p.quick&&Date.now()-p.at>5*60e3)||Date.now()-p.at>22*3600e3||(!p.rp&&djxRP())))djxBuild(false).catch(e=>console.warn('[Josh DJ] profile',e));
 }
 if(!REMOTE){setTimeout(djxTick,3*60e3);setInterval(djxTick,30*60e3)}
 // The next set: planned by dj.js from the profile and the jukebox's history
 async function djxNextSet(){
- const G=await djxEngine();
- let p=await djxProfile();
- if(!p){toast('🎧 The DJ is getting to know your music…');p=await djxBuild(true)}
+ const G=await djxEngine(),p=await djxEffective();
  const st=Object.assign(G.newState(),store.get('dj_state',{}));
  const s=G.plan(G.prep(p,djxHist()),st,{ratio:djxRatio(),size:7});
  store.set('dj_state',st);
@@ -6373,11 +6445,12 @@ function djxStatText(){
  if(DJX.building)return`Looking through your music on Spotify… (${DJX.prog||'starting'})`;
  if(!p)return provider===SPOTIFY?"The DJ hasn't looked at your music yet. It does the first time you tap 🎧, or tap Refresh below.":'Sign in to Spotify (Settings → Music) to use the DJ.';
  const h=Math.round((Date.now()-p.at)/36e5);
- return`Knows ${p.t.length.toLocaleString()} of your songs (${p.n.liked.toLocaleString()} Liked Songs, ${p.n.albums.toLocaleString()} from saved albums${p.n.lists?`, ${p.n.lists.toLocaleString()} from your playlists`:''}) and ${p.d.length.toLocaleString()} new-to-you songs. Updated ${h<1?'within the last hour':h<48?h+' hours ago':Math.round(h/24)+' days ago'}${p.quick?' (a quick first look; the full one follows by itself)':''}.${djxRP()?'':' To also count what you play on your phone and in the car, sign in to Spotify again (Settings → Music → Sign in).'}`;
+ return`Knows ${p.t.length.toLocaleString()} of your songs (${p.n.liked.toLocaleString()} Liked Songs, ${p.n.albums.toLocaleString()} from saved albums${p.n.lists?`, ${p.n.lists.toLocaleString()} from your playlists`:''}) and ${p.d.length.toLocaleString()} new-to-you songs.${DJX.hotTxt||''} Updated ${h<1?'within the last hour':h<48?h+' hours ago':Math.round(h/24)+' days ago'}${p.quick?' (a quick first look; the full one follows by itself)':''}.${djxRP()?'':' To also count what you play on your phone and in the car, sign in to Spotify again (Settings → Music → Sign in).'}`;
 }
+async function djxHotNote(){try{const G=await djxEngine(),p=await djxProfile();await djxSeen();const h=Object.values(djxHotList(G,p));DJX.hotTxt=h.length?` Hooked on lately: ${h.map(x=>`${x.name}${x.isNew?' (new)':''}`).join(', ')}.`:''}catch(e){}djxShow()}
 function djxShow(){const el=$('#djxStat');if(el)el.textContent=djxStatText();const b=$('#djxRebuild');if(b)b.disabled=!!DJX.building}
 // GriffTunes Car: the profile and the history (no keys)
-async function djxCar(){const p=await djxProfile();return p?{p,h:djxHist(),ratio:djxRatio(),at:Date.now()}:null}
+async function djxCar(){if(!await djxProfile())return null;const p=await djxEffective();return{p,h:djxHist(),ratio:djxRatio(),at:Date.now()}}
 const YR=new Date().getFullYear();
 const STATIONS=[
  {id:'lib',name:'My Library',kind:'library'},{id:'art',name:'My Artists',kind:'artists'},

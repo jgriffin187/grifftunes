@@ -2,6 +2,15 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.52 — December 5, 2026
+
+- **Josh DJ picks up new listening habits.** Start listening to a new artist and the DJ notices within a couple of hours:
+  - **Every song you play is kept whole** (IndexedDB `grifftunes-dj` → `seen`, the 1,500 most recent, with play times): songs played on the jukebox right away, and songs Spotify saw you play on your phone or in the car at each 2-hour check. Before, only Spotify's last 50 plays at the daily refresh made it in, so a song played in the morning could be gone by night. These join the DJ's songs immediately, between daily refreshes.
+  - **Hooked on:** an artist with 3+ plays in the last 7 days. Their songs come back after 6 hours instead of the usual 2 days and score higher, so they show up in On Repeat, their spotlight and sets of their style.
+  - **New Obsession: [artist]** — when a hooked-on artist is new to you (hardly in your profile, few plays before this week), the DJ gives them their own set, usually as the next set (65%) and then again after about 8 other sets while you're still hooked.
+  - **Their newest two albums** (or singles) are fetched for a new obsession, so the set has songs you haven't played yet: about 4 requests per artist (artist's albums, then each album; never search), at most two artists per 30-minute check and once a week per artist (`hotx`).
+  - Settings → DJ Griff → Josh DJ lists who you're hooked on lately ("(new)" for new obsessions). GriffTunes Car gets the same songs and hooked-on artists with Copy from the jukebox.
+
 ## 1.51.1 — December 5, 2026
 
 - Fixed: 1.51 left the jukebox blank (no tabs or albums) when nothing was playing at startup. The new Now Playing badge for DJ sets read the current song before checking there was one, which stopped GriffTunes from finishing loading.
