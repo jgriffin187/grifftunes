@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.53.1 — December 6, 2026
+
+- **This Week follows what you've been listening to.** The taste summary the jukebox sends Claude (`weekly/josh.enc`) now has a `thisWeek` section: the songs and artists played in the last 7 days anywhere (jukebox plays, plus the phone, car and Spotify app through the 2-hour recently-played checks), with play counts. `weekly/AGENT.md` tells the weekly task to make about 6–8 of the 25 picks close neighbors of this week's artists and to lean the week the same way. `mostPlayedOnJukebox` is renamed `mostPlayed` (it always counted plays from everywhere).
+
 ## 1.53 — December 6, 2026
 
 - **🆕 This Week: Claude's weekly playlist of new-to-you songs, with 👍 / 👎.** Every Sunday night a Claude scheduled task (Anthropic's cloud, no Mac needed) picks 25 songs, about 18 by artists Josh has never played and 7 lesser-known songs by artists he likes, finds each with the Spotify connector (exact ids, no GriffTunes Spotify search), and commits them as `weekly/YYYY-MM-DD.json` + `weekly/latest.json` (see `weekly/AGENT.md`). The files hold songs and music-only "why" lines, nothing about Josh.

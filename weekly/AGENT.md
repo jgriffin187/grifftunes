@@ -16,7 +16,8 @@ This file is public, like the rest of the repo: it holds no secrets. The passphr
     means less of it.
   - `taste.topArtists` `[name, weight 0–1, genre]`, `taste.knownArtists` (every artist in his library: anyone on this list is
     **not** a new artist), `taste.decades` (song counts by decade and genre), `taste.hookedOn` (artists he's binging right now,
-    `[name, plays this week, isNew]`), `taste.mostPlayedOnJukebox`, `taste.djSkipped` (songs he skipped twice in the DJ).
+    `[name, plays this week, isNew]`), `taste.thisWeek` (what he played in the last 7 days anywhere: `songs` `[name, artist, plays]`,
+  `artists` `[name, plays]`, `plays` total), `taste.mostPlayed` (all-time most played songs), `taste.djSkipped` (songs he skipped twice in the DJ).
 - If there's no `josh.enc` yet, use the Spotify connector: his own playlists (search "my playlists") show his favorite artists.
 
 A short note on his taste is in the task's own prompt; the ratings outrank it once there are some.
@@ -25,7 +26,10 @@ A short note on his taste is in the task's own prompt; the ratings outrank it on
 
 - About **18 by artists new to him** (not in `knownArtists`, never picked before) and about **7 lesser-known songs by artists he
   already likes** (album tracks and minor singles, not the big hits he'd surely have).
-- Match the mix of his taste (the decades and genres he plays most), with a few stretches. Put hooked-on artists' *neighbors* in.
+- Match the mix of his taste (the decades and genres he plays most), with a few stretches.
+- **Follow this week's listening:** about 6–8 of the 25 should be close neighbors of `taste.thisWeek.artists` (same scene, era,
+  sound or collaborators), new artists first. If this week leans one way (all 90s country, say), lean the picks that way too.
+  Never pick a song that's already in `taste.thisWeek.songs`.
 - No Christmas songs. No live versions, remixes, karaoke, covers by tribute acts, orchestral or "re-recorded" versions. An artist's
   own new recording ("Phillip's Version") is OK only when the original can't be found; say so in the why.
 - Order them so the styles alternate (country, hip hop, pop…), strongest first.

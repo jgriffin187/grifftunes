@@ -5136,7 +5136,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.53';
+const GT_VERSION='1.53.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -6604,7 +6604,12 @@ async function twTaste(){
  const skipped=Object.entries(H).filter(([,h])=>h[1]>=2).map(([id])=>byId.get(id)).filter(Boolean).slice(0,80).map(r=>[r[1],r[2]]);
  const played=Object.entries(H).filter(([,h])=>h[0]>=3).sort((a,b)=>b[1][0]-a[1][0]).slice(0,60).map(([id,h])=>{const r=byId.get(id);return r?[r[1],r[2],h[0]]:null}).filter(Boolean);
  const hot=Object.values(p.hot||{}).map(h=>[h.name,h.n,!!h.isNew]);
- return{songs:p.t.length,topArtists:top,knownArtists:known,decades:dec,hookedOn:hot,mostPlayedOnJukebox:played,djSkipped:skipped};
+ // this week's listening, everywhere (jukebox plays, plus phone / car / Spotify app via the 2-hour recently-played checks)
+ const wk=Date.now()-7*864e5,songs7=[],arts7={};
+ for(const e of Object.values(DJX.seen||{})){const n=(e.p||[]).filter(t=>t>=wk).length;if(!n)continue;songs7.push([e.n,e.a,n]);const a=String(e.a||'').split(', ')[0];if(a)arts7[a]=(arts7[a]||0)+n}
+ songs7.sort((a,b)=>b[2]-a[2]);
+ const thisWeek={songs:songs7.slice(0,40),artists:Object.entries(arts7).sort((a,b)=>b[1]-a[1]).slice(0,25),plays:songs7.reduce((a,x)=>a+x[2],0)};
+ return{songs:p.t.length,topArtists:top,knownArtists:known,decades:dec,hookedOn:hot,thisWeek,mostPlayed:played,djSkipped:skipped};
 }
 async function twPush(){
  const key=String(store.get('wk_gh','')||'').trim(),pass=String(store.get('wk_pass','')||'').trim();
