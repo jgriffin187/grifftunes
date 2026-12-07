@@ -142,6 +142,10 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .npT b{display:block;font-size:22px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .npT span{display:block;color:var(--muted);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .npT small{display:block;color:var(--gold);font-size:13px;font-weight:700;margin-top:4px}
+.cwRate{display:flex;gap:12px;padding:14px 24px 0}.cwRate button{flex:1;height:54px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);font-size:26px;filter:grayscale(1);opacity:.75}
+.cwRate button.on{filter:none;opacity:1;background:rgba(255,210,63,.22);border-color:var(--gold)}.cwRate button.down.on{background:rgba(255,80,80,.25);border-color:#ff6b6b}
+.st.cwSt{grid-column:1/-1;height:auto;min-height:110px;padding-bottom:34px;background:linear-gradient(135deg,rgba(255,210,63,.26),rgba(255,90,170,.18) 60%,rgba(255,255,255,.04));border-color:rgba(255,210,63,.45)}
+.st.cwSt small{color:var(--gold)}.st.cwSt em{display:block;font-style:normal;font-size:13px;color:var(--muted);margin-top:6px;padding-right:60px}
 .npBar{margin:14px 24px 0;height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
 .npBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}
 .npTimes{display:flex;justify-content:space-between;margin:6px 24px 0;font-size:12px;color:var(--faint)}
@@ -222,7 +226,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.51';
+const CAR_VERSION='1.53';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -262,7 +266,7 @@ function jukeboxSync(){
     const to=setTimeout(()=>rej(new Error("The jukebox didn't answer. Is it on?")),30000);
     peer.on('error',e=>{clearTimeout(to);rej(new Error(e.type==='peer-unavailable'?"Couldn't find the jukebox. Is GriffTunes open on it?":"Couldn't reach the jukebox"))});
     peer.on('open',()=>{const c=peer.connect('grifftunes-'+ROOM,{reliable:true});
-     c.on('open',()=>{c.send({t:'hello',owner:OWNER});setTimeout(()=>c.send({t:'carSetup',id:1}),300)});
+     c.on('open',()=>{c.send({t:'hello',owner:OWNER});setTimeout(()=>c.send({t:'carSetup',id:1,rates:cwRates()}),300)});
      c.on('data',d=>{if(d&&d.t==='result'&&d.id===1){clearTimeout(to);res(d.data)}else if(d&&d.t==='error'&&d.id===1){clearTimeout(to);rej(new Error(d.msg||'The jukebox said no'))}else if(d&&d.t==='oldOwner'){clearTimeout(to);rej(new Error('This car link is out of date. Make a new one on the jukebox (Settings → Jukebox → Couch remote for your phone… → 🚗 GriffTunes Car).'))}});
      c.on('error',()=>{});
     });
@@ -284,7 +288,7 @@ function jukeboxSync(){
 
 /* ---------- Spotify sign-in (PKCE) and requests ---------- */
 const AUTH='https://accounts.spotify.com',REDIRECT=location.origin+location.pathname.replace(/[^/]*$/,'');
-const SCOPES='user-read-playback-state user-modify-playback-state user-library-read user-read-private playlist-read-private playlist-read-collaborative user-top-read user-follow-read';
+const SCOPES='user-read-playback-state user-modify-playback-state user-library-read user-read-private playlist-read-private playlist-read-collaborative user-top-read user-follow-read user-library-modify playlist-modify-private';
 const b64url=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function randStr(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return b64url(a).slice(0,n)}
 let TOK=st.get('tok',null),refreshing=null;
@@ -505,13 +509,14 @@ function renderNP(){
  if(!t){$('#npBody').innerHTML='<div class="loading">Nothing playing</div>';return}
  const elsewhere=NOW.devType&&NOW.devType!=='Smartphone'?`<p class="note" style="margin-top:10px">Playing on ${esc(NOW.devName||'another device')}</p>`:'';
  $('#npBody').innerHTML=`<img class="npArt" src="${esc(artOf(t)||'icon-512.png')}" alt=""><div class="npT"><b>${esc(t.name)}</b><span>${esc(t.artist)}</span>${t.tag?`<small>${esc(t.tag)}</small>`:''}</div>
+  ${t.id?`<div class="cwRate"><button class="up${(cwRates()[t.id]||{}).r>0?' on':''}" data-cwr="1" aria-label="Thumbs up">👍</button><button class="down${(cwRates()[t.id]||{}).r<0?' on':''}" data-cwr="-1" aria-label="Thumbs down">👎</button></div>`:''}
   <div class="npBar"><i id="npBarI"></i></div><div class="npTimes"><span id="npPos">${fmt(NOW.pos)}</span><span>${fmt(NOW.dur)}</span></div>
   <div class="npCtl"><button class="ctl" data-ctl="prev" aria-label="Previous">${ICON.prev}</button><button class="ctl main" data-ctl="toggle" aria-label="Play or pause">${NOW.playing?ICON.pause:ICON.play}</button><button class="ctl" data-ctl="next" aria-label="Next">${ICON.next}</button></div>${elsewhere}
   ${next.length?`<div class="secH">Coming up <small>${next.length} song${next.length>1?'s':''}</small></div><div class="list">${next.map(x=>`<div class="row">${artTag(x)}<span class="m"><b>${esc(x.name)}</b><span>${esc(x.artist)}${x.tag?' · '+esc(x.tag):''}</span></span></div>`).join('')}</div>`:i<0&&NOW.list.length?'<p class="note" style="margin-top:16px">This song isn\'t from GriffTunes, so there\'s no coming-up list.</p>':''}`;
  watchArt($('#npBody'));
 }
 $('#mini').addEventListener('click',e=>{if(e.target.closest('#miniPlay')){ctl('toggle');return}if(e.target.closest('#miniNext')){ctl('next');return}openSheet('#npSheet');renderNP()});
-$('#npBody').addEventListener('click',e=>{const b=e.target.closest('[data-ctl]');if(b)ctl(b.dataset.ctl)});
+$('#npBody').addEventListener('click',e=>{const r=e.target.closest('[data-cwr]');if(r&&NOW.item){cwRate(NOW.item,+r.dataset.cwr);return}const b=e.target.closest('[data-ctl]');if(b)ctl(b.dataset.ctl)});
 function openSheet(s){$(s).classList.add('open')}
 $$('.sheet [data-close]').forEach(b=>b.onclick=()=>b.closest('.sheet').classList.remove('open'));
 
@@ -881,7 +886,7 @@ const artsOf=a=>[a,...afParts(a)].map(x=>artistKey(x)).filter(Boolean);
 const ST_NOTE={library:'Your Liked Songs',artists:'Your top and followed artists',year:'Hot 100 hits',crew:''};
 function renderRadio(){
  const cur=st.get('station','');
- $('#view').innerHTML=`<div class="cdHead"><h2>Radio</h2><p>The jukebox's stations, 25 songs at a time</p></div><div class="radio"><button class="st djSt${/^Josh DJ/.test(NOW.from)?' on':''}" data-dj><b>Josh DJ</b><small>Your music in sets</small><em>Like the jukebox's DJ: themed sets from your own music, with a few new-to-you songs. About 3 hours.</em><span>▶ Play</span></button>${STATIONS.map(s=>`<button class="st${cur===s.id&&/Radio$/.test(NOW.from)?' on':''}" data-st="${s.id}"><b style="${s.name.length>7?'font-size:21px':s.name.length>5?'font-size:26px':''}">${esc(s.name)}</b><small>FM ${s.fm}</small><span>▶ Play</span></button>`).join('')}</div>`;
+ $('#view').innerHTML=`<div class="cdHead"><h2>Radio</h2><p>The jukebox's stations, 25 songs at a time</p></div><div class="radio"><button class="st djSt${/^Josh DJ/.test(NOW.from)?' on':''}" data-dj><b>Josh DJ</b><small>Your music in sets</small><em>Like the jukebox's DJ: themed sets from your own music, with a few new-to-you songs. About 3 hours.</em><span>▶ Play</span></button><button class="st cwSt${NOW.from==='This Week'?' on':''}" data-cw><b>This Week</b><small>New songs picked for you</small><em>${CW.latest?`${esc(CW.latest.title||'')} · ${CW.latest.songs.length} songs. Rate them 👍 / 👎 in Now Playing.`:'Claude picks 25 new-to-you songs every Monday morning.'}</em><span>▶ Play</span></button>${STATIONS.map(s=>`<button class="st${cur===s.id&&/Radio$/.test(NOW.from)?' on':''}" data-st="${s.id}"><b style="${s.name.length>7?'font-size:21px':s.name.length>5?'font-size:26px':''}">${esc(s.name)}</b><small>FM ${s.fm}</small><span>▶ Play</span></button>`).join('')}</div>`;
 }
 async function likedPick(){
  const first=await api('/me/tracks?limit=1');const total=(first&&first.total)||0;if(!total)return[];
@@ -917,6 +922,7 @@ async function stationPool(s){
 }
 $('#view').addEventListener('click',async e=>{
  if(TAB!=='radio')return;
+ const cw=e.target.closest('[data-cw]');if(cw){cw.querySelector('span').textContent='Loading…';await cwPlay();renderRadio();return}
  const dj=e.target.closest('[data-dj]');if(dj){if(DJC.busy)return;dj.querySelector('span').textContent='Picking sets…';await djGo();renderRadio();return}
  const b=e.target.closest('[data-st]');if(!b)return;
  const s=STATIONS.find(x=>x.id===b.dataset.st);
@@ -929,6 +935,51 @@ $('#view').addEventListener('click',async e=>{
  if(await playList(pick,0,`${s.name} Radio`)){st.set('station',s.id);st.set(key,[...played,...pick.map(t=>t.id)].slice(-300))}
  renderRadio();
 });
+
+/* ---------- This Week (1.53): Claude's weekly picks of new songs, with 👍 / 👎 ----------
+   The picks are weekly/latest.json on this site. 👍 saves the song to Liked Songs and 👎 adds it to the private
+   "GriffTunes Thumbs Down" playlist, both with this phone's Spotify sign-in (sign in again once after 1.53 for that).
+   The ratings also go to the jukebox at Copy from the jukebox, which passes them on to Claude. Works on any song. */
+const CW={latest:null,at:0,flushing:false};
+async function cwLoad(force){
+ if(!force&&CW.latest&&Date.now()-CW.at<3*3600e3)return CW.latest;
+ try{const r=await fetch('weekly/latest.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.songs)){CW.latest=j;CW.at=Date.now();st.set('cwLatest',j)}}}catch(e){if(!CW.latest)CW.latest=st.get('cwLatest',null)}
+ return CW.latest;
+}
+const cwRates=()=>st.get('wkRates',{});
+const cwScoped=()=>{const sc=((TOK&&TOK.scope)||'').split(' ');return sc.includes('user-library-modify')&&sc.includes('playlist-modify-private')};
+async function cwPlay(){
+ const L=await cwLoad(true);if(!L){toast('No weekly picks yet. Claude makes them Sunday night.','warn');return false}
+ const R=cwRates(),list=L.songs.filter(s=>s&&s.id&&!(R[s.id]&&R[s.id].r<0)).map(s=>Object.assign({uri:'spotify:track:'+s.id,duration:s.duration||0},s,{tag:'This Week'+(s.newArtist?' · new artist':'')}));
+ if(!list.length){toast("You've rated everything down this week",'warn');return false}
+ return playList(list,0,'This Week');
+}
+async function cwDownList(){
+ let id=st.get('wkDownPl','');if(id)return id;
+ let p='/me/playlists?limit=50',n=0;
+ while(p&&n<4){const j=await api(p);n++;const f=((j&&j.items)||[]).find(x=>x&&x.name==='GriffTunes Thumbs Down');if(f){st.set('wkDownPl',f.id);return f.id}p=j&&j.next?String(j.next).replace('https://api.spotify.com/v1',''):null}
+ const pl=await api('/me/playlists',{method:'POST',body:{name:'GriffTunes Thumbs Down',public:false,description:"Songs Josh gave a thumbs down in GriffTunes. The weekly picks and the Josh DJ leave these out."}});
+ if(pl&&pl.id){st.set('wkDownPl',pl.id);return pl.id}throw new Error("Couldn't make the Thumbs Down playlist");
+}
+async function cwFlush(){
+ if(!cwScoped())return;if(CW.flushing){CW.again=true;return}CW.flushing=true;CW.again=false;
+ try{const R=cwRates();
+  for(const[id,x]of Object.entries(R)){if(!x||x.sp===x.r)continue;const uri='spotify:track:'+id;
+   if(x.r>0)await api('/me/library?uris='+encodeURIComponent(uri),{method:'PUT'});
+   else{await api(`/playlists/${await cwDownList()}/items`,{method:'POST',body:{uris:[uri]}});if(x.sp===1)await api('/me/library?uris='+encodeURIComponent(uri),{method:'DELETE'}).catch(()=>{})}
+   const R2=cwRates();if(R2[id]&&R2[id].r===x.r){R2[id].sp=x.r;st.set('wkRates',R2)}}
+ }catch(e){console.warn('[This Week]',e)}finally{CW.flushing=false;if(CW.again)setTimeout(cwFlush,500)}
+}
+function cwRate(t,r){
+ if(!t||!t.id)return;const R=cwRates(),old=R[t.id];
+ R[t.id]=Object.assign({},old||{},{r,at:Date.now(),name:t.name||'',artist:t.artist||'',album:t.album||'',week:(CW.latest&&CW.latest.songs.some(s=>s.id===t.id))?CW.latest.week:(old&&old.week)||''});
+ st.set('wkRates',R);
+ toast(r>0?`👍 ${t.name}${cwScoped()?' · saved to your Liked Songs':''}`:`👎 ${t.name} · you won't get it again`);
+ if(!cwScoped())setTimeout(()=>toast('To save ratings in Spotify too, sign in to Spotify again once (Settings). They\'re kept until then.','warn'),2200);
+ cwFlush();renderNP();
+ if(r<0&&NOW.item&&NOW.item.id===t.id)ctl('next');
+}
+cwLoad();setInterval(()=>{if(document.visibilityState==='visible')cwFlush()},5*60e3);
 
 /* ---------- Josh DJ (1.51): the jukebox's DJ, without the talking ----------
    The jukebox sends its DJ profile (and what it has played and skipped) with Copy from the jukebox. dj.js plans 8 sets

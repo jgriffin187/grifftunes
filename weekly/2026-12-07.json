@@ -1,0 +1,259 @@
+{
+ "week": "2026-12-07",
+ "title": "GriffTunes Weekly · Dec 7",
+ "made": "2026-12-07T03:30:00Z",
+ "by": "Claude",
+ "note": "Week one: a first guess from your playlists and saved artists. Rate them and next week gets sharper.",
+ "songs": [
+  {
+   "id": "5wCUOa3jSe5ZM3oXEutCdO",
+   "name": "Sounds Like the Radio",
+   "artist": "Zach Top",
+   "album": "Sounds Like The Radio",
+   "duration": 218867,
+   "img": "https://i.scdn.co/image/ab67616d0000b273280311b765ce2335beb4a812",
+   "newArtist": true,
+   "why": "A brand-new artist who sounds like 1994 country radio: Alan Jackson and Clay Walker energy"
+  },
+  {
+   "id": "1K76YJvninD8pEy1Noh2To",
+   "name": "If You Think I'm Jiggy",
+   "artist": "The LOX",
+   "album": "Money, Power & Respect",
+   "duration": 280679,
+   "img": "https://i.scdn.co/image/ab67616d0000b2736a85379368b7605e58a0e2ae",
+   "newArtist": true,
+   "why": "Bad Boy's own crew in 1998, produced in the Puff Daddy era"
+  },
+  {
+   "id": "07m8PuXxxv5J4qPEDq6ZkK",
+   "name": "Brand New",
+   "artist": "Ben Rector",
+   "album": "Brand New",
+   "duration": 243933,
+   "img": "https://i.scdn.co/image/ab67616d0000b27368fa87944a95ad7317c00cff",
+   "newArtist": true,
+   "why": "Feel-good piano pop for fans of Gavin DeGraw and John Mayer"
+  },
+  {
+   "id": "2TIEeLrOQrGnO2D2OeDDJu",
+   "name": "Time Marches On",
+   "artist": "Tracy Lawrence",
+   "album": "Time Marches On",
+   "duration": 185360,
+   "img": "https://i.scdn.co/image/ab67616d0000b2733eac04f4db8c45984d4edb0c",
+   "newArtist": true,
+   "why": "A 1996 No. 1 country story song, right in the Brooks & Dunn years"
+  },
+  {
+   "id": "5dRQUolXAVX3BbCiIxmSsf",
+   "name": "Your Love",
+   "artist": "The Outfield",
+   "album": "Super Hits",
+   "duration": 221840,
+   "img": "https://i.scdn.co/image/ab67616d0000b27301ed248b4ac01c868e688322",
+   "newArtist": true,
+   "why": "The 1986 power-pop singalong (the original recording)"
+  },
+  {
+   "id": "3kVIFDE3G89I2RPVkiRaRj",
+   "name": "Cupid",
+   "artist": "112",
+   "album": "112",
+   "duration": 252266,
+   "img": "https://i.scdn.co/image/ab67616d0000b2736b632c6106c8cd4303142d92",
+   "newArtist": true,
+   "why": "Bad Boy R&B from 1996: the group that sang on Biggie's Sky's the Limit"
+  },
+  {
+   "id": "4k3lPl8YTKuY8c1HelVnm3",
+   "name": "'Til You Can't",
+   "artist": "Cody Johnson",
+   "album": "Human The Double Album",
+   "duration": 224213,
+   "img": "https://i.scdn.co/image/ab67616d0000b2733063a4b9290f7419622ff231",
+   "newArtist": true,
+   "why": "Today's traditional Texas country, a big modern No. 1"
+  },
+  {
+   "id": "5gbxzSqABThINGDb7vIiwe",
+   "name": "Edge of Desire",
+   "artist": "John Mayer",
+   "album": "Battle Studies",
+   "duration": 332066,
+   "img": "https://i.scdn.co/image/ab67616d0000b2731e3dbe4453ed61633c472fbe",
+   "newArtist": false,
+   "why": "A slow-burn album track you probably skipped past for the singles"
+  },
+  {
+   "id": "77jJtJuYIDWi5AhjL4TWa7",
+   "name": "Bubba Shot the Jukebox",
+   "artist": "Mark Chesnutt",
+   "album": "Your Room",
+   "duration": 205922,
+   "img": "https://i.scdn.co/image/ab67616d0000b2736f5ab3acd0cc5a7a43506f73",
+   "newArtist": true,
+   "why": "A 1992 honky-tonk hit, made for a jukebox"
+  },
+  {
+   "id": "2hluGQtmPypU3tsQudCQ3U",
+   "name": "Tonite",
+   "artist": "DJ Quik",
+   "album": "Quik Is The Name",
+   "duration": 323266,
+   "img": "https://i.scdn.co/image/ab67616d0000b2736413c9e4e520a8075528f592",
+   "newArtist": true,
+   "why": "West Coast funk from 1991, the same Compton sound as early Dr. Dre"
+  },
+  {
+   "id": "4Tt6GiWS2V9sQjZjS2xjp2",
+   "name": "Honey, I'm Good",
+   "artist": "Andy Grammer",
+   "album": "Magazines Or Novels",
+   "duration": 199263,
+   "img": "https://i.scdn.co/image/ab67616d0000b27335ab1495cb665ca6f73242d1",
+   "newArtist": true,
+   "why": "Stomp-and-clap pop that fits next to Maroon 5"
+  },
+  {
+   "id": "6nCfkkoYhO5NdIRetLOWot",
+   "name": "Raining On Sunday",
+   "artist": "Radney Foster",
+   "album": "For You to See the Stars",
+   "duration": 261482,
+   "img": "https://i.scdn.co/image/ab67616d0000b2732eda4d4f93ceab69484cd3dd",
+   "newArtist": true,
+   "why": "The original by the songwriter, before Keith Urban made it a hit"
+  },
+  {
+   "id": "59QNjxdnThNwrIu5pwEnKl",
+   "name": "Kristofferson",
+   "artist": "Tim McGraw",
+   "album": "Let It Go",
+   "duration": 203093,
+   "img": "https://i.scdn.co/image/ab67616d0000b27356b5fdffb99d338431b093df",
+   "newArtist": false,
+   "why": "A quieter Tim McGraw album cut from 2007"
+  },
+  {
+   "id": "46fHLVEQBcyC8VjnmdDF3q",
+   "name": "All I See Is You",
+   "artist": "Shane Smith & the Saints",
+   "album": "Geronimo",
+   "duration": 257413,
+   "img": "https://i.scdn.co/image/ab67616d0000b27396c132a05fdfde093c8254fa",
+   "newArtist": true,
+   "why": "Big-sounding Texas country rock with a fiddle and a sing-along chorus"
+  },
+  {
+   "id": "3lqT89gv8p3PYwXtr3ODjv",
+   "name": "I Wish",
+   "artist": "Carl Thomas",
+   "album": "Emotional",
+   "duration": 228506,
+   "img": "https://i.scdn.co/image/ab67616d0000b27316bd75c30746e44c78d6f1fa",
+   "newArtist": true,
+   "why": "Smooth Bad Boy R&B from 2000"
+  },
+  {
+   "id": "6o3HJXysZMLa8jG46mxa4P",
+   "name": "Hell of a Highway",
+   "artist": "Jake Worthington",
+   "album": "Hell of a Highway",
+   "duration": 182126,
+   "img": "https://i.scdn.co/image/ab67616d0000b273d4f6ecb90b264ae283dff2c5",
+   "newArtist": true,
+   "why": "A new voice with a pure 90s country sound"
+  },
+  {
+   "id": "4cKGldbhGJniI8BrB3K6tb",
+   "name": "Everything You Want",
+   "artist": "Vertical Horizon",
+   "album": "Everything You Want",
+   "duration": 257066,
+   "img": "https://i.scdn.co/image/ab67616d0000b273dde37a43468f6a6f60f782e1",
+   "newArtist": true,
+   "why": "The 2000 No. 1 pop-rock song, for a Matchbox Twenty mood"
+  },
+  {
+   "id": "0MhCb3iakymVqQIOeYPSUf",
+   "name": "Soldier",
+   "artist": "Gavin DeGraw",
+   "album": "Sweeter",
+   "duration": 211386,
+   "img": "https://i.scdn.co/image/ab67616d0000b2736b3b5436a48203e35b89b9ba",
+   "newArtist": false,
+   "why": "A Gavin DeGraw piano ballad that never got the radio push"
+  },
+  {
+   "id": "7njoWVpJbAiTkyT6rKwbze",
+   "name": "If I Could Make a Living",
+   "artist": "Clay Walker",
+   "album": "If I Could Make a Living",
+   "duration": 133853,
+   "img": "https://i.scdn.co/image/ab67616d0000b273303651c0a2a307a0931b029e",
+   "newArtist": true,
+   "why": "A 1994 country No. 1, pure 90s radio"
+  },
+  {
+   "id": "0xdYzkbBBfTevSyOJqWUSX",
+   "name": "Sky's the Limit (feat. 112)",
+   "artist": "The Notorious B.I.G.",
+   "album": "Life After Death (2014 Remastered Edition)",
+   "duration": 329426,
+   "img": "https://i.scdn.co/image/ab67616d0000b273fde79b88e2a659c394c5ae30",
+   "newArtist": false,
+   "why": "From Life After Death, if you only know the bigger singles"
+  },
+  {
+   "id": "2XRHXAFYp2q61PTLVrkpuN",
+   "name": "Gone, Gone, Gone - Phillip's Version",
+   "artist": "Phillip Phillips",
+   "album": "Gone, Gone, Gone (Phillip's Version)",
+   "duration": 210325,
+   "img": "https://i.scdn.co/image/ab67616d0000b273ff51c587b49e3189a35ccf6c",
+   "newArtist": true,
+   "why": "Acoustic folk-pop in the NEEDTOBREATHE lane (his own new recording)"
+  },
+  {
+   "id": "6q9JEKZ6EXl4qZQsIKxKf5",
+   "name": "Hey Cowgirl",
+   "artist": "Randall King",
+   "album": "Shot Glass",
+   "duration": 200523,
+   "img": "https://i.scdn.co/image/ab67616d0000b273be476cb56c1856accd807b3f",
+   "newArtist": true,
+   "why": "Neo-traditional dance-hall country, like early George Strait"
+  },
+  {
+   "id": "6KxJeMJcyZWI36t9iBL9H2",
+   "name": "Garden",
+   "artist": "NEEDTOBREATHE",
+   "album": "The Outsiders",
+   "duration": 221373,
+   "img": "https://i.scdn.co/image/ab67616d0000b2736a37c123cea474d04d781b7d",
+   "newArtist": false,
+   "why": "A fan-favorite deep cut from The Outsiders"
+  },
+  {
+   "id": "7pJbjalD1oEjIFwkYJANvY",
+   "name": "Old Blue Chair",
+   "artist": "Kenny Chesney",
+   "album": "When The Sun Goes Down",
+   "duration": 203120,
+   "img": "https://i.scdn.co/image/ab67616d0000b273cda11c2a50b7b5d955e94462",
+   "newArtist": false,
+   "why": "A beach-chair album track, not one of the radio hits"
+  },
+  {
+   "id": "3EZzghqykkfOB0Z8d0kTSt",
+   "name": "Red Dirt Road",
+   "artist": "Brooks & Dunn",
+   "album": "Red Dirt Road",
+   "duration": 260360,
+   "img": "https://i.scdn.co/image/ab67616d0000b273c09de6aed7ee89c21fc17b33",
+   "newArtist": false,
+   "why": "Their 2003 No. 1, from later in their run"
+  }
+ ]
+}

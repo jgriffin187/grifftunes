@@ -1,0 +1,63 @@
+# This Week: how Claude makes Josh's weekly picks
+
+Every Sunday night a Claude scheduled task follows these steps. GriffTunes (the jukebox and GriffTunes Car) reads the result
+from `weekly/latest.json` on Monday morning, plays it in the **🆕 This Week** tab, and makes a private Spotify playlist of it.
+This file is public, like the rest of the repo: it holds no secrets. The passphrase lives only in the task's own prompt.
+
+## 1. What to read first
+
+- `weekly/index.json` and every `weekly/20*.json`: the songs already picked. **Never pick a song twice.** An artist picked as
+  "new" in the last 6 weeks is not new any more.
+- `weekly/josh.enc` (if it exists): the jukebox's sealed file with Josh's ratings and a taste summary. Open it with
+  `pip install --break-system-packages cryptography` then `WEEKLY_PASS='<passphrase>' python3 scripts/weekly_crypt.py open weekly/josh.enc`.
+  It holds:
+  - `ratings`: `{trackId: {r: 1 or -1, name, artist, week, at}}`. **-1 songs never come back.** Thumbs-down means that song
+    only, not the artist (Josh's choice). Learn from both: 👍 artists and styles get more like them; several 👎 in one style
+    means less of it.
+  - `taste.topArtists` `[name, weight 0–1, genre]`, `taste.knownArtists` (every artist in his library: anyone on this list is
+    **not** a new artist), `taste.decades` (song counts by decade and genre), `taste.hookedOn` (artists he's binging right now,
+    `[name, plays this week, isNew]`), `taste.mostPlayedOnJukebox`, `taste.djSkipped` (songs he skipped twice in the DJ).
+- If there's no `josh.enc` yet, use the Spotify connector: his own playlists (search "my playlists") show his favorite artists.
+
+A short note on his taste is in the task's own prompt; the ratings outrank it once there are some.
+
+## 2. What to pick: 25 songs
+
+- About **18 by artists new to him** (not in `knownArtists`, never picked before) and about **7 lesser-known songs by artists he
+  already likes** (album tracks and minor singles, not the big hits he'd surely have).
+- Match the mix of his taste (the decades and genres he plays most), with a few stretches. Put hooked-on artists' *neighbors* in.
+- No Christmas songs. No live versions, remixes, karaoke, covers by tribute acts, orchestral or "re-recorded" versions. An artist's
+  own new recording ("Phillip's Version") is OK only when the original can't be found; say so in the why.
+- Order them so the styles alternate (country, hip hop, pop…), strongest first.
+
+## 3. Finding each song (the Spotify connector only)
+
+- Search `track <title> by <artist>` with limit 2–3. Take the result whose artist and title match, from the original album or a
+  plain hits compilation. Copy the exact track id from its `spotify:track:…` uri; never guess an id.
+- The connector hides some labels' songs (`ALL_CONTENT_LICENSOR_RESTRICTED`, or only live/remix versions come back). Then pick
+  a different song or artist. Keep a few spares in mind.
+- **At most 45 searches in total.** Stop searching at the first error that looks like rate limiting, and publish what you have
+  if it's at least 15 songs.
+
+## 4. Writing the week
+
+Week = the Monday after the run (America/Denver), e.g. `2026-12-14`. Write `weekly/2026-12-14.json`, copy it to
+`weekly/latest.json`, and add it to the top of `weekly/index.json`:
+
+```json
+{"week":"2026-12-14","title":"GriffTunes Weekly · Dec 14","made":"<ISO time>","by":"Claude",
+ "note":"<one short line about this week's mix, about the music>",
+ "songs":[{"id":"<22-char track id>","name":"…","artist":"…","album":"…","duration":224213,
+           "img":"https://i.scdn.co/image/ab67616d0000b273…","newArtist":true,
+           "why":"<under 110 characters, about the music: era, sound, who it's like>"}]}
+```
+
+- `img` is the LARGE cover url from the search result. `duration` is `duration_ms`.
+- **Never write anything about Josh himself** in this public repo: no play counts, no "you listened to X 40 times", no ratings.
+  The whys are about the music only.
+- Check the JSON with `python3 -c "import json;json.load(open('weekly/latest.json'))"`, then commit only the `weekly/` files
+  to `main` ("This Week: Dec 14") and push. GitHub Pages publishes it within a minute.
+
+## 5. Done
+
+Reply with one short paragraph: the week, how many songs, how many new artists, and anything that went wrong.
