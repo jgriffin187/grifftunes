@@ -41,7 +41,8 @@ A short note on his taste is in the task's own prompt; the ratings outrank it on
 
 ## 4. Writing the week
 
-Week = the Monday after the run (America/Denver), e.g. `2026-12-14`. Write `weekly/2026-12-14.json`, copy it to
+Week = the Monday after the run (America/Denver), e.g. `2026-12-14`. **If `weekly/<that date>.json` already exists, stop:
+the week is already made (say so in your reply) and change nothing.** Write `weekly/2026-12-14.json`, copy it to
 `weekly/latest.json`, and add it to the top of `weekly/index.json`:
 
 ```json
