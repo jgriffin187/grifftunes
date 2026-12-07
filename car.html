@@ -227,7 +227,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.54';
+const CAR_VERSION='1.55';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -918,6 +918,8 @@ async function stationPool(s){
  for(const a of s.artists){const v=crew[a+'|'+yr];if(Array.isArray(v))v.forEach(x=>add({id:x[0],uri:'spotify:track:'+x[0],name:x[1],artist:x[2],album:x[3],img:x[4],duration:x[5]}))}
  const lo=s.from||1950,hi=s.to||YR;
  for(const[d,rows]of Object.entries(CH.hotJ.weeks)){const y=+d.slice(0,4);if(y<lo||y>hi)continue;for(const r of rows)if(hit(r[2]))add(LIB.map.get(libKey(r[1],r[2])))}
+ // Christian Hits (1.55): a built-in list, since those artists rarely made the Hot 100
+ if(s.id==='christian'){try{CH.chrJ=CH.chrJ||await fetchJSON('christian-hits.json');for(const r of CH.chrJ.songs)add({id:r[0],uri:'spotify:track:'+r[0],name:r[1],artist:r[2],album:r[3],img:r[4],duration:r[5]})}catch(e){}}
  if(s.id==='country'){try{CH.countryJ=CH.countryJ||await fetchJSON('country-top20.json');for(const[y,L]of Object.entries(CH.countryJ.years))if(+y>=lo&&+y<=hi)for(const r of L)add(LIB.map.get(libKey(r.title,r.artist)))}catch(e){}}
  return pool;
 }

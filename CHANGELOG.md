@@ -2,6 +2,11 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.55 — December 7, 2026
+
+- **Christian Hits radio has songs everywhere now.** Its artists almost never made the Hot 100, so GriffTunes Car had nothing to play until the jukebox had tuned the station in and the phone had copied from it. New `christian-hits.json`: 88 songs by 26 of the station's artists (MercyMe, Lauren Daigle, Casting Crowns, Zach Williams, Phil Wickham, for KING & COUNTRY, Hillsong, Elevation, Bethel, Third Day, Big Daddy Weave, Brandon Lake, CAIN and more), with exact Spotify ids looked up by hand with Claude's Spotify connector (no GriffTunes Spotify search). The car plays from it straight away; the jukebox mixes up to 12 of them into each refill on top of its own lookups. Artists the connector can't see (TobyMac, Chris Tomlin, Crowder, Jeremy Camp, Kari Jobe and others) still come from the jukebox's lookups and Copy from the jukebox. Kept offline by `sw.js` like the other chart files.
+- GriffTunes Car 1.55.
+
 ## 1.54 — December 7, 2026
 
 - **⭐ More from this artist.** Next to 👍 / 👎 in the This Week tab, in Now Playing, and in GriffTunes Car's Now Playing (also "Hey DJ, more from this artist" / "I like this artist", and the couch remote). It marks the artist as wanted however their songs are rated: a 👎 on a song you don't like doesn't count against an artist you do. Tap again to undo. Kept in `wk_art` (Car: `car.wkArts`, handed over at Copy from the jukebox); sent to Claude in `weekly/josh.enc` as `wantedArtists`, and `weekly/AGENT.md` has the weekly task keep them eligible and include 1–3 songs a week by them or their closest neighbors. The Josh DJ treats them as favorites too (artist weight at least 0.8, so they get spotlights).

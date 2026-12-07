@@ -2613,6 +2613,8 @@ const SPOTIFY={
    // Spotify busy: fall back on any remembered songs for this station, even older ones
    if(!got.length)for(const a of order){const k=a+'|'+yr;if(C[k]&&C[k].tracks.length)got.push(shuffle([...C[k].tracks]).slice(0,3));if(got.length>=14)break}
    if(changed){const ks=Object.keys(C);if(ks.length>200)ks.sort((x,y)=>C[x].at-C[y].at).slice(0,ks.length-200).forEach(x=>delete C[x]);try{store.set('gt_radio_art',C)}catch(e){}}
+   // Christian Hits (1.55): mix in up to 12 songs from the built-in list (christian-hits.json), so the station is full without Spotify searches
+   if(st.id==='christian'){try{CHR_HITS=CHR_HITS||(await fetchJSON('christian-hits.json')).songs;got.push(shuffle(CHR_HITS.map(r=>({id:r[0],uri:'spotify:track:'+r[0],name:r[1],artist:r[2],album:r[3],img:r[4]||'',duration:r[5]}))).slice(0,12))}catch(e){}}
    if(!got.length&&err)throw err;
    return dedupeHits(got.flat());
   }
@@ -5140,7 +5142,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.54';
+const GT_VERSION='1.55';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -5734,6 +5736,7 @@ function roomCode(){let r=store.get('room',null);if(!r){r=genRoom();store.set('r
 const ownerKey=()=>{let k=store.get('owner_key',null);if(!k){k=genRoom()+genRoom();store.set('owner_key',k)}return k};
 const ownerURL=()=>remoteURL()+'&owner='+ownerKey();
 const remoteURL=()=>location.origin+location.pathname.replace(/index\.html$/i,'')+'?remote='+roomCode();
+let CHR_HITS=null;
 const slimT=t=>t&&{np:t.np,id:t.id,uri:t.uri,name:t.name,artist:t.artist,album:t.album,albumId:t.albumId,img:t.img,duration:t.duration,color:t.color,house:t.house,radio:t.radio,cd:t.cd,ctx:t.ctx,cont:t.cont};
 const slimI=i=>i&&{id:i.id,type:i.type,name:i.name,sub:i.sub,img:i.img,uri:i.uri,member:i.member,owner:i.owner,rank:i.rank,grp:i.grp};
 

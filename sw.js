@@ -11,7 +11,7 @@ const KEEP = [/\/vendor\//, /\/photos\//, /\/atw\//, /\/efz-bell\.mp3$/];
 // without internet, and refreshed in the background so a retrained "Hey DJ" model arrives on the next load.
 // The Josh DJ's planner (dj.js) the same way, so the DJ works in the car without signal.
 const FRESHEN = [/\/wake\//, /\/wake\.js$/, /\/about\.html$/, /\/dj\.js$/];
-const DATA = /\/(hot100-top20|country-top20|dance-top25|grad-facts|song-library)\.json$/, DATA_FRESH = 6 * 3600e3;
+const DATA = /\/(hot100-top20|country-top20|dance-top25|grad-facts|song-library|christian-hits)\.json$/, DATA_FRESH = 6 * 3600e3;
 const REFRESH = [/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, /^https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/commons\//, /^https:\/\/i\.scdn\.co\/image\/ab67616d0000b2737e12e3a6154eb79f0ee4b36c$/];
 // GriffTunes Car (car.html) is its own page: keep its offline copy apart from the jukebox's
 const navKey = u => /\/car\.html$/.test(new URL(u).pathname) ? './car.html' : './';
