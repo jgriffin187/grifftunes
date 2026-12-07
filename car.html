@@ -143,7 +143,8 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .npT span{display:block;color:var(--muted);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .npT small{display:block;color:var(--gold);font-size:13px;font-weight:700;margin-top:4px}
 .cwRate{display:flex;gap:12px;padding:14px 24px 0}.cwRate button{flex:1;height:54px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);font-size:26px;filter:grayscale(1);opacity:.75}
-.cwRate button.on{filter:none;opacity:1;background:rgba(255,210,63,.22);border-color:var(--gold)}.cwRate button.down.on{background:rgba(255,80,80,.25);border-color:#ff6b6b}
+.cwRate button.on{filter:none;opacity:1;background:rgba(255,210,63,.22);border-color:var(--gold)}
+.cwRate button.art{flex:.7}.cwRate button.down.on{background:rgba(255,80,80,.25);border-color:#ff6b6b}
 .st.cwSt{grid-column:1/-1;height:auto;min-height:110px;padding-bottom:34px;background:linear-gradient(135deg,rgba(255,210,63,.26),rgba(255,90,170,.18) 60%,rgba(255,255,255,.04));border-color:rgba(255,210,63,.45)}
 .st.cwSt small{color:var(--gold)}.st.cwSt em{display:block;font-style:normal;font-size:13px;color:var(--muted);margin-top:6px;padding-right:60px}
 .npBar{margin:14px 24px 0;height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
@@ -226,7 +227,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.53';
+const CAR_VERSION='1.54';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -266,7 +267,7 @@ function jukeboxSync(){
     const to=setTimeout(()=>rej(new Error("The jukebox didn't answer. Is it on?")),30000);
     peer.on('error',e=>{clearTimeout(to);rej(new Error(e.type==='peer-unavailable'?"Couldn't find the jukebox. Is GriffTunes open on it?":"Couldn't reach the jukebox"))});
     peer.on('open',()=>{const c=peer.connect('grifftunes-'+ROOM,{reliable:true});
-     c.on('open',()=>{c.send({t:'hello',owner:OWNER});setTimeout(()=>c.send({t:'carSetup',id:1,rates:cwRates()}),300)});
+     c.on('open',()=>{c.send({t:'hello',owner:OWNER});setTimeout(()=>c.send({t:'carSetup',id:1,rates:cwRates(),arts:cwArts()}),300)});
      c.on('data',d=>{if(d&&d.t==='result'&&d.id===1){clearTimeout(to);res(d.data)}else if(d&&d.t==='error'&&d.id===1){clearTimeout(to);rej(new Error(d.msg||'The jukebox said no'))}else if(d&&d.t==='oldOwner'){clearTimeout(to);rej(new Error('This car link is out of date. Make a new one on the jukebox (Settings → Jukebox → Couch remote for your phone… → 🚗 GriffTunes Car).'))}});
      c.on('error',()=>{});
     });
@@ -509,14 +510,14 @@ function renderNP(){
  if(!t){$('#npBody').innerHTML='<div class="loading">Nothing playing</div>';return}
  const elsewhere=NOW.devType&&NOW.devType!=='Smartphone'?`<p class="note" style="margin-top:10px">Playing on ${esc(NOW.devName||'another device')}</p>`:'';
  $('#npBody').innerHTML=`<img class="npArt" src="${esc(artOf(t)||'icon-512.png')}" alt=""><div class="npT"><b>${esc(t.name)}</b><span>${esc(t.artist)}</span>${t.tag?`<small>${esc(t.tag)}</small>`:''}</div>
-  ${t.id?`<div class="cwRate"><button class="up${(cwRates()[t.id]||{}).r>0?' on':''}" data-cwr="1" aria-label="Thumbs up">👍</button><button class="down${(cwRates()[t.id]||{}).r<0?' on':''}" data-cwr="-1" aria-label="Thumbs down">👎</button></div>`:''}
+  ${t.id?`<div class="cwRate"><button class="art${cwArtOn(t.artist)?' on':''}" data-cwa="1" aria-label="More from this artist">⭐</button><button class="up${(cwRates()[t.id]||{}).r>0?' on':''}" data-cwr="1" aria-label="Thumbs up">👍</button><button class="down${(cwRates()[t.id]||{}).r<0?' on':''}" data-cwr="-1" aria-label="Thumbs down">👎</button></div>`:''}
   <div class="npBar"><i id="npBarI"></i></div><div class="npTimes"><span id="npPos">${fmt(NOW.pos)}</span><span>${fmt(NOW.dur)}</span></div>
   <div class="npCtl"><button class="ctl" data-ctl="prev" aria-label="Previous">${ICON.prev}</button><button class="ctl main" data-ctl="toggle" aria-label="Play or pause">${NOW.playing?ICON.pause:ICON.play}</button><button class="ctl" data-ctl="next" aria-label="Next">${ICON.next}</button></div>${elsewhere}
   ${next.length?`<div class="secH">Coming up <small>${next.length} song${next.length>1?'s':''}</small></div><div class="list">${next.map(x=>`<div class="row">${artTag(x)}<span class="m"><b>${esc(x.name)}</b><span>${esc(x.artist)}${x.tag?' · '+esc(x.tag):''}</span></span></div>`).join('')}</div>`:i<0&&NOW.list.length?'<p class="note" style="margin-top:16px">This song isn\'t from GriffTunes, so there\'s no coming-up list.</p>':''}`;
  watchArt($('#npBody'));
 }
 $('#mini').addEventListener('click',e=>{if(e.target.closest('#miniPlay')){ctl('toggle');return}if(e.target.closest('#miniNext')){ctl('next');return}openSheet('#npSheet');renderNP()});
-$('#npBody').addEventListener('click',e=>{const r=e.target.closest('[data-cwr]');if(r&&NOW.item){cwRate(NOW.item,+r.dataset.cwr);return}const b=e.target.closest('[data-ctl]');if(b)ctl(b.dataset.ctl)});
+$('#npBody').addEventListener('click',e=>{const ar=e.target.closest('[data-cwa]');if(ar&&NOW.item){cwArt(NOW.item);return}const r=e.target.closest('[data-cwr]');if(r&&NOW.item){cwRate(NOW.item,+r.dataset.cwr);return}const b=e.target.closest('[data-ctl]');if(b)ctl(b.dataset.ctl)});
 function openSheet(s){$(s).classList.add('open')}
 $$('.sheet [data-close]').forEach(b=>b.onclick=()=>b.closest('.sheet').classList.remove('open'));
 
@@ -979,6 +980,12 @@ function cwRate(t,r){
  cwFlush();renderNP();
  if(r<0&&NOW.item&&NOW.item.id===t.id)ctl('next');
 }
+// ⭐ more from this artist (1.54), handed to the jukebox at Copy from the jukebox
+const cwArts=()=>st.get('wkArts',{});
+const cwArtKey=a=>String(a||'').split(', ')[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^the\s+/,'').replace(/[^a-z0-9]/g,'');
+const cwArtOn=a=>{const x=cwArts()[cwArtKey(a)];return!!(x&&x.on)};
+function cwArt(t){if(!t||!t.artist)return;const A=cwArts(),k=cwArtKey(t.artist);if(!k)return;const on=!(A[k]&&A[k].on),name=String(t.artist).split(', ')[0].trim();
+ A[k]={name,on,at:Date.now()};st.set('wkArts',A);toast(on?`⭐ More from ${name}`:`⭐ ${name} is back to normal`);renderNP()}
 cwLoad();setInterval(()=>{if(document.visibilityState==='visible')cwFlush()},5*60e3);
 
 /* ---------- Josh DJ (1.51): the jukebox's DJ, without the talking ----------

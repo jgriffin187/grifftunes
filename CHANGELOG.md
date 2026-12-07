@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.54 — December 7, 2026
+
+- **⭐ More from this artist.** Next to 👍 / 👎 in the This Week tab, in Now Playing, and in GriffTunes Car's Now Playing (also "Hey DJ, more from this artist" / "I like this artist", and the couch remote). It marks the artist as wanted however their songs are rated: a 👎 on a song you don't like doesn't count against an artist you do. Tap again to undo. Kept in `wk_art` (Car: `car.wkArts`, handed over at Copy from the jukebox); sent to Claude in `weekly/josh.enc` as `wantedArtists`, and `weekly/AGENT.md` has the weekly task keep them eligible and include 1–3 songs a week by them or their closest neighbors. The Josh DJ treats them as favorites too (artist weight at least 0.8, so they get spotlights).
+
 ## 1.53.1 — December 6, 2026
 
 - **This Week follows what you've been listening to.** The taste summary the jukebox sends Claude (`weekly/josh.enc`) now has a `thisWeek` section: the songs and artists played in the last 7 days anywhere (jukebox plays, plus the phone, car and Spotify app through the 2-hour recently-played checks), with play counts. `weekly/AGENT.md` tells the weekly task to make about 6–8 of the 25 picks close neighbors of this week's artists and to lean the week the same way. `mostPlayedOnJukebox` is renamed `mostPlayed` (it always counted plays from everywhere).

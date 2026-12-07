@@ -11,6 +11,8 @@ This file is public, like the rest of the repo: it holds no secrets. The passphr
 - `weekly/josh.enc` (if it exists): the jukebox's sealed file with Josh's ratings and a taste summary. Open it with
   `pip install --break-system-packages cryptography` then `WEEKLY_PASS='<passphrase>' python3 scripts/weekly_crypt.py open weekly/josh.enc`.
   It holds:
+  - `wantedArtists`: artists he marked ⭐ "more from this artist". **They stay eligible no matter how many of their songs got 👎**;
+    include 1–3 songs a week by them or their closest neighbors (lesser-known songs he likely hasn't heard; not songs he rated).
   - `ratings`: `{trackId: {r: 1 or -1, name, artist, week, at}}`. **-1 songs never come back.** Thumbs-down means that song
     only, not the artist (Josh's choice). Learn from both: 👍 artists and styles get more like them; several 👎 in one style
     means less of it.
