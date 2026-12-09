@@ -1,34 +1,34 @@
 {
- "date": "2026-11-28",
- "updated": "2026-12-02",
+ "date": "2026-12-05",
+ "updated": "2026-12-09",
  "prev": {
-  "date": "2026-11-21",
+  "date": "2026-11-28",
   "ids": [
    "5yvVYFDUpbnjcnRBgjwTzM",
    "4HCOHRCSQelz2GPX8iTamO",
    "5B579RUazOpBcuxjTZWnMs",
+   "62hqNk13CuFLOpCw1cPMAF",
    "3OeZBIb1CsV2rrNNVeiglf",
    "6c2ZcdXHkEFdsNArdJXrHX",
-   "0FZd4IaxB12sUTKSUUGwWq",
    "25DgjoTlKK8KjstM4cZ8L2",
+   "0FZd4IaxB12sUTKSUUGwWq",
    "6TWbY1dq8eYtFiMiGdBlOa",
    "3gXGtYT41b4FXYctdxMwCI",
    "3dDyI2Mbw4RFIfXMGAeOzp",
-   "3mS3robDVwBRrk2R2ef6zA",
    "33g4HMCwoUBZdISLxZlEJV",
+   "3mS3robDVwBRrk2R2ef6zA",
    "0BK6ACxpzK8nkWa3YKuunX",
-   "62hqNk13CuFLOpCw1cPMAF",
-   "2rkUhGw5iWbBY1PE5AnCl8",
    "47z8JPQCgjtRcFqt1kUyoA",
-   "57APJu1T2SP0JFR94PKDfu",
-   "2BoSbGSp2OaDBOx5NFHkrr",
-   "6PTgSuFz9JqQ1o0jTYOuvX",
    "2AwMsmPsc4ZZjHGd8dYj4m",
-   "2NJWnWLYTeZeCQfvcn4Dga",
+   "57APJu1T2SP0JFR94PKDfu",
+   "2rkUhGw5iWbBY1PE5AnCl8",
+   "2BoSbGSp2OaDBOx5NFHkrr",
+   "2Df1qZun61Mrj4xo6ndtTy",
+   "6PTgSuFz9JqQ1o0jTYOuvX",
    "2iyMHe42Q6bY0mKp29KaHw",
-   "1g8u5MTX5ojGxovGP2kXQ6",
-   "6GnUe75EZm5X8wNtW1WnZs",
-   "4QUxlbwlSBYiaTT27A5MEj"
+   "6pxjskMHpE4QBmxoOX6O5H",
+   "2NJWnWLYTeZeCQfvcn4Dga",
+   "1g8u5MTX5ojGxovGP2kXQ6"
   ]
  },
  "rows": [
@@ -49,20 +49,20 @@
    "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e024c4af9f49f2c276dca687ced"
   },
   {
+   "id": "6c2ZcdXHkEFdsNArdJXrHX",
+   "uri": "spotify:track:6c2ZcdXHkEFdsNArdJXrHX",
+   "name": "Mi Chico - Official - Jason Derulo x Melody",
+   "artist": "DJ Goja, Jason Derulo, Melody",
+   "duration": 125357,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a1eddd41334d7100b94e602a"
+  },
+  {
    "id": "5B579RUazOpBcuxjTZWnMs",
    "uri": "spotify:track:5B579RUazOpBcuxjTZWnMs",
    "name": "Te Estoy Correteando",
    "artist": "LATIN MAFIA, Fred again..",
    "duration": 193637,
    "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e022fe1ee03a5bed6b4a2e73296"
-  },
-  {
-   "id": "62hqNk13CuFLOpCw1cPMAF",
-   "uri": "spotify:track:62hqNk13CuFLOpCw1cPMAF",
-   "name": "Sexy Magic (from GTAVI: The Album)",
-   "artist": "CA7RIEL & Paco Amoroso, PinkPantheress, Fred again.., Etienne de Crécy , Grand Theft Auto VI",
-   "duration": 195840,
-   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02428173abda5ff463c0a8c27d"
   },
   {
    "id": "3OeZBIb1CsV2rrNNVeiglf",
@@ -73,20 +73,20 @@
    "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02170a6bb0f66bf8e9406e9eaf"
   },
   {
-   "id": "6c2ZcdXHkEFdsNArdJXrHX",
-   "uri": "spotify:track:6c2ZcdXHkEFdsNArdJXrHX",
-   "name": "Mi Chico - Official - Jason Derulo x Melody",
-   "artist": "DJ Goja, Jason Derulo, Melody",
-   "duration": 125357,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a1eddd41334d7100b94e602a"
-  },
-  {
    "id": "25DgjoTlKK8KjstM4cZ8L2",
    "uri": "spotify:track:25DgjoTlKK8KjstM4cZ8L2",
    "name": "Movin' To The Sun",
    "artist": "HUGEL, Ultra Naté",
    "duration": 142200,
    "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02193241cda50c27e1ce5ba626"
+  },
+  {
+   "id": "62hqNk13CuFLOpCw1cPMAF",
+   "uri": "spotify:track:62hqNk13CuFLOpCw1cPMAF",
+   "name": "Sexy Magic (from GTAVI: The Album)",
+   "artist": "CA7RIEL & Paco Amoroso, PinkPantheress, Fred again.., Etienne de Crécy , Grand Theft Auto VI",
+   "duration": 195840,
+   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02428173abda5ff463c0a8c27d"
   },
   {
    "id": "0FZd4IaxB12sUTKSUUGwWq",
@@ -105,14 +105,6 @@
    "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0238974737cba5770d9dba1cd6"
   },
   {
-   "id": "3gXGtYT41b4FXYctdxMwCI",
-   "uri": "spotify:track:3gXGtYT41b4FXYctdxMwCI",
-   "name": "Can I Ride",
-   "artist": "SIDEPIECE, 95 South",
-   "duration": 163888,
-   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02ad34f97cb6c9164d8163fc11"
-  },
-  {
    "id": "3dDyI2Mbw4RFIfXMGAeOzp",
    "uri": "spotify:track:3dDyI2Mbw4RFIfXMGAeOzp",
    "name": "TAKE ME",
@@ -121,12 +113,12 @@
    "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02f3d4d801aa5ad0fa99b334c8"
   },
   {
-   "id": "33g4HMCwoUBZdISLxZlEJV",
-   "uri": "spotify:track:33g4HMCwoUBZdISLxZlEJV",
-   "name": "Wyw my sweetie #JerseyClub",
-   "artist": "nissi, 25Hzz",
-   "duration": 80275,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a7ea6f3acfa7ab99a9860254"
+   "id": "3gXGtYT41b4FXYctdxMwCI",
+   "uri": "spotify:track:3gXGtYT41b4FXYctdxMwCI",
+   "name": "Can I Ride",
+   "artist": "SIDEPIECE, 95 South",
+   "duration": 163888,
+   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02ad34f97cb6c9164d8163fc11"
   },
   {
    "id": "3mS3robDVwBRrk2R2ef6zA",
@@ -137,28 +129,20 @@
    "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0233875514f3c783464737d831"
   },
   {
+   "id": "33g4HMCwoUBZdISLxZlEJV",
+   "uri": "spotify:track:33g4HMCwoUBZdISLxZlEJV",
+   "name": "Wyw my sweetie #JerseyClub",
+   "artist": "nissi, 25Hzz",
+   "duration": 80275,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a7ea6f3acfa7ab99a9860254"
+  },
+  {
    "id": "0BK6ACxpzK8nkWa3YKuunX",
    "uri": "spotify:track:0BK6ACxpzK8nkWa3YKuunX",
    "name": "Fancy Footwork",
    "artist": "Chris Lorenzo, Chromeo",
    "duration": 192195,
    "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a1822f067bbc55699e5722dc"
-  },
-  {
-   "id": "47z8JPQCgjtRcFqt1kUyoA",
-   "uri": "spotify:track:47z8JPQCgjtRcFqt1kUyoA",
-   "name": "car crash",
-   "artist": "jigitz, Charlotte Plank",
-   "duration": 160626,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e021e7cafe58c1cea5c8003ad2b"
-  },
-  {
-   "id": "2AwMsmPsc4ZZjHGd8dYj4m",
-   "uri": "spotify:track:2AwMsmPsc4ZZjHGd8dYj4m",
-   "name": "Inner Light",
-   "artist": "Elderbrook, Bob Moses",
-   "duration": 257985,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e029b8e22b6efe5eddcd2bdc4a5"
   },
   {
    "id": "57APJu1T2SP0JFR94PKDfu",
@@ -169,12 +153,28 @@
    "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02af2854eb13b61c21e474018a"
   },
   {
-   "id": "2rkUhGw5iWbBY1PE5AnCl8",
-   "uri": "spotify:track:2rkUhGw5iWbBY1PE5AnCl8",
-   "name": "Way Too Self Aware",
-   "artist": "Ian Asher",
-   "duration": 156207,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02d5ac419c8b9d2141b44b4fd8"
+   "id": "47z8JPQCgjtRcFqt1kUyoA",
+   "uri": "spotify:track:47z8JPQCgjtRcFqt1kUyoA",
+   "name": "car crash",
+   "artist": "jigitz, Charlotte Plank",
+   "duration": 160626,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e021e7cafe58c1cea5c8003ad2b"
+  },
+  {
+   "id": "5ZbztTcvj6QWWbeYsL4GTa",
+   "uri": "spotify:track:5ZbztTcvj6QWWbeYsL4GTa",
+   "name": "Fuck My Computer",
+   "artist": "Ninajirachi",
+   "duration": 190577,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e023b9b742c5c525af6e6767d87"
+  },
+  {
+   "id": "2AwMsmPsc4ZZjHGd8dYj4m",
+   "uri": "spotify:track:2AwMsmPsc4ZZjHGd8dYj4m",
+   "name": "Inner Light",
+   "artist": "Elderbrook, Bob Moses",
+   "duration": 257985,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e029b8e22b6efe5eddcd2bdc4a5"
   },
   {
    "id": "2BoSbGSp2OaDBOx5NFHkrr",
@@ -185,12 +185,12 @@
    "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02df5399677b85e9f581bb9833"
   },
   {
-   "id": "2Df1qZun61Mrj4xo6ndtTy",
-   "uri": "spotify:track:2Df1qZun61Mrj4xo6ndtTy",
-   "name": "Only One",
-   "artist": "Fcukers",
-   "duration": 145380,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a4bc09332c8bf159dc4937cb"
+   "id": "2iyMHe42Q6bY0mKp29KaHw",
+   "uri": "spotify:track:2iyMHe42Q6bY0mKp29KaHw",
+   "name": "LIGHTS GO OUT",
+   "artist": "John Summit",
+   "duration": 158333,
+   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02db7ea2e1a08647404cff01ac"
   },
   {
    "id": "6PTgSuFz9JqQ1o0jTYOuvX",
@@ -201,20 +201,12 @@
    "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02e591561adb5a40fab04239b3"
   },
   {
-   "id": "2iyMHe42Q6bY0mKp29KaHw",
-   "uri": "spotify:track:2iyMHe42Q6bY0mKp29KaHw",
-   "name": "LIGHTS GO OUT",
-   "artist": "John Summit",
-   "duration": 158333,
-   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02db7ea2e1a08647404cff01ac"
-  },
-  {
-   "id": "6pxjskMHpE4QBmxoOX6O5H",
-   "uri": "spotify:track:6pxjskMHpE4QBmxoOX6O5H",
-   "name": "Pusher (feat. Gesaffelstein) [From GTAVI: Original Score]",
-   "artist": "Justice, Gesaffelstein, Grand Theft Auto VI",
-   "duration": 422701,
-   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e028feb34dd87c2b399512b5de0"
+   "id": "1xqT27jSG1Y15vOXfsV0gv",
+   "uri": "spotify:track:1xqT27jSG1Y15vOXfsV0gv",
+   "name": "iPod Touch",
+   "artist": "Ninajirachi",
+   "duration": 196522,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e023b9b742c5c525af6e6767d87"
   },
   {
    "id": "2NJWnWLYTeZeCQfvcn4Dga",
@@ -225,12 +217,20 @@
    "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b14ccb4b894db2c4f172ac4e"
   },
   {
-   "id": "1g8u5MTX5ojGxovGP2kXQ6",
-   "uri": "spotify:track:1g8u5MTX5ojGxovGP2kXQ6",
-   "name": "Meant To Be",
-   "artist": "Cuntsniffer, Broken Toy Airplanes",
-   "duration": 160245,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02029bb4632193311db738f215"
+   "id": "4QUxlbwlSBYiaTT27A5MEj",
+   "uri": "spotify:track:4QUxlbwlSBYiaTT27A5MEj",
+   "name": "In This Bih'",
+   "artist": "Chris Lorenzo, Kah-Lo",
+   "duration": 210923,
+   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02494b2e44322c9a1a0885e8d6"
+  },
+  {
+   "id": "2Df1qZun61Mrj4xo6ndtTy",
+   "uri": "spotify:track:2Df1qZun61Mrj4xo6ndtTy",
+   "name": "Only One",
+   "artist": "Fcukers",
+   "duration": 145380,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a4bc09332c8bf159dc4937cb"
   }
  ]
 }
