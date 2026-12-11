@@ -227,7 +227,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.55';
+const CAR_VERSION='1.55.1';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -533,8 +533,8 @@ const spinner=t=>`<div class="loading"><div class="spin"></div>${esc(t)}</div>`;
 
 /* ---------- My Albums tab: cover flow, Shuffle, all albums ---------- */
 const FL={i:0,list:[],touch:0};
-// A–Z by artist (a leading "The" ignored), each artist's newest album first
-const azKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^the\s+/,'').trim();
+// A–Z by artist (a leading "The" and symbols like *NSYNC's "*" ignored), each artist's newest album first
+const azKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^the\s+/,'').trim().replace(/^[^a-z0-9]+(?=[a-z0-9])/,'');
 const azLetter=s=>{const c=azKey(s).charAt(0).toUpperCase();return/[A-Z]/.test(c)?c:'#'};
 const albSort=list=>list.map((x,i)=>[x,i]).sort(([a,i],[b,j])=>{const p=azKey(a.artist),q=azKey(b.artist);return p<q?-1:p>q?1:String(b.date||'').localeCompare(String(a.date||''))||i-j}).map(([x])=>x);
 async function renderAlbums(){

@@ -3701,8 +3701,8 @@ function artChips(items){
  const cur=box.querySelector('.aChip.on');if(cur)requestAnimationFrame(()=>{const br=box.getBoundingClientRect(),cr=cur.getBoundingClientRect();if(cr.left<br.left||cr.right>br.right)box.scrollLeft+=cr.left-br.left-16});
  return f==='all'?items:items.filter(x=>x.grp===f);
 }
-// My Albums: A–Z by artist (a leading "The" ignored), each artist's newest album first
-const azKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^the\s+/,'').trim();
+// My Albums: A–Z by artist (a leading "The" and symbols like *NSYNC's "*" ignored), each artist's newest album first
+const azKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^the\s+/,'').trim().replace(/^[^a-z0-9]+(?=[a-z0-9])/,'');
 const azLetter=s=>{const c=azKey(s).charAt(0).toUpperCase();return/[A-Z]/.test(c)?c:'#'};
 function albSort(list){
  return list.map((x,i)=>[x,i]).sort(([a,i],[b,j])=>{const p=azKey(a.sub),q=azKey(b.sub);
@@ -5142,7 +5142,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.55';
+const GT_VERSION='1.55.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;

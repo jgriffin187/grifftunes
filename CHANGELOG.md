@@ -2,6 +2,11 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.55.1 — December 11, 2026
+
+- **My Albums: *NSYNC files under N.** The A–Z sort and letter buttons now skip leading symbols in an artist's name (like the "*" in *NSYNC), on the jukebox and in GriffTunes Car. Names that are all symbols still go under #.
+- GriffTunes Car 1.55.1.
+
 ## 1.55 — December 7, 2026
 
 - **Christian Hits radio has songs everywhere now.** Its artists almost never made the Hot 100, so GriffTunes Car had nothing to play until the jukebox had tuned the station in and the phone had copied from it. New `christian-hits.json`: 88 songs by 26 of the station's artists (MercyMe, Lauren Daigle, Casting Crowns, Zach Williams, Phil Wickham, for KING & COUNTRY, Hillsong, Elevation, Bethel, Third Day, Big Daddy Weave, Brandon Lake, CAIN and more), with exact Spotify ids looked up by hand with Claude's Spotify connector (no GriffTunes Spotify search). The car plays from it straight away; the jukebox mixes up to 12 of them into each refill on top of its own lookups. Artists the connector can't see (TobyMac, Chris Tomlin, Crowder, Jeremy Camp, Kari Jobe and others) still come from the jukebox's lookups and Copy from the jukebox. Kept offline by `sw.js` like the other chart files.
