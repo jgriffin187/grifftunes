@@ -1,259 +1,259 @@
 {
- "week": "2026-12-07",
- "title": "GriffTunes Weekly · Dec 7",
- "made": "2026-12-07T03:30:00Z",
+ "week": "2026-12-14",
+ "title": "GriffTunes Weekly · Dec 14",
+ "made": "2026-12-14T03:41:20+00:00",
  "by": "Claude",
- "note": "Week one: a first guess from your playlists and saved artists. Rate them and next week gets sharper.",
+ "note": "Late-90s country radio, Bad Boy and NYC rap, Seattle grunge and storytelling pop, with a few 80s dance-pop turns.",
  "songs": [
   {
-   "id": "5wCUOa3jSe5ZM3oXEutCdO",
-   "name": "Sounds Like the Radio",
-   "artist": "Zach Top",
-   "album": "Sounds Like The Radio",
-   "duration": 218867,
-   "img": "https://i.scdn.co/image/ab67616d0000b273280311b765ce2335beb4a812",
+   "id": "0w3dPh4BvLd5bbPJwzDflH",
+   "name": "Come Cryin' To Me",
+   "artist": "Lonestar",
+   "album": "Crazy Nights",
+   "duration": 221760,
+   "img": "",
    "newArtist": true,
-   "why": "A brand-new artist who sounds like 1994 country radio: Alan Jackson and Clay Walker energy"
+   "why": "Late-90s country-pop ballad with big harmonies, the same radio lane as The Warren Brothers"
   },
   {
-   "id": "1K76YJvninD8pEy1Noh2To",
-   "name": "If You Think I'm Jiggy",
-   "artist": "The LOX",
-   "album": "Money, Power & Respect",
-   "duration": 280679,
-   "img": "https://i.scdn.co/image/ab67616d0000b2736a85379368b7605e58a0e2ae",
+   "id": "1rY5sQ6hjIWP6juaRCs455",
+   "name": "John Hughes Movie",
+   "artist": "Maisie Peters",
+   "album": "You Signed Up For This",
+   "duration": 216493,
+   "img": "",
    "newArtist": true,
-   "why": "Bad Boy's own crew in 1998, produced in the Puff Daddy era"
+   "why": "Witty, bright singer-songwriter pop in the Taylor Swift and Gracie Abrams school"
   },
   {
-   "id": "07m8PuXxxv5J4qPEDq6ZkK",
-   "name": "Brand New",
-   "artist": "Ben Rector",
-   "album": "Brand New",
-   "duration": 243933,
-   "img": "https://i.scdn.co/image/ab67616d0000b27368fa87944a95ad7317c00cff",
+   "id": "2mKouqwAIdQnMP43zxR89r",
+   "name": "What's Luv? (feat. Ja-Rule & Ashanti)",
+   "artist": "Fat Joe",
+   "album": "Jealous Ones Still Envy (J.O.S.E)",
+   "duration": 267093,
+   "img": "",
    "newArtist": true,
-   "why": "Feel-good piano pop for fans of Gavin DeGraw and John Mayer"
+   "why": "2001 NYC rap hit with Ja Rule and Ashanti on the hook"
   },
   {
-   "id": "2TIEeLrOQrGnO2D2OeDDJu",
-   "name": "Time Marches On",
+   "id": "3rGtwS57hAIGI5WNMT9egw",
+   "name": "Where Does It Hurt",
+   "artist": "The Warren Brothers",
+   "album": "King Of Nothing",
+   "duration": 244506,
+   "img": "",
+   "newArtist": false,
+   "why": "A lesser-known Warren Brothers single from their 2000 album"
+  },
+  {
+   "id": "7qzFXUvBk7lELXuxVREypV",
+   "name": "Nearly Lost You",
+   "artist": "Screaming Trees",
+   "album": "Sweet Oblivion",
+   "duration": 247089,
+   "img": "",
+   "newArtist": true,
+   "why": "1992 Seattle grunge with a big chorus, from the Alice In Chains scene"
+  },
+  {
+   "id": "0y5Ex8oQ8zCH5TQxHUy1Eo",
+   "name": "you look like you love me (feat. Riley Green)",
+   "artist": "Ella Langley",
+   "album": "you look like you love me (feat. Riley Green)",
+   "duration": 224280,
+   "img": "",
+   "newArtist": true,
+   "why": "Sassy modern country duet, a close cousin of Megan Moroney's sound"
+  },
+  {
+   "id": "1uPrIHgYztXSkkcts9jet8",
+   "name": "She Bangs - English Version",
+   "artist": "Ricky Martin",
+   "album": "Sound Loaded",
+   "duration": 280626,
+   "img": "",
+   "newArtist": true,
+   "why": "2000 Latin-pop dance hit from the same wave as Enrique Iglesias"
+  },
+  {
+   "id": "2flWhcGYxQHhb1EeeU2dOL",
+   "name": "Bar at the End of the World",
+   "artist": "Kenny Chesney",
+   "album": "Cosmic Hallelujah",
+   "duration": 208813,
+   "img": "",
+   "newArtist": false,
+   "why": "A beach-bar album track from Kenny Chesney's 2016 record"
+  },
+  {
+   "id": "71u5SjnkSQgzIt1UzHchbi",
+   "name": "Whoa!",
+   "artist": "Black Rob",
+   "album": "Life Story",
+   "duration": 238840,
+   "img": "",
+   "newArtist": true,
+   "why": "Bad Boy's 2000 street anthem, from the Puff Daddy and Mase era"
+  },
+  {
+   "id": "5FxgRnXBHMM0q4stwqrjjM",
+   "name": "Bye-Bye",
+   "artist": "Jo Dee Messina",
+   "album": "I'm Alright",
+   "duration": 199840,
+   "img": "",
+   "newArtist": true,
+   "why": "Upbeat 1998 country kiss-off, Tim McGraw's camp and Sara Evans's era"
+  },
+  {
+   "id": "4ocbH5ZJqajZIpUrqRUoue",
+   "name": "Meet Virginia",
+   "artist": "Train",
+   "album": "Train",
+   "duration": 239933,
+   "img": "",
+   "newArtist": true,
+   "why": "Late-90s pop-rock storytelling, a neighbor of Vertical Horizon and Matchbox Twenty"
+  },
+  {
+   "id": "2lBqGHtGLD5FGeJJYNKbGS",
+   "name": "Got Me Wrong",
+   "artist": "Alice In Chains",
+   "album": "Sap",
+   "duration": 249866,
+   "img": "",
+   "newArtist": false,
+   "why": "The acoustic, harmony-heavy side of Alice In Chains from the 1992 Sap EP"
+  },
+  {
+   "id": "6QUs5z2uEbSGZJpPGMfgQA",
+   "name": "Hell Yeah",
+   "artist": "Montgomery Gentry",
+   "album": "My Town",
+   "duration": 289560,
+   "img": "",
+   "newArtist": true,
+   "why": "2000s rowdy country duo in the Brooks & Dunn mold"
+  },
+  {
+   "id": "00isIFJWVpXIQ8HkGICSQp",
+   "name": "Together Forever",
+   "artist": "Rick Astley",
+   "album": "Whenever You Need Somebody",
+   "duration": 205533,
+   "img": "",
+   "newArtist": true,
+   "why": "1988 Stock Aitken Waterman dance-pop, the sound of the late-80s charts"
+  },
+  {
+   "id": "2ePiBvKtQOCBHq9uOlwiiU",
+   "name": "I'm Not Pretty",
+   "artist": "Megan Moroney",
+   "album": "Lucky",
+   "duration": 181066,
+   "img": "",
+   "newArtist": false,
+   "why": "A lesser-known Megan Moroney single from her 2023 debut album"
+  },
+  {
+   "id": "3GKL13lkM5nRc4zC1lIOrR",
+   "name": "Still Not a Player (feat. Joe) - Radio Version",
+   "artist": "Big Pun",
+   "album": "Capital Punishment",
+   "duration": 236800,
+   "img": "",
+   "newArtist": true,
+   "why": "1998 Bronx rap-R&B smash with Joe, smooth and bouncy"
+  },
+  {
+   "id": "60w5eL1G4Or7LlTSrR5r8a",
+   "name": "Pickup Man",
+   "artist": "Joe Diffie",
+   "album": "Third Rock From The Sun",
+   "duration": 216200,
+   "img": "",
+   "newArtist": true,
+   "why": "Fun 1994 country radio hit, Clay Walker and Tracy Lawrence territory"
+  },
+  {
+   "id": "6dwkFmLUz6hx2CZG2EqLol",
+   "name": "Collide",
+   "artist": "Howie Day",
+   "album": "Stop All The World Now",
+   "duration": 249120,
+   "img": "",
+   "newArtist": true,
+   "why": "2004 piano-and-guitar pop-rock, close to Gavin DeGraw and John Mayer"
+  },
+  {
+   "id": "3e2fDgC93LGc9Lbdvr6I9k",
+   "name": "River Of Deceit",
+   "artist": "Mad Season",
+   "album": "Above",
+   "duration": 302693,
+   "img": "",
+   "newArtist": true,
+   "why": "1995 Seattle supergroup fronted by Alice In Chains' Layne Staley"
+  },
+  {
+   "id": "2m6Wm0nBUJdDfCggvpWAnV",
+   "name": "If the World Had a Front Porch",
    "artist": "Tracy Lawrence",
-   "album": "Time Marches On",
-   "duration": 185360,
-   "img": "https://i.scdn.co/image/ab67616d0000b2733eac04f4db8c45984d4edb0c",
-   "newArtist": true,
-   "why": "A 1996 No. 1 country story song, right in the Brooks & Dunn years"
-  },
-  {
-   "id": "5dRQUolXAVX3BbCiIxmSsf",
-   "name": "Your Love",
-   "artist": "The Outfield",
-   "album": "Super Hits",
-   "duration": 221840,
-   "img": "https://i.scdn.co/image/ab67616d0000b27301ed248b4ac01c868e688322",
-   "newArtist": true,
-   "why": "The 1986 power-pop singalong (the original recording)"
-  },
-  {
-   "id": "3kVIFDE3G89I2RPVkiRaRj",
-   "name": "Cupid",
-   "artist": "112",
-   "album": "112",
-   "duration": 252266,
-   "img": "https://i.scdn.co/image/ab67616d0000b2736b632c6106c8cd4303142d92",
-   "newArtist": true,
-   "why": "Bad Boy R&B from 1996: the group that sang on Biggie's Sky's the Limit"
-  },
-  {
-   "id": "4k3lPl8YTKuY8c1HelVnm3",
-   "name": "'Til You Can't",
-   "artist": "Cody Johnson",
-   "album": "Human The Double Album",
-   "duration": 224213,
-   "img": "https://i.scdn.co/image/ab67616d0000b2733063a4b9290f7419622ff231",
-   "newArtist": true,
-   "why": "Today's traditional Texas country, a big modern No. 1"
-  },
-  {
-   "id": "5gbxzSqABThINGDb7vIiwe",
-   "name": "Edge of Desire",
-   "artist": "John Mayer",
-   "album": "Battle Studies",
-   "duration": 332066,
-   "img": "https://i.scdn.co/image/ab67616d0000b2731e3dbe4453ed61633c472fbe",
+   "album": "I See It Now",
+   "duration": 185666,
+   "img": "",
    "newArtist": false,
-   "why": "A slow-burn album track you probably skipped past for the singles"
+   "why": "A warm 1995 Tracy Lawrence single you might have missed"
   },
   {
-   "id": "77jJtJuYIDWi5AhjL4TWa7",
-   "name": "Bubba Shot the Jukebox",
-   "artist": "Mark Chesnutt",
-   "album": "Your Room",
-   "duration": 205922,
-   "img": "https://i.scdn.co/image/ab67616d0000b2736f5ab3acd0cc5a7a43506f73",
+   "id": "2L9N0zZnd37dwF0clgxMGI",
+   "name": "ceilings",
+   "artist": "Lizzy McAlpine",
+   "album": "five seconds flat",
+   "duration": 182887,
+   "img": "",
    "newArtist": true,
-   "why": "A 1992 honky-tonk hit, made for a jukebox"
+   "why": "Quiet, cinematic singer-songwriter pop for Gracie Abrams fans"
   },
   {
-   "id": "2hluGQtmPypU3tsQudCQ3U",
-   "name": "Tonite",
-   "artist": "DJ Quik",
-   "album": "Quik Is The Name",
-   "duration": 323266,
-   "img": "https://i.scdn.co/image/ab67616d0000b2736413c9e4e520a8075528f592",
+   "id": "19TKY0KksXTyTGhAImxwQ1",
+   "name": "Redneck Yacht Club",
+   "artist": "Craig Morgan",
+   "album": "My Kind Of Livin'",
+   "duration": 230373,
+   "img": "",
    "newArtist": true,
-   "why": "West Coast funk from 1991, the same Compton sound as early Dr. Dre"
+   "why": "2005 lake-party country in the easygoing Kenny Chesney lane"
   },
   {
-   "id": "4Tt6GiWS2V9sQjZjS2xjp2",
-   "name": "Honey, I'm Good",
-   "artist": "Andy Grammer",
-   "album": "Magazines Or Novels",
-   "duration": 199263,
-   "img": "https://i.scdn.co/image/ab67616d0000b27335ab1495cb665ca6f73242d1",
-   "newArtist": true,
-   "why": "Stomp-and-clap pop that fits next to Maroon 5"
-  },
-  {
-   "id": "6nCfkkoYhO5NdIRetLOWot",
-   "name": "Raining On Sunday",
-   "artist": "Radney Foster",
-   "album": "For You to See the Stars",
-   "duration": 261482,
-   "img": "https://i.scdn.co/image/ab67616d0000b2732eda4d4f93ceab69484cd3dd",
-   "newArtist": true,
-   "why": "The original by the songwriter, before Keith Urban made it a hit"
-  },
-  {
-   "id": "59QNjxdnThNwrIu5pwEnKl",
-   "name": "Kristofferson",
-   "artist": "Tim McGraw",
-   "album": "Let It Go",
-   "duration": 203093,
-   "img": "https://i.scdn.co/image/ab67616d0000b27356b5fdffb99d338431b093df",
-   "newArtist": false,
-   "why": "A quieter Tim McGraw album cut from 2007"
-  },
-  {
-   "id": "46fHLVEQBcyC8VjnmdDF3q",
-   "name": "All I See Is You",
-   "artist": "Shane Smith & the Saints",
-   "album": "Geronimo",
-   "duration": 257413,
-   "img": "https://i.scdn.co/image/ab67616d0000b27396c132a05fdfde093c8254fa",
-   "newArtist": true,
-   "why": "Big-sounding Texas country rock with a fiddle and a sing-along chorus"
-  },
-  {
-   "id": "3lqT89gv8p3PYwXtr3ODjv",
-   "name": "I Wish",
-   "artist": "Carl Thomas",
-   "album": "Emotional",
-   "duration": 228506,
-   "img": "https://i.scdn.co/image/ab67616d0000b27316bd75c30746e44c78d6f1fa",
-   "newArtist": true,
-   "why": "Smooth Bad Boy R&B from 2000"
-  },
-  {
-   "id": "6o3HJXysZMLa8jG46mxa4P",
-   "name": "Hell of a Highway",
-   "artist": "Jake Worthington",
-   "album": "Hell of a Highway",
-   "duration": 182126,
-   "img": "https://i.scdn.co/image/ab67616d0000b273d4f6ecb90b264ae283dff2c5",
-   "newArtist": true,
-   "why": "A new voice with a pure 90s country sound"
-  },
-  {
-   "id": "4cKGldbhGJniI8BrB3K6tb",
-   "name": "Everything You Want",
+   "id": "758wp6xs3ADdgIwdeHoXmX",
+   "name": "You're a God",
    "artist": "Vertical Horizon",
    "album": "Everything You Want",
-   "duration": 257066,
-   "img": "https://i.scdn.co/image/ab67616d0000b273dde37a43468f6a6f60f782e1",
+   "duration": 218760,
+   "img": "",
+   "newArtist": false,
+   "why": "The second single from Vertical Horizon's 1999 album"
+  },
+  {
+   "id": "04F6rARD2mv4JiT8WglIDz",
+   "name": "What Might Have Been",
+   "artist": "Little Texas",
+   "album": "Big Time",
+   "duration": 238800,
+   "img": "",
    "newArtist": true,
-   "why": "The 2000 No. 1 pop-rock song, for a Matchbox Twenty mood"
+   "why": "1993 country power ballad with an 80s-rock feel"
   },
   {
-   "id": "0MhCb3iakymVqQIOeYPSUf",
-   "name": "Soldier",
-   "artist": "Gavin DeGraw",
-   "album": "Sweeter",
-   "duration": 211386,
-   "img": "https://i.scdn.co/image/ab67616d0000b2736b3b5436a48203e35b89b9ba",
+   "id": "7wF4asYZw8cAHEljYd2Wid",
+   "name": "Forever Like That",
+   "artist": "Ben Rector",
+   "album": "The Walking in Between",
+   "duration": 254026,
+   "img": "",
    "newArtist": false,
-   "why": "A Gavin DeGraw piano ballad that never got the radio push"
-  },
-  {
-   "id": "7njoWVpJbAiTkyT6rKwbze",
-   "name": "If I Could Make a Living",
-   "artist": "Clay Walker",
-   "album": "If I Could Make a Living",
-   "duration": 133853,
-   "img": "https://i.scdn.co/image/ab67616d0000b273303651c0a2a307a0931b029e",
-   "newArtist": true,
-   "why": "A 1994 country No. 1, pure 90s radio"
-  },
-  {
-   "id": "0xdYzkbBBfTevSyOJqWUSX",
-   "name": "Sky's the Limit (feat. 112)",
-   "artist": "The Notorious B.I.G.",
-   "album": "Life After Death (2014 Remastered Edition)",
-   "duration": 329426,
-   "img": "https://i.scdn.co/image/ab67616d0000b273fde79b88e2a659c394c5ae30",
-   "newArtist": false,
-   "why": "From Life After Death, if you only know the bigger singles"
-  },
-  {
-   "id": "2XRHXAFYp2q61PTLVrkpuN",
-   "name": "Gone, Gone, Gone - Phillip's Version",
-   "artist": "Phillip Phillips",
-   "album": "Gone, Gone, Gone (Phillip's Version)",
-   "duration": 210325,
-   "img": "https://i.scdn.co/image/ab67616d0000b273ff51c587b49e3189a35ccf6c",
-   "newArtist": true,
-   "why": "Acoustic folk-pop in the NEEDTOBREATHE lane (his own new recording)"
-  },
-  {
-   "id": "6q9JEKZ6EXl4qZQsIKxKf5",
-   "name": "Hey Cowgirl",
-   "artist": "Randall King",
-   "album": "Shot Glass",
-   "duration": 200523,
-   "img": "https://i.scdn.co/image/ab67616d0000b273be476cb56c1856accd807b3f",
-   "newArtist": true,
-   "why": "Neo-traditional dance-hall country, like early George Strait"
-  },
-  {
-   "id": "6KxJeMJcyZWI36t9iBL9H2",
-   "name": "Garden",
-   "artist": "NEEDTOBREATHE",
-   "album": "The Outsiders",
-   "duration": 221373,
-   "img": "https://i.scdn.co/image/ab67616d0000b2736a37c123cea474d04d781b7d",
-   "newArtist": false,
-   "why": "A fan-favorite deep cut from The Outsiders"
-  },
-  {
-   "id": "7pJbjalD1oEjIFwkYJANvY",
-   "name": "Old Blue Chair",
-   "artist": "Kenny Chesney",
-   "album": "When The Sun Goes Down",
-   "duration": 203120,
-   "img": "https://i.scdn.co/image/ab67616d0000b273cda11c2a50b7b5d955e94462",
-   "newArtist": false,
-   "why": "A beach-chair album track, not one of the radio hits"
-  },
-  {
-   "id": "3EZzghqykkfOB0Z8d0kTSt",
-   "name": "Red Dirt Road",
-   "artist": "Brooks & Dunn",
-   "album": "Red Dirt Road",
-   "duration": 260360,
-   "img": "https://i.scdn.co/image/ab67616d0000b273c09de6aed7ee89c21fc17b33",
-   "newArtist": false,
-   "why": "Their 2003 No. 1, from later in their run"
+   "why": "An album track from Ben Rector's 2013 record, warm piano pop"
   }
  ]
 }

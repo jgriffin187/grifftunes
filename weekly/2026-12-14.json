@@ -1,0 +1,259 @@
+{
+ "week": "2026-12-14",
+ "title": "GriffTunes Weekly · Dec 14",
+ "made": "2026-12-14T03:41:20+00:00",
+ "by": "Claude",
+ "note": "Late-90s country radio, Bad Boy and NYC rap, Seattle grunge and storytelling pop, with a few 80s dance-pop turns.",
+ "songs": [
+  {
+   "id": "0w3dPh4BvLd5bbPJwzDflH",
+   "name": "Come Cryin' To Me",
+   "artist": "Lonestar",
+   "album": "Crazy Nights",
+   "duration": 221760,
+   "img": "",
+   "newArtist": true,
+   "why": "Late-90s country-pop ballad with big harmonies, the same radio lane as The Warren Brothers"
+  },
+  {
+   "id": "1rY5sQ6hjIWP6juaRCs455",
+   "name": "John Hughes Movie",
+   "artist": "Maisie Peters",
+   "album": "You Signed Up For This",
+   "duration": 216493,
+   "img": "",
+   "newArtist": true,
+   "why": "Witty, bright singer-songwriter pop in the Taylor Swift and Gracie Abrams school"
+  },
+  {
+   "id": "2mKouqwAIdQnMP43zxR89r",
+   "name": "What's Luv? (feat. Ja-Rule & Ashanti)",
+   "artist": "Fat Joe",
+   "album": "Jealous Ones Still Envy (J.O.S.E)",
+   "duration": 267093,
+   "img": "",
+   "newArtist": true,
+   "why": "2001 NYC rap hit with Ja Rule and Ashanti on the hook"
+  },
+  {
+   "id": "3rGtwS57hAIGI5WNMT9egw",
+   "name": "Where Does It Hurt",
+   "artist": "The Warren Brothers",
+   "album": "King Of Nothing",
+   "duration": 244506,
+   "img": "",
+   "newArtist": false,
+   "why": "A lesser-known Warren Brothers single from their 2000 album"
+  },
+  {
+   "id": "7qzFXUvBk7lELXuxVREypV",
+   "name": "Nearly Lost You",
+   "artist": "Screaming Trees",
+   "album": "Sweet Oblivion",
+   "duration": 247089,
+   "img": "",
+   "newArtist": true,
+   "why": "1992 Seattle grunge with a big chorus, from the Alice In Chains scene"
+  },
+  {
+   "id": "0y5Ex8oQ8zCH5TQxHUy1Eo",
+   "name": "you look like you love me (feat. Riley Green)",
+   "artist": "Ella Langley",
+   "album": "you look like you love me (feat. Riley Green)",
+   "duration": 224280,
+   "img": "",
+   "newArtist": true,
+   "why": "Sassy modern country duet, a close cousin of Megan Moroney's sound"
+  },
+  {
+   "id": "1uPrIHgYztXSkkcts9jet8",
+   "name": "She Bangs - English Version",
+   "artist": "Ricky Martin",
+   "album": "Sound Loaded",
+   "duration": 280626,
+   "img": "",
+   "newArtist": true,
+   "why": "2000 Latin-pop dance hit from the same wave as Enrique Iglesias"
+  },
+  {
+   "id": "2flWhcGYxQHhb1EeeU2dOL",
+   "name": "Bar at the End of the World",
+   "artist": "Kenny Chesney",
+   "album": "Cosmic Hallelujah",
+   "duration": 208813,
+   "img": "",
+   "newArtist": false,
+   "why": "A beach-bar album track from Kenny Chesney's 2016 record"
+  },
+  {
+   "id": "71u5SjnkSQgzIt1UzHchbi",
+   "name": "Whoa!",
+   "artist": "Black Rob",
+   "album": "Life Story",
+   "duration": 238840,
+   "img": "",
+   "newArtist": true,
+   "why": "Bad Boy's 2000 street anthem, from the Puff Daddy and Mase era"
+  },
+  {
+   "id": "5FxgRnXBHMM0q4stwqrjjM",
+   "name": "Bye-Bye",
+   "artist": "Jo Dee Messina",
+   "album": "I'm Alright",
+   "duration": 199840,
+   "img": "",
+   "newArtist": true,
+   "why": "Upbeat 1998 country kiss-off, Tim McGraw's camp and Sara Evans's era"
+  },
+  {
+   "id": "4ocbH5ZJqajZIpUrqRUoue",
+   "name": "Meet Virginia",
+   "artist": "Train",
+   "album": "Train",
+   "duration": 239933,
+   "img": "",
+   "newArtist": true,
+   "why": "Late-90s pop-rock storytelling, a neighbor of Vertical Horizon and Matchbox Twenty"
+  },
+  {
+   "id": "2lBqGHtGLD5FGeJJYNKbGS",
+   "name": "Got Me Wrong",
+   "artist": "Alice In Chains",
+   "album": "Sap",
+   "duration": 249866,
+   "img": "",
+   "newArtist": false,
+   "why": "The acoustic, harmony-heavy side of Alice In Chains from the 1992 Sap EP"
+  },
+  {
+   "id": "6QUs5z2uEbSGZJpPGMfgQA",
+   "name": "Hell Yeah",
+   "artist": "Montgomery Gentry",
+   "album": "My Town",
+   "duration": 289560,
+   "img": "",
+   "newArtist": true,
+   "why": "2000s rowdy country duo in the Brooks & Dunn mold"
+  },
+  {
+   "id": "00isIFJWVpXIQ8HkGICSQp",
+   "name": "Together Forever",
+   "artist": "Rick Astley",
+   "album": "Whenever You Need Somebody",
+   "duration": 205533,
+   "img": "",
+   "newArtist": true,
+   "why": "1988 Stock Aitken Waterman dance-pop, the sound of the late-80s charts"
+  },
+  {
+   "id": "2ePiBvKtQOCBHq9uOlwiiU",
+   "name": "I'm Not Pretty",
+   "artist": "Megan Moroney",
+   "album": "Lucky",
+   "duration": 181066,
+   "img": "",
+   "newArtist": false,
+   "why": "A lesser-known Megan Moroney single from her 2023 debut album"
+  },
+  {
+   "id": "3GKL13lkM5nRc4zC1lIOrR",
+   "name": "Still Not a Player (feat. Joe) - Radio Version",
+   "artist": "Big Pun",
+   "album": "Capital Punishment",
+   "duration": 236800,
+   "img": "",
+   "newArtist": true,
+   "why": "1998 Bronx rap-R&B smash with Joe, smooth and bouncy"
+  },
+  {
+   "id": "60w5eL1G4Or7LlTSrR5r8a",
+   "name": "Pickup Man",
+   "artist": "Joe Diffie",
+   "album": "Third Rock From The Sun",
+   "duration": 216200,
+   "img": "",
+   "newArtist": true,
+   "why": "Fun 1994 country radio hit, Clay Walker and Tracy Lawrence territory"
+  },
+  {
+   "id": "6dwkFmLUz6hx2CZG2EqLol",
+   "name": "Collide",
+   "artist": "Howie Day",
+   "album": "Stop All The World Now",
+   "duration": 249120,
+   "img": "",
+   "newArtist": true,
+   "why": "2004 piano-and-guitar pop-rock, close to Gavin DeGraw and John Mayer"
+  },
+  {
+   "id": "3e2fDgC93LGc9Lbdvr6I9k",
+   "name": "River Of Deceit",
+   "artist": "Mad Season",
+   "album": "Above",
+   "duration": 302693,
+   "img": "",
+   "newArtist": true,
+   "why": "1995 Seattle supergroup fronted by Alice In Chains' Layne Staley"
+  },
+  {
+   "id": "2m6Wm0nBUJdDfCggvpWAnV",
+   "name": "If the World Had a Front Porch",
+   "artist": "Tracy Lawrence",
+   "album": "I See It Now",
+   "duration": 185666,
+   "img": "",
+   "newArtist": false,
+   "why": "A warm 1995 Tracy Lawrence single you might have missed"
+  },
+  {
+   "id": "2L9N0zZnd37dwF0clgxMGI",
+   "name": "ceilings",
+   "artist": "Lizzy McAlpine",
+   "album": "five seconds flat",
+   "duration": 182887,
+   "img": "",
+   "newArtist": true,
+   "why": "Quiet, cinematic singer-songwriter pop for Gracie Abrams fans"
+  },
+  {
+   "id": "19TKY0KksXTyTGhAImxwQ1",
+   "name": "Redneck Yacht Club",
+   "artist": "Craig Morgan",
+   "album": "My Kind Of Livin'",
+   "duration": 230373,
+   "img": "",
+   "newArtist": true,
+   "why": "2005 lake-party country in the easygoing Kenny Chesney lane"
+  },
+  {
+   "id": "758wp6xs3ADdgIwdeHoXmX",
+   "name": "You're a God",
+   "artist": "Vertical Horizon",
+   "album": "Everything You Want",
+   "duration": 218760,
+   "img": "",
+   "newArtist": false,
+   "why": "The second single from Vertical Horizon's 1999 album"
+  },
+  {
+   "id": "04F6rARD2mv4JiT8WglIDz",
+   "name": "What Might Have Been",
+   "artist": "Little Texas",
+   "album": "Big Time",
+   "duration": 238800,
+   "img": "",
+   "newArtist": true,
+   "why": "1993 country power ballad with an 80s-rock feel"
+  },
+  {
+   "id": "7wF4asYZw8cAHEljYd2Wid",
+   "name": "Forever Like That",
+   "artist": "Ben Rector",
+   "album": "The Walking in Between",
+   "duration": 254026,
+   "img": "",
+   "newArtist": false,
+   "why": "An album track from Ben Rector's 2013 record, warm piano pop"
+  }
+ ]
+}
