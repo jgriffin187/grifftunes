@@ -227,7 +227,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.55.1';
+const CAR_VERSION='1.56';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -499,7 +499,7 @@ setInterval(()=>{if(NOW.playing&&NOW.dur){const p=Math.min(NOW.dur,NOW.pos+(perf
 function renderMini(){
  const m=$('#mini'),t=NOW.item;
  if(!t){m.style.display='none';return}
- m.style.display='';$('#miniImg').src=artOf(t)||'icon-192.png';$('#miniT').textContent=t.name;$('#miniA').textContent=t.artist+(NOW.from?' · '+NOW.from:'');
+ m.style.display='';$('#miniImg').src=artOf(t)||'icon-192.png';$('#miniImg').dataset.aid=t.id||'';if(!artOf(t))wantArt(t.id);$('#miniT').textContent=t.name;$('#miniA').textContent=t.artist+(NOW.from?' · '+NOW.from:'');
  $('#miniPlay').innerHTML=NOW.playing?ICON.pause:ICON.play;$('#miniNext').innerHTML=ICON.next;
  $('#miniBar').style.width=NOW.dur?(Math.min(100,(NOW.pos+(NOW.playing?performance.now()-NOW.at:0))/NOW.dur*100))+'%':'0';
 }
@@ -509,7 +509,7 @@ function renderNP(){
  $('#npFrom').textContent=NOW.from||'Now playing';
  if(!t){$('#npBody').innerHTML='<div class="loading">Nothing playing</div>';return}
  const elsewhere=NOW.devType&&NOW.devType!=='Smartphone'?`<p class="note" style="margin-top:10px">Playing on ${esc(NOW.devName||'another device')}</p>`:'';
- $('#npBody').innerHTML=`<img class="npArt" src="${esc(artOf(t)||'icon-512.png')}" alt=""><div class="npT"><b>${esc(t.name)}</b><span>${esc(t.artist)}</span>${t.tag?`<small>${esc(t.tag)}</small>`:''}</div>
+ $('#npBody').innerHTML=`<img class="npArt" src="${esc(artOf(t)||'icon-512.png')}" data-aid="${esc(t.id||'')}" alt=""><div class="npT"><b>${esc(t.name)}</b><span>${esc(t.artist)}</span>${t.tag?`<small>${esc(t.tag)}</small>`:''}</div>
   ${t.id?`<div class="cwRate"><button class="art${cwArtOn(t.artist)?' on':''}" data-cwa="1" aria-label="More from this artist">⭐</button><button class="up${(cwRates()[t.id]||{}).r>0?' on':''}" data-cwr="1" aria-label="Thumbs up">👍</button><button class="down${(cwRates()[t.id]||{}).r<0?' on':''}" data-cwr="-1" aria-label="Thumbs down">👎</button></div>`:''}
   <div class="npBar"><i id="npBarI"></i></div><div class="npTimes"><span id="npPos">${fmt(NOW.pos)}</span><span>${fmt(NOW.dur)}</span></div>
   <div class="npCtl"><button class="ctl" data-ctl="prev" aria-label="Previous">${ICON.prev}</button><button class="ctl main" data-ctl="toggle" aria-label="Play or pause">${NOW.playing?ICON.pause:ICON.play}</button><button class="ctl" data-ctl="next" aria-label="Next">${ICON.next}</button></div>${elsewhere}

@@ -2,6 +2,19 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.56 — December 15, 2026
+
+- **Josh DJ knows your whole Spotify history.** Spotify's “extended streaming history” export is packed by `scripts/history_pack.py` into `weekly/history.enc`, gzipped and sealed with the This Week passphrase (AES-256-GCM, like `josh.enc`); only music is kept, with no IP addresses, countries or devices. The jukebox downloads it once a day if it changed, opens it with the passphrase and keeps it in IndexedDB. Josh DJ then:
+  - scores every song by its lifetime plays and skips; songs that are nearly always skipped leave the DJ unless they're Liked
+  - adds old favorites that aren't in the Spotify library (up to 2,500), with the song library's art and chart years where it has them
+  - counts every artist played a lot over the years (recent years count more) for Spotlights and new-to-you picks
+  - **Flashback: <year>** sets: what was played most in a past year. “Hey DJ, play my 2015” / “flashback to 2016” / “2014 throwback” steers the next two sets there
+  - **Back in Rotation** includes lifetime favorites not played in four months
+  - “New to you” songs are never ones already played through, and a “New Obsession” isn't new if the artist was played a lot in earlier years
+  - Settings → Josh DJ says what span of history it knows (or why it can't open it)
+- The weekly picks read it too (`scripts/history_lookup.py summary` and `check`): an artist with 3+ lifetime plays is never called new, and a song already played through is never picked. `weekly/AGENT.md` updated.
+- GriffTunes Car 1.56: gets the history-sharpened DJ profile with **Copy from the jukebox** (the best 5,500 songs). Songs without cover art fetch it when they play.
+
 ## 1.55.1 — December 11, 2026
 
 - **My Albums: *NSYNC files under N.** The A–Z sort and letter buttons now skip leading symbols in an artist's name (like the "*" in *NSYNC), on the jukebox and in GriffTunes Car. Names that are all symbols still go under #.

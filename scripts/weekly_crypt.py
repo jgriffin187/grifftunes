@@ -8,9 +8,10 @@ WebCrypto's AES-GCM output is the ciphertext with the 16-byte tag on the end, wh
 
   WEEKLY_PASS=… python3 scripts/weekly_crypt.py open weekly/josh.enc        # prints the JSON
   WEEKLY_PASS=… python3 scripts/weekly_crypt.py seal in.json > weekly/josh.enc   # for tests
+  WEEKLY_PASS=… python3 scripts/weekly_crypt.py open weekly/history.enc     # the lifetime history (gzipped inside: "gz":1)
 Needs: pip install cryptography
 """
-import base64, json, os, sys
+import base64, gzip, json, os, sys
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
@@ -23,14 +24,22 @@ def key(passphrase, salt, iters):
 def open_file(path, passphrase):
     w = json.load(open(path))
     salt, iv, ct = (base64.b64decode(w[k]) for k in ("salt", "iv", "ct"))
-    return json.loads(AESGCM(key(passphrase, salt, int(w.get("iter", 200000)))).decrypt(iv, ct, None))
+    raw = AESGCM(key(passphrase, salt, int(w.get("iter", 200000)))).decrypt(iv, ct, None)
+    return json.loads(gzip.decompress(raw) if w.get("gz") else raw)
+
+
+def seal_bytes(raw, passphrase, gz=False):
+    salt, iv = os.urandom(16), os.urandom(12)
+    ct = AESGCM(key(passphrase, salt, 200000)).encrypt(iv, raw, None)
+    b = lambda x: base64.b64encode(x).decode()
+    w = {"v": 1, "kdf": "pbkdf2-sha256", "iter": 200000, "salt": b(salt), "iv": b(iv), "ct": b(ct)}
+    if gz:
+        w["gz"] = 1
+    return json.dumps(w)
 
 
 def seal(obj, passphrase):
-    salt, iv = os.urandom(16), os.urandom(12)
-    ct = AESGCM(key(passphrase, salt, 200000)).encrypt(iv, json.dumps(obj).encode(), None)
-    b = lambda x: base64.b64encode(x).decode()
-    return json.dumps({"v": 1, "kdf": "pbkdf2-sha256", "iter": 200000, "salt": b(salt), "iv": b(iv), "ct": b(ct)})
+    return seal_bytes(json.dumps(obj).encode(), passphrase)
 
 
 if __name__ == "__main__":

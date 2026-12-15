@@ -20,13 +20,23 @@ This file is public, like the rest of the repo: it holds no secrets. The passphr
     **not** a new artist), `taste.decades` (song counts by decade and genre), `taste.hookedOn` (artists he's binging right now,
     `[name, plays this week, isNew]`), `taste.thisWeek` (what he played in the last 7 days anywhere: `songs` `[name, artist, plays]`,
   `artists` `[name, plays]`, `plays` total), `taste.mostPlayed` (all-time most played songs), `taste.djSkipped` (songs he skipped twice in the DJ).
+- `weekly/history.enc`: his Spotify listening history (sealed with the same passphrase). Two helpers read it:
+  - `WEEKLY_PASS='<passphrase>' python3 scripts/history_lookup.py summary`: all-time and last-12-months top artists,
+    `fadedFavorites` (big artists he hasn't played in 3+ years), `skippedArtists` (artists he mostly skips: avoid them), and his
+    top songs year by year. Use it to understand the eras of his life in music, not just this year.
+  - `WEEKLY_PASS='<passphrase>' python3 scripts/history_lookup.py check "Title|Artist" "Title|Artist" …`: for each candidate,
+    `playedSongBefore` and `artistLifetimePlays`. **Check every candidate before searching for it** (one call with all of them,
+    plus spares). **Never pick a song with `playedSongBefore: true`.** An artist with **3 or more** lifetime plays is **not** a
+    new artist (`newArtist: false`), even if `knownArtists` doesn't list them.
+  - Good sources of picks: neighbors of his `fadedFavorites` and of his top songs from past years (the deep cuts and minor
+    singles he never got to), as well as neighbors of what he plays now.
 - If there's no `josh.enc` yet, use the Spotify connector: his own playlists (search "my playlists") show his favorite artists.
 
 A short note on his taste is in the task's own prompt; the ratings outrank it once there are some.
 
 ## 2. What to pick: 25 songs
 
-- About **18 by artists new to him** (not in `knownArtists`, never picked before) and about **7 lesser-known songs by artists he
+- About **18 by artists new to him** (not in `knownArtists`, under 3 lifetime plays in `history.enc`, never picked before) and about **7 lesser-known songs by artists he
   already likes** (album tracks and minor singles, not the big hits he'd surely have).
 - Match the mix of his taste (the decades and genres he plays most), with a few stretches.
 - **Follow this week's listening:** about 6–8 of the 25 should be close neighbors of `taste.thisWeek.artists` (same scene, era,
@@ -60,8 +70,9 @@ the week is already made (say so in your reply) and change nothing.** Write `wee
 ```
 
 - `img` is the LARGE cover url from the search result. `duration` is `duration_ms`.
-- **Never write anything about Josh himself** in this public repo: no play counts, no "you listened to X 40 times", no ratings.
-  The whys are about the music only.
+- **Never write anything about Josh himself** in this public repo: no play counts, no "you listened to X 40 times", no ratings,
+  nothing from `history.enc`. The whys are about the music only. (The private email may give the reason in personal terms, e.g. "a
+  deep cut from the album behind a song you played all the time in <year>".)
 - Check the JSON with `python3 -c "import json;json.load(open('weekly/latest.json'))"`, then commit only the `weekly/` files
   to `main` ("This Week: Dec 14") and push. GitHub Pages publishes it within a minute.
 

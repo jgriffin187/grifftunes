@@ -4267,6 +4267,7 @@ function asRoughControl(tx){
  m=t.match(/^more (country|pop|hip ?hop|rap|rock)$/);if(m)return C('djmore',{genre:/hip|rap/.test(m[1])?'hiphop':m[1]});
  if(/^(something newer|newer stuff|newer songs|play newer stuff)$/.test(t))return C('djmore',{target:'newer'});
  if(/^(something older|older stuff|older songs|throwbacks|play some throwbacks)$/.test(t))return C('djmore',{target:'older'});
+ m=t.match(/^(?:play )?(?:my |a )?(?:flashback (?:to )?|throwback (?:to )?)?(20[012]\d)(?: flashback| throwback)?$/);if(m&&/flashback|throwback|my /.test(t))return C('djmore',{target:m[1]});
  m=t.match(/^play the (.+?) station$/);if(m)return C('radio',{station:m[1]});
  if(/^(turn )?(the )?lights? (on)$|^turn on the lights$/.test(t))return C('lightson');
  if(/^(turn )?(the )?lights? (off)$|^turn off the lights$/.test(t))return C('lightsoff');
@@ -4308,11 +4309,11 @@ async function asControl(q,res,src){
   case'djon':case'djnext':case'djmore':{
    if(provider!==SPOTIFY){res.state='other';res.say='The DJ needs Spotify.';return}
    const g=String(q.genre||'').toLowerCase().replace(/[^a-z]/g,''),tg=String(q.target||'').toLowerCase();
-   const steer=a==='djmore'?(['pop','country','hiphop','rock'].includes(g)?{g}:g==='rap'?{g:'hiphop'}:/new/.test(tg)?{era:'newer'}:/old|throw/.test(tg)?{era:'older'}:null):null;
+   const steer=a==='djmore'?(['pop','country','hiphop','rock'].includes(g)?{g}:g==='rap'?{g:'hiphop'}:/^(19|20)\d\d$/.test(tg.trim())?{ly:+tg.trim(),left:2}:/new/.test(tg)?{era:'newer'}:/old|throw/.test(tg)?{era:'older'}:null):null;
    if(a==='djon'&&djxLive()){res.say='🎧 The DJ is already on. Say “switch it up” for a new set.';return}
    let ok=false;try{ok=await(djxLive()?djxNext(steer):djxStart(steer))}catch(e){res.state='other';res.say="The DJ couldn't start: "+e.message;return}
    const sn=steer?(steer.g?{pop:'pop',country:'country',hiphop:'hip-hop',rock:'rock'}[steer.g]:steer.era)+' ':'';
-   res.say=ok?(a==='djmore'?`🎧 More ${sn}from the DJ.`:a==='djnext'?'🎧 New set.':'🎧 Josh DJ.'):"🎧 The DJ couldn't get a set going. Try again in a minute.";return}
+   res.say=ok?(steer&&steer.ly?`🎧 Flashback to ${steer.ly}.`:a==='djmore'?`🎧 More ${sn}from the DJ.`:a==='djnext'?'🎧 New set.':'🎧 Josh DJ.'):"🎧 The DJ couldn't get a set going. Try again in a minute.";return}
   case'radiooff':if(S.radio){S.radio=false;saveS();renderRadio();renderQueue();try{hostSync()}catch(e){}res.say=P.current&&P.current.radio?'📻 Radio off. This song will finish.':'📻 Radio off.'}else res.say='The radio is already off.';return;
   case'lightson':case'lightsoff':{
    if(!hueOn()){res.state='other';res.say='Hue lights aren\'t connected in Settings.';return}
@@ -4633,7 +4634,7 @@ function asStep(txt){
 // what's playing, so Gemini can tell the background song's lyrics from the request
 function asNowLine(){const c=P.current;return c&&!P.paused?`\nPlaying in the room right now: "${c.name}" by ${afLead(c.artist)}. Its lyrics are not a request.`:''}
 // What Hey DJ understands beyond song requests: shared by the typed/heard text (asParse) and the recording (asParseAudio)
-const AS_KINDS=()=>` kind is "roast" when they ask DJ Griff to roast, make fun of, diss or rate someone's music taste; then target is "me" (themselves), "room" (us, everyone, the room, this party) or the person's first name, and title and artist are empty.${FAM.length?` People in the Family tab: ${FAM.map(m=>famNames(m).join(' / ')).join('; ')}. When the person to roast sounds like one of them (or is called "my wife", "my son", "mom" and so on, and one of these names says so), set target to that name exactly as written here.`:''} kind is "christmas" when they announce Christmas or ask for Christmas Mode: "it's beginning to look a lot like Christmas" said as an announcement (but "play It's Beginning to Look a Lot Like Christmas" is a song request), "turn on Christmas mode", "let's get festive", "it's Christmas time"; target is "on", or "off" for "turn off Christmas mode", "Christmas is over", "no more Christmas music". kind is "fitz" for "the gales of November came early" (or close to it) said as an announcement, or "start the Fitz memorial" / "Fitz mode" / "ring the bell for the Fitzgerald"; but "play The Wreck of the Edmund Fitzgerald" is a song request. kind is "control" for playback controls and questions about the music; then action is one of: "skip" (next track, skip this song), "pause", "resume" (unpause, keep playing), "volup" / "voldown" (turn it up / down; amount 5 normally, 15 for "a lot", "way up"), "volset" (set the volume to a number; amount is that number from 0 to 100), "mute", "unmute", "clear" (clear the queue / Up Next), "nowplaying" (what's playing, who sings this, what song is this), "radio" (play a radio station; station is its name, one of: ${STATIONS.map(x=>x.name).join(', ')}), "radiooff", "lightson", "lightsoff", "speakerson", "speakersoff", "mirrorballon", "mirrorballoff" (turn the mirrorball / disco ball on or off), "djon" (start Josh's own DJ, the one that plays his music in sets like Spotify's DJ: "play my DJ", "DJ mode", "start the DJ", "be my DJ", "play the Josh DJ"), "djnext" (a new DJ set right now: "switch it up", "next set", "change it up"), "wkplay" (play This Week, Claude's weekly playlist of new songs for Josh: "play this week's playlist", "play my weekly", "new music for me"), "wkart" (more from the artist of the song that's playing, even if a song of theirs got a thumbs down: "more from this artist", "I like this artist"), "wkup" (thumbs up / save the song that's playing: "thumbs up", "I like this song", "I love this"), "wkdown" (thumbs down the song that's playing, it's skipped and never comes back: "thumbs down", "I don't like this song", "never play this again"), "djmore" (steer the DJ's next sets: "more country", "more hip hop", "something newer", "older stuff", "throwbacks"; genre is pop, country, hiphop or rock, or target is "newer" or "older"). kind is "mix" when they ask for a style or era of music rather than one song, album or artist ("play some 90s country", "80s pop", "90s rap", "current hits", "70s disco", "yacht rock", "90s grunge"); then name is a short station name ("90s Country"), from and to are the years (current hits: the last two years), genre is one of pop, country, hiphop, rock, other, and artists lists 25 to 40 artists who had hits in that style in those years. "Play the 80s station" (a station by name) is a control, not a mix. kind is "yacht" for Yacht Mode: "set sail", "let's get smooth", "yacht mode", "yacht rock mode" → target "on"; "dock the boat", "yacht mode off", "drop anchor" → target "off". lyric: when they pick a song by quoting its lyrics ("the song that goes…", "the one with the lyrics…", or words that are clearly a line from a song rather than its title), copy those lyric words here exactly as said; otherwise empty.`;
+const AS_KINDS=()=>` kind is "roast" when they ask DJ Griff to roast, make fun of, diss or rate someone's music taste; then target is "me" (themselves), "room" (us, everyone, the room, this party) or the person's first name, and title and artist are empty.${FAM.length?` People in the Family tab: ${FAM.map(m=>famNames(m).join(' / ')).join('; ')}. When the person to roast sounds like one of them (or is called "my wife", "my son", "mom" and so on, and one of these names says so), set target to that name exactly as written here.`:''} kind is "christmas" when they announce Christmas or ask for Christmas Mode: "it's beginning to look a lot like Christmas" said as an announcement (but "play It's Beginning to Look a Lot Like Christmas" is a song request), "turn on Christmas mode", "let's get festive", "it's Christmas time"; target is "on", or "off" for "turn off Christmas mode", "Christmas is over", "no more Christmas music". kind is "fitz" for "the gales of November came early" (or close to it) said as an announcement, or "start the Fitz memorial" / "Fitz mode" / "ring the bell for the Fitzgerald"; but "play The Wreck of the Edmund Fitzgerald" is a song request. kind is "control" for playback controls and questions about the music; then action is one of: "skip" (next track, skip this song), "pause", "resume" (unpause, keep playing), "volup" / "voldown" (turn it up / down; amount 5 normally, 15 for "a lot", "way up"), "volset" (set the volume to a number; amount is that number from 0 to 100), "mute", "unmute", "clear" (clear the queue / Up Next), "nowplaying" (what's playing, who sings this, what song is this), "radio" (play a radio station; station is its name, one of: ${STATIONS.map(x=>x.name).join(', ')}), "radiooff", "lightson", "lightsoff", "speakerson", "speakersoff", "mirrorballon", "mirrorballoff" (turn the mirrorball / disco ball on or off), "djon" (start Josh's own DJ, the one that plays his music in sets like Spotify's DJ: "play my DJ", "DJ mode", "start the DJ", "be my DJ", "play the Josh DJ"), "djnext" (a new DJ set right now: "switch it up", "next set", "change it up"), "wkplay" (play This Week, Claude's weekly playlist of new songs for Josh: "play this week's playlist", "play my weekly", "new music for me"), "wkart" (more from the artist of the song that's playing, even if a song of theirs got a thumbs down: "more from this artist", "I like this artist"), "wkup" (thumbs up / save the song that's playing: "thumbs up", "I like this song", "I love this"), "wkdown" (thumbs down the song that's playing, it's skipped and never comes back: "thumbs down", "I don't like this song", "never play this again"), "djmore" (steer the DJ's next sets: "more country", "more hip hop", "something newer", "older stuff", "throwbacks", "play my 2015", "flashback to 2016"; genre is pop, country, hiphop or rock, or target is "newer", "older" or a year like "2015" when they ask for what they were listening to in that year). kind is "mix" when they ask for a style or era of music rather than one song, album or artist ("play some 90s country", "80s pop", "90s rap", "current hits", "70s disco", "yacht rock", "90s grunge"); then name is a short station name ("90s Country"), from and to are the years (current hits: the last two years), genre is one of pop, country, hiphop, rock, other, and artists lists 25 to 40 artists who had hits in that style in those years. "Play the 80s station" (a station by name) is a control, not a mix. kind is "yacht" for Yacht Mode: "set sail", "let's get smooth", "yacht mode", "yacht rock mode" → target "on"; "dock the boat", "yacht mode off", "drop anchor" → target "off". lyric: when they pick a song by quoting its lyrics ("the song that goes…", "the one with the lyrics…", or words that are clearly a line from a song rather than its title), copy those lyric words here exactly as said; otherwise empty.`;
 // The answer's shape: Gemini fills this in (heard: what the person said, only when Gemini listened to the recording)
 function asSchema(heard){
  const p={kind:{type:'STRING',enum:['song','album','artist','roast','christmas','fitz','control','mix','yacht','other','unclear']},title:{type:'STRING'},artist:{type:'STRING'},also:{type:'ARRAY',items:{type:'OBJECT',properties:{title:{type:'STRING'},artist:{type:'STRING'}},required:['title','artist']}},when:{type:'STRING',enum:['queue','next','now']},target:{type:'STRING'},action:{type:'STRING'},amount:{type:'NUMBER'},station:{type:'STRING'},name:{type:'STRING'},from:{type:'NUMBER'},to:{type:'NUMBER'},genre:{type:'STRING'},artists:{type:'ARRAY',items:{type:'STRING'}},lyric:{type:'STRING'}};
@@ -5142,7 +5143,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.55.1';
+const GT_VERSION='1.56';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -6282,6 +6283,99 @@ function djxHotList(G,p){
  });
  return out;
 }
+/* ---------- Lifetime listening (1.56): Josh's Spotify "extended streaming history" ----------
+   Claude turned the export into weekly/history.enc (scripts/history_pack.py), sealed with the This Week passphrase, so the
+   public repo only holds an unreadable file. The jukebox opens it with that passphrase, keeps it in IndexedDB ('life') and
+   uses it in Josh DJ: every song's lifetime plays and skips, the year he played it most, favorites that aren't in his
+   library any more, every artist he's ever played, and every song he's played through (so "new to you" really is new). */
+const LIFE={p:null,x:null,busy:null,err:''};
+async function lifeOpen(w,pass){
+ const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(w.salt),iterations:+w.iter||200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ let raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:u(w.iv)},key,u(w.ct));
+ if(w.gz)raw=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ return JSON.parse(new TextDecoder().decode(raw));
+}
+// Load it (from IndexedDB, and from the repo once a day in case Claude made a newer one)
+async function lifeLoad(force){
+ if(REMOTE)return null;
+ if(LIFE.busy)return LIFE.busy;
+ LIFE.busy=(async()=>{
+  if(!LIFE.p)LIFE.p=(await djxGet('life'))||null;
+  if(!force&&LIFE.p&&Date.now()-store.get('life_chk',0)<864e5)return LIFE.p;
+  const pass=String(store.get('wk_pass','')||'').trim();
+  try{
+   const r=await fetch('weekly/history.enc?t='+Date.now(),{cache:'no-store',signal:tmo(30000)});
+   if(!r.ok){LIFE.err=r.status===404?'':'GriffTunes couldn\'t download it ('+r.status+')';return LIFE.p}
+   const w=await r.json(),sig=String(w.ct||'').slice(0,48);store.set('life_chk',Date.now());
+   if(LIFE.p&&store.get('life_sig','')===sig){LIFE.err='';return LIFE.p}
+   if(!pass){LIFE.err='add the This Week passphrase (below) to open it';return LIFE.p}
+   const p=await lifeOpen(w,pass);
+   if(!p||!Array.isArray(p.t))throw new Error('the file looks wrong');
+   await djxPut('life',p);LIFE.p=p;LIFE.x=null;store.set('life_sig',sig);LIFE.err='';
+   toast(`🎧 Josh DJ now knows your Spotify history since ${String(p.from).slice(0,4)}`);
+  }catch(e){LIFE.err=/OperationError/.test(e&&e.name)?'the passphrase doesn\'t open it':String(e&&e.message||e).slice(0,80)}
+  return LIFE.p;
+ })().finally(()=>{LIFE.busy=null;try{djxShow()}catch(e){}});
+ return LIFE.busy;
+}
+const fnv32=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h>>>0};
+// The lookups the DJ uses (built once per load)
+async function lifeIdx(G){
+ const p=LIFE.p||await lifeLoad();if(!p)return null;
+ if(LIFE.x&&LIFE.x.p===p)return LIFE.x;
+ const byId=new Map(p.t.map(r=>[r[0],r])),keys=new Set(),art=new Map();
+ const b=atob(p.k||'');for(let i=0;i+3<b.length;i+=4)keys.add((b.charCodeAt(i)|b.charCodeAt(i+1)<<8|b.charCodeAt(i+2)<<16|b.charCodeAt(i+3)<<24)>>>0);
+ for(const[name,v]of Object.entries(p.a||{})){const k=G.artKey(name);if(!k)continue;const o=art.get(k);
+  if(!o||o.v[0]<v[0])art.set(k,{name,v:o?[v[0]+o.v[0],v[1]+o.v[1],Math.min(v[2]||9999,o.v[2]||9999),Math.max(v[3],o.v[3]),v[4],v[5]+o.v[5]]:v});else{o.v=[o.v[0]+v[0],o.v[1]+v[1],Math.min(o.v[2]||9999,v[2]||9999),Math.max(o.v[3],v[3]),o.v[4],o.v[5]+v[5]]}}
+ // favorites that may not be in his library: art and chart years from the song library when it has them
+ await libLoad();const Y=await mixYears();
+ const fav=[];for(const[id,m]of Object.entries(p.m||{})){const r=byId.get(id);if(!r)continue;const k=libKey(m[0],m[1]),e=LIB.map.get(k);fav.push({id,m,r,img:(e&&e.t&&e.t.img)||'',dur:(e&&e.t&&e.t.duration)||0,y:Y.get(k)||0})}
+ fav.sort((a,b)=>b.r[1]-a.r[1]);
+ const toY=+String(p.to||'').slice(0,4)||new Date().getFullYear();
+ return LIFE.x={p,byId,keys,art,fav,toY,played:(t,a)=>keys.has(fnv32(G.songKey(t)+'|'+G.artKey(a)))};
+}
+// Josh DJ's profile, sharpened by the lifetime history (new arrays: the saved profile isn't changed)
+async function lifeApply(G,prof){
+ let L=null;try{L=await lifeIdx(G)}catch(e){console.warn('[Josh DJ] history',e)}
+ if(!L)return prof;
+ const DAYMS=864e5,now=Date.now(),F=G.F,have=new Set();
+ const tune=r=>{
+  const h=L.byId.get(r[0]);r=r.slice();while(r.length<12)r.push(0);have.add(r[0]);if(!h)return r;
+  const[,pl,sk,py,lastD]=h,last=lastD*DAYMS;
+  if(sk>=3&&sk>=pl&&!(r[9]&F.liked))return null;   // a song he always skips (unless he Liked it)
+  let s=+r[8]||0;s+=Math.min(2.2,.45*Math.log2(1+pl));if(sk>pl*.5)s-=.6*Math.min(3,sk/Math.max(1,pl));
+  r[8]=+Math.max(.05,s).toFixed(2);
+  if(pl>=15)r[9]|=F.life;if(pl>=8&&now-last>365*DAYMS)r[9]|=F.old;
+  r[10]=Math.max(+r[10]||0,last);if(pl>=5)r[11]=py;
+  return r;
+ };
+ const t=prof.t.map(tune).filter(Boolean);
+ // lifetime favorites that aren't in his library: back into the mix
+ let n=0;
+ for(const f of L.fav){
+  if(n>=2500)break;if(have.has(f.id)||f.r[1]<8)continue;
+  const[,pl,sk,py,lastD]=f.r,last=lastD*DAYMS,[name,artist,album]=f.m;
+  const s=(.35+.45*Math.log2(1+pl))*(now-last<730*DAYMS?1:.8);
+  t.push([f.id,name,artist,album,f.img,f.dur,f.y,artGrp({id:'',name:artist}),+s.toFixed(2),F.life|(pl>=8&&now-last>365*DAYMS?F.old:0)|(f.y?F.hit:0),last,py]);have.add(f.id);n++;
+ }
+ // artists: everyone he's played a lot over the years counts (recent years count more)
+ const a=Object.assign({},prof.a);let maxP=1;L.art.forEach(x=>{if(x.v[0]>maxP)maxP=x.v[0]});
+ for(const[k,x]of L.art){const[pl,,,lastY]=x.v;if(pl<10)continue;
+  const w=+(.85*Math.log2(1+pl)/Math.log2(1+maxP)*(lastY>=L.toY-2?1:.7)).toFixed(2),o=a[k];
+  if(!o)a[k]=[x.name,w,artGrp({id:'',name:x.name})];else if(w>(+o[1]||0))a[k]=[o[0],w,o[2]]}
+ // "new to you" means never played through, ever
+ const d=(prof.d||[]).filter(r=>!L.byId.has(r[0])&&!L.played(r[1],r[2]));
+ // a "new obsession" isn't new if he played them a lot before this year
+ const hot={};for(const[k,h]of Object.entries(prof.hot||{})){const x=L.art.get(k);hot[k]=x&&h.isNew&&x.v[2]&&x.v[2]<L.toY&&x.v[0]-(x.v[5]||0)>=10?Object.assign({},h,{isNew:false}):h}
+ return Object.assign({},prof,{t,d,a,hot,life:{from:L.p.from,to:L.p.to,extra:n}});
+}
+function lifeStatText(){
+ const p=LIFE.p;
+ if(p)return` Also knows your Spotify listening history from ${String(p.from).slice(0,4)} to ${String(p.to).slice(0,4)}: ${p.tot.plays.toLocaleString()} plays of ${p.tot.tracks.toLocaleString()} songs by ${p.tot.artists.toLocaleString()} artists.`;
+ return LIFE.err?` Spotify listening history: ${LIFE.err}.`:'';
+}
 // The profile the planner uses: the daily one, plus every song played since, plus the hot artists' newest albums
 async function djxEffective(){
  const G=await djxEngine();let p=await djxProfile();
@@ -6296,7 +6390,7 @@ async function djxEffective(){
  for(const[ak,v]of Object.entries(HX))if(hot[ak]&&v&&Array.isArray(v.rows))v.rows.forEach(r=>{if(!have.has(r[0])){have.add(r[0]);extra.push(r)}});
  // ⭐ wanted artists count as favorites in the DJ (spotlights, artist weight)
  const a=Object.assign({},p.a||{});for(const x of Object.values(twArts()))if(x&&x.on){const k=G.artKey(x.name),o=a[k];a[k]=o?[o[0],Math.max(+o[1]||0,.8),o[2]]:[x.name,.8,'other']}
- return Object.assign({},p,{t:p.t.concat(extra),hot,a});
+ return lifeApply(G,Object.assign({},p,{t:p.t.concat(extra),hot,a}));
 }
 // The newest two albums (or singles) of each hot artist who's new to Josh, once a week per artist, two artists at a time
 async function djxHotFetch(){
@@ -6430,6 +6524,7 @@ async function djxTick(){
  if(REMOTE||provider!==SPOTIFY||!tok||Date.now()<SPBLOCK.until)return;
  try{if(djxRP()&&Date.now()-store.get('dj_rp_poll',0)>2*3600e3){store.set('dj_rp_poll',Date.now());await djxRecent(p=>api(p),null)}}catch(e){}
  try{await djxHotFetch()}catch(e){}
+ try{await lifeLoad()}catch(e){}
  const p=await djxProfile();
  if(!DJX.building&&(!p||(p.quick&&Date.now()-p.at>5*60e3)||Date.now()-p.at>22*3600e3||(!p.rp&&djxRP())))djxBuild(false).catch(e=>console.warn('[Josh DJ] profile',e));
 }
@@ -6508,12 +6603,15 @@ function djxStatText(){
  if(DJX.building)return`Looking through your music on Spotify… (${DJX.prog||'starting'})`;
  if(!p)return provider===SPOTIFY?"The DJ hasn't looked at your music yet. It does the first time you tap 🎧, or tap Refresh below.":'Sign in to Spotify (Settings → Music) to use the DJ.';
  const h=Math.round((Date.now()-p.at)/36e5);
- return`Knows ${p.t.length.toLocaleString()} of your songs (${p.n.liked.toLocaleString()} Liked Songs, ${p.n.albums.toLocaleString()} from saved albums${p.n.lists?`, ${p.n.lists.toLocaleString()} from your playlists`:''}) and ${p.d.length.toLocaleString()} new-to-you songs.${DJX.hotTxt||''} Updated ${h<1?'within the last hour':h<48?h+' hours ago':Math.round(h/24)+' days ago'}${p.quick?' (a quick first look; the full one follows by itself)':''}.${djxRP()?'':' To also count what you play on your phone and in the car, sign in to Spotify again (Settings → Music → Sign in).'}`;
+ return`Knows ${p.t.length.toLocaleString()} of your songs (${p.n.liked.toLocaleString()} Liked Songs, ${p.n.albums.toLocaleString()} from saved albums${p.n.lists?`, ${p.n.lists.toLocaleString()} from your playlists`:''}) and ${p.d.length.toLocaleString()} new-to-you songs.${DJX.hotTxt||''} Updated ${h<1?'within the last hour':h<48?h+' hours ago':Math.round(h/24)+' days ago'}${p.quick?' (a quick first look; the full one follows by itself)':''}.${lifeStatText()}${djxRP()?'':' To also count what you play on your phone and in the car, sign in to Spotify again (Settings → Music → Sign in).'}`;
 }
 async function djxHotNote(){try{const G=await djxEngine(),p=await djxProfile();await djxSeen();const h=Object.values(djxHotList(G,p));DJX.hotTxt=h.length?` Hooked on lately: ${h.map(x=>`${x.name}${x.isNew?' (new)':''}`).join(', ')}.`:''}catch(e){}djxShow()}
 function djxShow(){const el=$('#djxStat');if(el)el.textContent=djxStatText();const b=$('#djxRebuild');if(b)b.disabled=!!DJX.building}
 // GriffTunes Car: the profile and the history (no keys)
-async function djxCar(){if(!await djxProfile())return null;const p=await djxEffective();return{p,h:djxHist(),ratio:djxRatio(),at:Date.now()}}
+async function djxCar(){if(!await djxProfile())return null;const p=await djxEffective();
+ // the car gets the best 5,500 songs, so the hand-off stays small
+ const t=p.t.length>5500?p.t.slice().sort((a,b)=>b[8]-a[8]).slice(0,5500):p.t;
+ return{p:Object.assign({},p,{t}),h:djxHist(),ratio:djxRatio(),at:Date.now()}}
 /* ---------- This Week (1.53): Claude's weekly playlist of new-to-you songs, with 👍 / 👎 ----------
    Every Sunday night a Claude scheduled task (Anthropic's cloud) learns Josh's taste and picks 25 songs, mostly by artists
    he's never played, and commits them to this repo as weekly/YYYY-MM-DD.json and weekly/latest.json (song ids, names and a
