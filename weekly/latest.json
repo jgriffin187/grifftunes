@@ -1,259 +1,260 @@
 {
  "week": "2026-12-14",
- "title": "GriffTunes Weekly · Dec 14",
- "made": "2026-12-14T03:41:20+00:00",
+ "title": "GriffTunes Weekly · Dec 14 (Take 2)",
+ "made": "2026-12-16T03:30:00+00:00",
  "by": "Claude",
- "note": "Late-90s country radio, Bad Boy and NYC rap, Seattle grunge and storytelling pop, with a few 80s dance-pop turns.",
+ "redo": 2,
+ "note": "Remade midweek: 90s country radio number ones, Harlem and Bad Boy rap, mid-2000s acoustic pop-rock and late-80s UK pop, plus a few lesser-known songs by familiar names.",
  "songs": [
   {
-   "id": "0w3dPh4BvLd5bbPJwzDflH",
-   "name": "Come Cryin' To Me",
-   "artist": "Lonestar",
-   "album": "Crazy Nights",
-   "duration": 221760,
+   "id": "4sDXb5UuypfQyg062GfEeO",
+   "name": "Another You",
+   "artist": "David Kersh",
+   "album": "Goodnight Sweetheart",
+   "duration": 231666,
    "img": "",
    "newArtist": true,
-   "why": "Late-90s country-pop ballad with big harmonies, the same radio lane as The Warren Brothers"
+   "why": "A 1997 top-five country ballad from a Texas singer who came and went fast: big-chorus late-90s Nashville radio in the Lonestar mold"
   },
   {
-   "id": "1rY5sQ6hjIWP6juaRCs455",
-   "name": "John Hughes Movie",
-   "artist": "Maisie Peters",
-   "album": "You Signed Up For This",
-   "duration": 216493,
+   "id": "2MNQMtZbOb7rBWli3TSok0",
+   "name": "Bad Boyz (feat. Barrington Levy)",
+   "artist": "Shyne, Barrington Levy",
+   "album": "Shyne",
+   "duration": 228906,
    "img": "",
    "newArtist": true,
-   "why": "Witty, bright singer-songwriter pop in the Taylor Swift and Gracie Abrams school"
+   "why": "Shyne's 2000 Bad Boy debut single, with reggae great Barrington Levy on the hook: gritty Brooklyn rap from the Black Rob and Big Pun years"
   },
   {
-   "id": "2mKouqwAIdQnMP43zxR89r",
-   "name": "What's Luv? (feat. Ja-Rule & Ashanti)",
-   "artist": "Fat Joe",
-   "album": "Jealous Ones Still Envy (J.O.S.E)",
-   "duration": 267093,
+   "id": "1y748kOQshZECWk5MddfOv",
+   "name": "Love Changes (Everything)",
+   "artist": "Climie Fisher",
+   "album": "Everything",
+   "duration": 268186,
    "img": "",
    "newArtist": true,
-   "why": "2001 NYC rap hit with Ja Rule and Ashanti on the hook"
+   "why": "A 1988 UK synth-pop hit with a soaring chorus, cut from the same cloth as Rick Astley and The Outfield"
   },
   {
-   "id": "3rGtwS57hAIGI5WNMT9egw",
-   "name": "Where Does It Hurt",
-   "artist": "The Warren Brothers",
-   "album": "King Of Nothing",
-   "duration": 244506,
+   "id": "0bF8vEqQyvTfAMWkbP7MnY",
+   "name": "She's More",
+   "artist": "Andy Griggs",
+   "album": "You Won' t Ever Be Lonely",
+   "duration": 199733,
    "img": "",
    "newArtist": false,
-   "why": "A lesser-known Warren Brothers single from their 2000 album"
+   "why": "Andy Griggs' 2000 country hit: a warm, mid-tempo love song from the turn-of-the-century radio years"
   },
   {
-   "id": "7qzFXUvBk7lELXuxVREypV",
-   "name": "Nearly Lost You",
-   "artist": "Screaming Trees",
-   "album": "Sweet Oblivion",
-   "duration": 247089,
+   "id": "6P91v7h8ZZUlkZfvpj2BvN",
+   "name": "On the Way Down",
+   "artist": "Ryan Cabrera",
+   "album": "Take It All Away",
+   "duration": 213280,
    "img": "",
    "newArtist": true,
-   "why": "1992 Seattle grunge with a big chorus, from the Alice In Chains scene"
+   "why": "Ryan Cabrera's 2004 breakout: bright acoustic pop-rock produced by John Rzeznik of the Goo Goo Dolls"
   },
   {
-   "id": "0y5Ex8oQ8zCH5TQxHUy1Eo",
-   "name": "you look like you love me (feat. Riley Green)",
-   "artist": "Ella Langley",
-   "album": "you look like you love me (feat. Riley Green)",
+   "id": "0uZRJmWi1TH3wrAN7hAbyF",
+   "name": "Guys Do It All the Time",
+   "artist": "Mindy McCready",
+   "album": "Ten Thousand Angels",
+   "duration": 191800,
+   "img": "",
+   "newArtist": true,
+   "why": "Mindy McCready's sassy 1996 number one: a role-reversal country song that sounds like Jo Dee Messina's 'Bye-Bye' era"
+  },
+  {
+   "id": "69FMjvCgfiVgTshCmqNFoy",
+   "name": "Let's Get It (feat. P. Diddy & Black Rob)",
+   "artist": "G. Dep, Black Rob, Diddy",
+   "album": "Child Of The Ghetto",
+   "duration": 258333,
+   "img": "",
+   "newArtist": true,
+   "why": "A 2001 Bad Boy posse cut with Black Rob and Puff Daddy, the 'Whoa!' crew on a loud Harlem beat"
+  },
+  {
+   "id": "1DCdIWCE5UFiObCsTSpKFv",
+   "name": "Heaven Beside You",
+   "artist": "Alice In Chains",
+   "album": "Alice In Chains",
+   "duration": 327893,
+   "img": "",
+   "newArtist": false,
+   "why": "Jerry Cantrell's acoustic-leaning single from the 1995 self-titled album: the melodic side of Alice In Chains"
+  },
+  {
+   "id": "5fiKctaoL3mNtjNROpw0zW",
+   "name": "Best Days",
+   "artist": "Graham Colton",
+   "album": "Here Right Now",
+   "duration": 215480,
+   "img": "",
+   "newArtist": true,
+   "why": "A 2004 piano-and-guitar pop-rock single from an Oklahoma songwriter, in the Howie Day and Gavin DeGraw lane"
+  },
+  {
+   "id": "1uC05EIsB37sS6UGKgJAqx",
+   "name": "Nobody Knows",
+   "artist": "Kevin Sharp",
+   "album": "Measure Of A Man",
+   "duration": 206426,
+   "img": "",
+   "newArtist": true,
+   "why": "A 1996 country number one: an R&B ballad (The Tony Rich Project) turned into a slow-dance Nashville song"
+  },
+  {
+   "id": "3HCDGtLZabH3umLgwCBpDB",
+   "name": "Send Me An Angel",
+   "artist": "Real Life",
+   "album": "Heartland",
+   "duration": 232631,
+   "img": "",
+   "newArtist": true,
+   "why": "Australian new wave from 1983 with a huge synth hook, a cult 80s favorite that charted twice in America"
+  },
+  {
+   "id": "20DcrlNK0NcRknbX4wcEO4",
+   "name": "Luchini AKA This Is It",
+   "artist": "Camp Lo",
+   "album": "Uptown Saturday Night",
+   "duration": 240093,
+   "img": "",
+   "newArtist": true,
+   "why": "A 1997 Bronx rap classic built on a funky horn loop: smooth, playful, and pure late-90s New York"
+  },
+  {
+   "id": "0bSr5pybJSlgG5OZH441gF",
+   "name": "Simply Irresistible",
+   "artist": "Robert Palmer",
+   "album": "Heavy Nova",
+   "duration": 255093,
+   "img": "",
+   "newArtist": false,
+   "why": "Robert Palmer's 1988 follow-up to 'Addicted to Love': slick, punchy late-80s pop-rock with a famous video"
+  },
+  {
+   "id": "18WGOPbU4FN3VY12BWKb2q",
+   "name": "The Mixed Tape",
+   "artist": "Jack's Mannequin",
+   "album": "Everything In Transit (Non-PA Release)",
+   "duration": 194893,
+   "img": "",
+   "newArtist": true,
+   "why": "Andrew McMahon's 2005 piano-pop single: sunny, hooky mid-2000s rock in the Train and Vertical Horizon family"
+  },
+  {
+   "id": "7KgBgVGO5Ey46Z8r78eKAG",
+   "name": "You Have The Right To Remain Silent",
+   "artist": "Perfect Stranger",
+   "album": "You Have The Right To Remain Silent",
+   "duration": 210866,
+   "img": "",
+   "newArtist": true,
+   "why": "A 1995 top-five country hit from a Texas bar band: a clever cop-car hook and a classic 90s honky-tonk shuffle"
+  },
+  {
+   "id": "3TEICx8gtLVv21OwmfNvrS",
+   "name": "I Like It",
+   "artist": "Harlem World",
+   "album": "I Like It",
+   "duration": 223686,
+   "img": "",
+   "newArtist": true,
+   "why": "Mase's crew Harlem World, 1999: shiny-suit Bad Boy pop-rap with the same bounce as 'Horse & Carriage'"
+  },
+  {
+   "id": "7oKsxs6EgYn7pJRkwlOvm1",
+   "name": "My Kind of Girl",
+   "artist": "Collin Raye",
+   "album": "Extremes",
+   "duration": 173640,
+   "img": "",
+   "newArtist": false,
+   "why": "An uptempo 1994 Collin Raye single from Extremes: fiddle, harmonies and a big mid-90s radio chorus"
+  },
+  {
+   "id": "0fFz7MF2y8Z1AuRIatTgtF",
+   "name": "For You I Will (Confidence)",
+   "artist": "Teddy Geiger",
+   "album": "Underage Thinking",
+   "duration": 228880,
+   "img": "",
+   "newArtist": true,
+   "why": "Teddy Geiger's 2006 hit: an earnest acoustic pop-rock love song that sits right next to 'Collide'"
+  },
+  {
+   "id": "5ViJ5BkM8rk6lxDWH4fcqp",
+   "name": "I Got Cha Opin",
+   "artist": "Black Moon, Smif-N-Wessun",
+   "album": "Enta Da Stage",
+   "duration": 255200,
+   "img": "",
+   "newArtist": true,
+   "why": "Brooklyn's Black Moon in 1993: dusty, head-nodding boom-bap from the crew that set up the late-90s New York sound"
+  },
+  {
+   "id": "7itHyuODr4R7Fdz454zn3F",
+   "name": "Daddy's Money",
+   "artist": "Ricochet",
+   "album": "Ricochet",
+   "duration": 183493,
+   "img": "",
+   "newArtist": true,
+   "why": "Ricochet's 1996 number one: uptempo, harmony-stacked country from the same era as Lonestar and Little Texas"
+  },
+  {
+   "id": "2IwuXiEjBo1vlHluE0mxQV",
+   "name": "Horse & Carriage (feat. Mase)",
+   "artist": "Cam'ron, Mase",
+   "album": "Confessions Of Fire",
+   "duration": 241533,
+   "img": "",
+   "newArtist": false,
+   "why": "Cam'ron's 1998 breakout with Mase: the Bad Boy-era Harlem crossover sound at its peak"
+  },
+  {
+   "id": "65xy8QjJE4G87p8XAJ6aGg",
+   "name": "When It Comes",
+   "artist": "Tyler Hilton",
+   "album": "The Tracks Of (U.S. Release)",
    "duration": 224280,
    "img": "",
    "newArtist": true,
-   "why": "Sassy modern country duet, a close cousin of Megan Moroney's sound"
+   "why": "Tyler Hilton's 2004 single: heartland-leaning acoustic rock from the One Tree Hill era"
   },
   {
-   "id": "1uPrIHgYztXSkkcts9jet8",
-   "name": "She Bangs - English Version",
-   "artist": "Ricky Martin",
-   "album": "Sound Loaded",
-   "duration": 280626,
-   "img": "",
-   "newArtist": true,
-   "why": "2000 Latin-pop dance hit from the same wave as Enrique Iglesias"
-  },
-  {
-   "id": "2flWhcGYxQHhb1EeeU2dOL",
-   "name": "Bar at the End of the World",
-   "artist": "Kenny Chesney",
-   "album": "Cosmic Hallelujah",
-   "duration": 208813,
-   "img": "",
-   "newArtist": false,
-   "why": "A beach-bar album track from Kenny Chesney's 2016 record"
-  },
-  {
-   "id": "71u5SjnkSQgzIt1UzHchbi",
-   "name": "Whoa!",
-   "artist": "Black Rob",
-   "album": "Life Story",
-   "duration": 238840,
-   "img": "",
-   "newArtist": true,
-   "why": "Bad Boy's 2000 street anthem, from the Puff Daddy and Mase era"
-  },
-  {
-   "id": "5FxgRnXBHMM0q4stwqrjjM",
-   "name": "Bye-Bye",
-   "artist": "Jo Dee Messina",
-   "album": "I'm Alright",
-   "duration": 199840,
-   "img": "",
-   "newArtist": true,
-   "why": "Upbeat 1998 country kiss-off, Tim McGraw's camp and Sara Evans's era"
-  },
-  {
-   "id": "4ocbH5ZJqajZIpUrqRUoue",
-   "name": "Meet Virginia",
-   "artist": "Train",
-   "album": "Train",
-   "duration": 239933,
-   "img": "",
-   "newArtist": true,
-   "why": "Late-90s pop-rock storytelling, a neighbor of Vertical Horizon and Matchbox Twenty"
-  },
-  {
-   "id": "2lBqGHtGLD5FGeJJYNKbGS",
-   "name": "Got Me Wrong",
-   "artist": "Alice In Chains",
-   "album": "Sap",
-   "duration": 249866,
-   "img": "",
-   "newArtist": false,
-   "why": "The acoustic, harmony-heavy side of Alice In Chains from the 1992 Sap EP"
-  },
-  {
-   "id": "6QUs5z2uEbSGZJpPGMfgQA",
-   "name": "Hell Yeah",
-   "artist": "Montgomery Gentry",
-   "album": "My Town",
-   "duration": 289560,
-   "img": "",
-   "newArtist": true,
-   "why": "2000s rowdy country duo in the Brooks & Dunn mold"
-  },
-  {
-   "id": "00isIFJWVpXIQ8HkGICSQp",
-   "name": "Together Forever",
-   "artist": "Rick Astley",
-   "album": "Whenever You Need Somebody",
-   "duration": 205533,
-   "img": "",
-   "newArtist": true,
-   "why": "1988 Stock Aitken Waterman dance-pop, the sound of the late-80s charts"
-  },
-  {
-   "id": "2ePiBvKtQOCBHq9uOlwiiU",
-   "name": "I'm Not Pretty",
-   "artist": "Megan Moroney",
-   "album": "Lucky",
-   "duration": 181066,
-   "img": "",
-   "newArtist": false,
-   "why": "A lesser-known Megan Moroney single from her 2023 debut album"
-  },
-  {
-   "id": "3GKL13lkM5nRc4zC1lIOrR",
-   "name": "Still Not a Player (feat. Joe) - Radio Version",
-   "artist": "Big Pun",
-   "album": "Capital Punishment",
-   "duration": 236800,
-   "img": "",
-   "newArtist": true,
-   "why": "1998 Bronx rap-R&B smash with Joe, smooth and bouncy"
-  },
-  {
-   "id": "60w5eL1G4Or7LlTSrR5r8a",
-   "name": "Pickup Man",
+   "id": "1T48e2TOc58hzeOd8evEJD",
+   "name": "Prop Me Up Beside the Jukebox (If I Die)",
    "artist": "Joe Diffie",
-   "album": "Third Rock From The Sun",
-   "duration": 216200,
-   "img": "",
-   "newArtist": true,
-   "why": "Fun 1994 country radio hit, Clay Walker and Tracy Lawrence territory"
-  },
-  {
-   "id": "6dwkFmLUz6hx2CZG2EqLol",
-   "name": "Collide",
-   "artist": "Howie Day",
-   "album": "Stop All The World Now",
-   "duration": 249120,
-   "img": "",
-   "newArtist": true,
-   "why": "2004 piano-and-guitar pop-rock, close to Gavin DeGraw and John Mayer"
-  },
-  {
-   "id": "3e2fDgC93LGc9Lbdvr6I9k",
-   "name": "River Of Deceit",
-   "artist": "Mad Season",
-   "album": "Above",
-   "duration": 302693,
-   "img": "",
-   "newArtist": true,
-   "why": "1995 Seattle supergroup fronted by Alice In Chains' Layne Staley"
-  },
-  {
-   "id": "2m6Wm0nBUJdDfCggvpWAnV",
-   "name": "If the World Had a Front Porch",
-   "artist": "Tracy Lawrence",
-   "album": "I See It Now",
-   "duration": 185666,
+   "album": "Honky Tonk Attitude",
+   "duration": 226266,
    "img": "",
    "newArtist": false,
-   "why": "A warm 1995 Tracy Lawrence single you might have missed"
+   "why": "Joe Diffie's 1993 honky-tonk hit, about as jukebox as country gets"
   },
   {
-   "id": "2L9N0zZnd37dwF0clgxMGI",
-   "name": "ceilings",
-   "artist": "Lizzy McAlpine",
-   "album": "five seconds flat",
-   "duration": 182887,
-   "img": "",
-   "newArtist": true,
-   "why": "Quiet, cinematic singer-songwriter pop for Gracie Abrams fans"
-  },
-  {
-   "id": "19TKY0KksXTyTGhAImxwQ1",
-   "name": "Redneck Yacht Club",
-   "artist": "Craig Morgan",
-   "album": "My Kind Of Livin'",
-   "duration": 230373,
-   "img": "",
-   "newArtist": true,
-   "why": "2005 lake-party country in the easygoing Kenny Chesney lane"
-  },
-  {
-   "id": "758wp6xs3ADdgIwdeHoXmX",
-   "name": "You're a God",
-   "artist": "Vertical Horizon",
-   "album": "Everything You Want",
-   "duration": 218760,
+   "id": "23MG7PAYUQp0esP2dzWHWj",
+   "name": "Nothing Left To Lose",
+   "artist": "Mat Kearney",
+   "album": "Nothing Left To Lose",
+   "duration": 263253,
    "img": "",
    "newArtist": false,
-   "why": "The second single from Vertical Horizon's 1999 album"
+   "why": "The 2006 title track from Mat Kearney's first big album: driving, wordy pop-rock in the NEEDTOBREATHE neighborhood"
   },
   {
-   "id": "04F6rARD2mv4JiT8WglIDz",
-   "name": "What Might Have Been",
-   "artist": "Little Texas",
-   "album": "Big Time",
-   "duration": 238800,
+   "id": "6JI5wNWYdBw68GZjOMmgK5",
+   "name": "Put It On",
+   "artist": "Big L",
+   "album": "Lifestylez Ov Da Poor & Dangerous",
+   "duration": 217626,
    "img": "",
    "newArtist": true,
-   "why": "1993 country power ballad with an 80s-rock feel"
-  },
-  {
-   "id": "7wF4asYZw8cAHEljYd2Wid",
-   "name": "Forever Like That",
-   "artist": "Ben Rector",
-   "album": "The Walking in Between",
-   "duration": 254026,
-   "img": "",
-   "newArtist": false,
-   "why": "An album track from Ben Rector's 2013 record, warm piano pop"
+   "why": "Harlem's Big L in 1995: a nimble, punchline-packed New York single that set up the whole late-90s Harlem sound"
   }
  ]
 }

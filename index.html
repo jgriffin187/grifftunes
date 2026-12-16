@@ -5143,7 +5143,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.56';
+const GT_VERSION='1.56.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -6640,10 +6640,11 @@ const twSongs=()=>{const L=TWK.latest;return L?L.songs.filter(s=>s&&s.id).map(s=
 async function twBuild(){
  if(REMOTE||provider!==SPOTIFY||!tok||!twScoped())return;
  const L=await twLoad();if(!L||!L.week)return;
- const built=store.get('wk_built',{});if(built[L.week])return;
+ // a remade week ("redo": 2 in the file) gets its own new Spotify playlist
+ const bk=L.week+(L.redo?'#'+L.redo:''),built=store.get('wk_built',{});if(built[bk])return;
  const pl=await api('/me/playlists',{method:'POST',body:{name:L.title||`GriffTunes Weekly · ${L.week}`,public:false,description:`${(L.songs||[]).length} new-to-you songs picked by Claude for Josh. Rate them in GriffTunes.`}});
  if(!pl||!pl.id)return;
- built[L.week]=pl.id;store.set('wk_built',built);
+ built[bk]=pl.id;store.set('wk_built',built);
  await api(`/playlists/${pl.id}/items`,{method:'POST',body:{uris:twSongs().map(s=>s.uri).slice(0,100)}});
  toast(`🆕 This Week is ready: ${(L.songs||[]).length} new songs (also in Spotify as “${pl.name}”)`);
 }

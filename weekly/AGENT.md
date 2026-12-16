@@ -79,3 +79,5 @@ the week is already made (say so in your reply) and change nothing.** Write `wee
 ## 5. Done
 
 Reply with one short paragraph: the week, how many songs, how many new artists, and anything that went wrong.
+
+- A week that was remade by hand carries `"redo": 2` (the jukebox builds a new Spotify playlist for it). Weekly runs never set it.

@@ -2,6 +2,11 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.56.1 — December 15, 2026
+
+- **This Week: a remade week gets a fresh Spotify playlist.** A week file with `"redo": 2` (or higher) is built again as its own playlist, so a week Claude picks again midweek shows up in Spotify too. Ratings already given stay, since they're kept per song.
+- The week of Dec 14 was picked again with the lifetime-history checks (`weekly/2026-12-14.json`, "Take 2").
+
 ## 1.56 — December 15, 2026
 
 - **Josh DJ knows your whole Spotify history.** Spotify's “extended streaming history” export is packed by `scripts/history_pack.py` into `weekly/history.enc`, gzipped and sealed with the This Week passphrase (AES-256-GCM, like `josh.enc`); only music is kept, with no IP addresses, countries or devices. The jukebox downloads it once a day if it changed, opens it with the passphrase and keeps it in IndexedDB. Josh DJ then:
