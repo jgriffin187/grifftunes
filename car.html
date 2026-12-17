@@ -227,7 +227,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.56';
+const CAR_VERSION='1.58';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -614,9 +614,9 @@ async function shuffleGo(){
  }finally{PK.on=false;const p=$('#pick');p.classList.add('out');setTimeout(()=>p.classList.remove('on','out'),450)}
 }
 // the quick show: covers flick past, the album lands, its title strips come up and a cursor clicks onto the song (about 3 seconds)
-async function pickShow(a,win){
- const p=$('#pick'),covers=shuffle((FL.list.length?FL.list:ALB.list||[]).filter(x=>x.img)).slice(0,10);
- p.innerHTML=`<div class="pkBox"><div class="pkReel"><img id="pkImg" src="${esc((covers[0]||a).img)}" alt=""><div class="tx"><small>Shuffling…</small><b id="pkName">&nbsp;</b><span id="pkArt">&nbsp;</span></div></div><div class="pkGrid" id="pkGrid"></div></div>`;
+async function pickShow(a,win,reel){
+ const p=$('#pick'),covers=shuffle((reel||(FL.list.length?FL.list:ALB.list||[])).filter(x=>x.img)).slice(0,10),round=!!reel;
+ p.innerHTML=`<div class="pkBox"><div class="pkReel"><img id="pkImg" src="${esc((covers[0]||a).img)}" alt=""${round?' style="border-radius:50%"':''}><div class="tx"><small>Shuffling…</small><b id="pkName">&nbsp;</b><span id="pkArt">&nbsp;</span></div></div><div class="pkGrid" id="pkGrid"></div></div>`;
  p.classList.remove('out');void p.offsetWidth;p.classList.add('on');
  const fast=calm();
  for(let k=0;k<(fast?2:9);k++){const c=covers[k%Math.max(1,covers.length)];if(c){$('#pkImg').src=c.img;$('#pkName').textContent=c.name;$('#pkArt').textContent=c.artist}await sleep(60+k*k*4)}
@@ -727,11 +727,13 @@ async function renderArtists(){
  const have=AGRP.filter(([g])=>list.some(a=>a.grp===g));if(!have.some(([g])=>g===ARTS.grp))ARTS.grp=(have[0]||['top'])[0];
  const show=list.filter(a=>a.grp===ARTS.grp);
  v.innerHTML=`<div class="seg">${have.map(([g,n])=>`<button data-ag="${g}" class="${g===ARTS.grp?'on':''}">${n}</button>`).join('')}</div>
+  ${show.length?`<button class="bigBtn gold" id="arShuf">🎲 Shuffle ${esc((AGRP.find(x=>x[0]===ARTS.grp)||[0,''])[1])}</button><p class="note" style="text-align:center;margin:0 16px">25 of these artists' biggest hits, mixed at random. Keeps playing with the phone locked.</p>`:''}
   <div class="grid" style="margin-top:10px">${show.map(a=>`<div class="tile" data-ar="${esc(a.id)}"><img src="${esc(a.img)}" alt="" loading="lazy" style="border-radius:50%"><b style="text-align:center">${esc(a.name)}</b></div>`).join('')||'<div class="loading">No artists here</div>'}</div>`;
 }
 $('#view').addEventListener('click',e=>{
  if(TAB!=='artists')return;
  if(e.target.closest('#arLogin')){login();return}
+ if(e.target.closest('#arShuf')){artShuffle();return}
  const g=e.target.closest('[data-ag]');if(g){ARTS.grp=g.dataset.ag;st.set('artGrp',ARTS.grp);renderArtists();return}
  const t=e.target.closest('[data-ar]');if(t)openArtist((ARTS.list||[]).find(a=>a.id===t.dataset.ar));
 });
@@ -747,6 +749,43 @@ async function artistHits(a){
  const R=t=>rank.get(songKey(t.name))||{peak:99,wk:0};
  lib.sort((x,y)=>R(x).peak-R(y).peak||R(y).wk-R(x).wk).forEach(add);
  return out.slice(0,40);
+}
+// Artist shuffle (1.58): 25 songs, each a random pick from a different artist's top 10 in the selected genre, dealt up front
+// so it plays with the phone locked. Hits come from what the jukebox has saved, then this phone's own saved lookups (30 days),
+// then one Spotify search per missing artist (all at once the first time, then saved), then the artist's chart songs.
+const CH_DAYS=30;
+async function artShuffle(){
+ if(PK.on)return;const g=ARTS.grp,gn=(AGRP.find(x=>x[0]===g)||[0,'artists'])[1];
+ const arts=shuffle((ARTS.list||[]).filter(a=>a.grp===g));if(!arts.length){toast('No artists here to shuffle','warn');return}
+ PK.on=true;const btn=$('#arShuf');if(btn){btn.disabled=true;btn.textContent='🎲 Picking…'}
+ try{
+  const H=(await kvGet('hits'))||{},C=(await kvGet('carHits'))||{},row=x=>({id:x[0],uri:'spotify:track:'+x[0],name:x[1],artist:x[2],album:x[3],img:x[4],duration:x[5]});
+  const saved=a=>{if(H[a.id]&&H[a.id].length)return H[a.id].slice(0,10).map(row);const c=C[a.id];if(c&&c.t&&c.t.length&&Date.now()-c.at<CH_DAYS*864e5)return c.t.map(row);return null};
+  const chosen=[];for(let i=0;chosen.length<25&&i<25*4;i++)chosen.push(arts[i%arts.length]);
+  const uniq=[...new Map(chosen.map(a=>[a.id,a])).values()],miss=uniq.filter(a=>!saved(a));
+  let limited=false,changed=false;
+  if(miss.length){if(btn)btn.textContent=`🎲 Looking up ${miss.length} artist${miss.length>1?'s':''}…`;
+   let i=0;await Promise.all([0,1].map(async()=>{while(i<miss.length&&!limited){const a=miss[i++];
+    try{const j=await api('/search?type=track&limit=10&q='+encodeURIComponent(`artist:"${a.name}"`));
+     const raw=((j&&j.tracks&&j.tracks.items)||[]).filter(t=>t&&t.id&&t.artists&&t.artists.length&&t.is_playable!==false);
+     let pick=raw.filter(t=>t.artists[0].id===a.id);if(pick.length<5)pick=pick.concat(raw.filter(t=>!pick.includes(t)&&t.artists.some(x=>x.id===a.id)));
+     const seen=new Set(),rows=[];for(const t of pick){const k=songKey(t.name);if(seen.has(k))continue;seen.add(k);const im=(t.album&&t.album.images||[]).find(x=>x.width>=250&&x.width<=700)||((t.album&&t.album.images)||[])[0];rows.push([t.id,t.name,t.artists.map(x=>x.name).join(', '),(t.album&&t.album.name)||'',im?im.url:'',t.duration_ms||0])}
+     if(rows.length){C[a.id]={at:Date.now(),t:rows.slice(0,10)};changed=true}
+    }catch(e){if(e.status===429)limited=true}}}));
+   if(changed){const ks=Object.keys(C);if(ks.length>500)ks.sort((x,y)=>C[x].at-C[y].at).slice(0,ks.length-500).forEach(k=>delete C[k]);await kvSet('carHits',C)}
+  }
+  const hitsOf=new Map();
+  for(const a of uniq){let l=saved(a);if(!l||!l.length)l=(await artistHits(a)).slice(0,10);hitsOf.set(a.id,l||[])}
+  const out=[],used=new Set();
+  for(const a of chosen){if(out.length>=25)break;const opts=(hitsOf.get(a.id)||[]).filter(t=>t&&t.id&&!used.has(t.id));if(!opts.length)continue;
+   const t=opts[Math.floor(Math.random()*opts.length)];used.add(t.id);out.push(Object.assign({},t,{img:t.img||a.img,tag:a.name,_a:a}))}
+  if(!out.length){toast(limited?'Spotify asked GriffTunes to slow down. Try again in a bit':'No playable hits for these artists','warn');return}
+  if(limited)toast(`Spotify asked GriffTunes to slow down, so this mix uses the ${out.length} artists it already knew`,'warn');
+  const first=out[0],fa=first._a;
+  await pickShow({name:fa.name,artist:'Greatest Hits',img:fa.img,tracks:hitsOf.get(fa.id)||[first]},first,arts);
+  await playList(out.map(({_a,...t})=>t),0,`Shuffle · ${gn} artists`);
+ }finally{PK.on=false;const p=$('#pick');if(p.classList.contains('on')){p.classList.add('out');setTimeout(()=>p.classList.remove('on','out'),450)}
+  const b=$('#arShuf');if(b){b.disabled=false;b.textContent=`🎲 Shuffle ${gn}`}}
 }
 async function artistAlbums(a){
  const hit=ARTS.albs.get(a.id);if(hit)return hit;

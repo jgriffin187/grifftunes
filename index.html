@@ -3249,6 +3249,7 @@ function djWhy(t,how){
   if(c.chart==='dance')return`It's the dance countdown: No. ${c.pos||'?'} on this week's Billboard Dance/Electronic Songs chart. Bring club energy.`;
   return`It's a chart countdown: No. ${c.pos||'?'}${c.date?` on the Hot 100 for the week of ${c.date}`:''}${c.year&&!c.date?` (${c.year})`:''}.`}
  if(how==='queue')return'Someone requested this song on the jukebox.';
+ if(t.smA)return`Artist shuffle just spun the jukebox to ${t.smA} and picked one of their biggest hits at random.`;
  if(how==='sm'||t.sm)return`Shuffle mode just spun the jukebox and landed on the album "${t.album||''}", then picked this song from it at random.`;
  if(how==='ctx'||t.cont)return`It continues from the album or playlist "${t.cont||(P.ctx&&P.ctx.it&&P.ctx.it.name)||''}".`;
  if(how==='radio'||t.radio)return`It's on the ${t.radio||stationById(S.station).name} radio station.`;
@@ -3953,7 +3954,59 @@ async function shufPlay(it){
 // The Shuffle button on My Albums is a switch. While it's on, each time Up Next runs dry the carousel spins to a random album,
 // its songs come up on a title card, a lit cursor hops between them and clicks onto one, and that song plays.
 // No song repeats this session (until every album has had its turn), and an album waits for 5 others before it can come back.
-const SM={on:false,busy:false,gen:0,fast:false,hurry:null,albums:[],played:new Set(),recentAlb:[],done:new Set()};
+const SM={on:false,busy:false,gen:0,fast:false,hurry:null,albums:[],played:new Set(),recentAlb:[],done:new Set(),kind:'albums',artists:[],grp:'top',lastArt:null,lastSong:null,limitedUntil:0};
+// Artist shuffle (1.58): the same switch on the Artists tab spins to a random artist in the selected genre chip and plays
+// one of their biggest hits, purely at random. Each artist's top 10 costs one Spotify search, saved for 30 days (art_hits),
+// with new lookups spaced about a minute apart; when Spotify pushes back it sticks to artists it already has saved.
+const smTab=()=>SM.kind==='artists'?'artists':'albums';
+const AH_DAYS=30;
+function smArtists(){
+ if(tabId==='artists'&&ART_ALL.length){const f=ARTF,a=ART_ALL.filter(x=>x&&x.type==='artist'&&x.id&&(f==='all'||x.grp===f));if(a.length){SM.artists=a.map(x=>Object.assign({},x));SM.grp=f}}
+ return SM.artists;
+}
+const ahGrpName=g=>(AGRP.find(x=>x[0]===g)||[0,'All'])[1];
+const ahAll=()=>store.get('art_hits',{});
+const ahFresh=e=>e&&Array.isArray(e.t)&&e.t.length&&Date.now()-e.at<AH_DAYS*864e5;
+const ahRow=t=>[t.id,t.name||'',t.artist||'',t.album||'',t.img||'',t.duration||0];
+const ahTrack=r=>({id:r[0],uri:'spotify:track:'+r[0],name:r[1],artist:r[2],album:r[3],img:r[4],duration:r[5]});
+function ahSave(id,tracks){
+ if(!id||!tracks||!tracks.length)return;const A=ahAll();A[id]={at:Date.now(),t:tracks.filter(t=>t&&t.id).slice(0,10).map(ahRow)};
+ const ks=Object.keys(A);if(ks.length>500)ks.sort((a,b)=>A[a].at-A[b].at).slice(0,ks.length-500).forEach(k=>delete A[k]);
+ store.set('art_hits',A);
+}
+// saved already? (art_hits, or the artist's page opened on the jukebox in the last 30 days)
+function ahSaved(a){
+ const e=ahAll()[a.id];if(ahFresh(e))return e.t.map(ahTrack);
+ const L=store.get('gt_lists',{});for(const k of Object.keys(L))if(k.startsWith('spotify:artist:'+a.id+':')||k.startsWith('spotify:hits:'+a.id+':')){const v=L[k];if(v&&Array.isArray(v.tracks)&&v.tracks.length&&Date.now()-v.at<AH_DAYS*864e5)return v.tracks.slice(0,10)}
+ return null;
+}
+const ahCanLook=()=>Date.now()>SM.limitedUntil&&Date.now()-store.get('art_hits_last',0)>60e3;
+async function ahLookup(a){
+ store.set('art_hits_last',Date.now());
+ let j;try{j=await api('/search?type=track&limit=10&q='+encodeURIComponent(`artist:"${a.name}"`))}catch(e){if(e.status===429)SM.limitedUntil=Date.now()+30*60e3;return null}
+ const raw=((j&&j.tracks&&j.tracks.items)||[]).filter(t=>t&&t.artists&&t.artists.length);
+ const isA=x=>x&&(a.id?x.id===a.id:String(x.name).toLowerCase()===String(a.name).toLowerCase());
+ let pick=raw.filter(t=>isA(t.artists[0]));if(pick.length<5)pick=pick.concat(raw.filter(t=>!pick.includes(t)&&t.artists.some(isA)));
+ const out=dedupeHits(pick.map(t=>spT(t)).filter(Boolean));ahSave(a.id,out);return out;
+}
+// no search possible: the artist's chart songs from the song library
+function ahLib(a){
+ const n=String(a.name||'').toLowerCase(),seen=new Set(),out=[];if(!LIB.map)return out;
+ for(const v of LIB.map.values()){const t=v&&v.t;if(t&&t.id&&String(t.artist||'').toLowerCase().split(/,| & | feat/)[0].trim()===n&&!seen.has(songKey(t.name))){seen.add(songKey(t.name));out.push(t)}}
+ return out.slice(0,10);
+}
+async function ahHits(a){
+ const s=ahSaved(a);if(s&&s.length)return s;
+ if(Date.now()>SM.limitedUntil){const l=await ahLookup(a);if(l&&l.length)return l}
+ return ahLib(a);
+}
+function smPickArtist(){
+ const all=smArtists();if(!all.length)return null;
+ let pool=all.length>1?all.filter(a=>a.id!==SM.lastArt):all;
+ // between lookups (or while Spotify is pushing back), stick to artists whose hits are already saved
+ if(!ahCanLook()){const saved=pool.filter(a=>ahSaved(a)),any=all.filter(a=>ahSaved(a));if(saved.length)pool=saved;else if(any.length)pool=any}
+ return pool[Math.floor(Math.random()*pool.length)];
+}
 const smCalm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const smWait=ms=>new Promise(r=>{if(SM.fast)ms=Math.min(ms,25);const t=setTimeout(r,ms);SM.hurry=()=>{clearTimeout(t);r()}});
 function smHurryNow(){SM.fast=true;if(SM.hurry)SM.hurry()}
@@ -3962,17 +4015,19 @@ function smAlbums(){
  if(a.length)SM.albums=a.map(it=>Object.assign({},it));return SM.albums;
 }
 function smBtn(){
- const b=$('#shufBtn');if(!b)return;const mine=tabId==='albums'&&!REMOTE;
- b.classList.toggle('smOn',mine&&SM.on);b.textContent=mine&&SM.on?'🎲 Shuffle ON':'🎲 Shuffle';
- b.setAttribute('aria-label',mine?(SM.on?'Shuffle mode is on: tap to turn it off':'Shuffle mode: spin, pick a song, repeat'):'Shuffle: spin and play something');
+ const b=$('#shufBtn');if(!b)return;const mine=(tabId==='albums'||tabId==='artists')&&!REMOTE,here=mine&&SM.on&&smTab()===tabId;
+ b.classList.toggle('smOn',here);b.textContent=here?'🎲 Shuffle ON':'🎲 Shuffle';
+ b.setAttribute('aria-label',mine?(here?'Shuffle mode is on: tap to turn it off':'Shuffle mode: spin, pick a song, repeat'):'Shuffle: spin and play something');
  if(mine)b.disabled=false;
 }
-function smToggle(){
- if(REMOTE)return;
- if(SM.on){smOff();toast('🎲 Shuffle mode off');return}
- if(XM.active){toast('🎄 Christmas Mode is on: turn it off to shuffle your albums','warn');return}
- if(!smAlbums().length){toast('No albums to shuffle','warn');return}
- SM.on=true;smBtn();sfx('add');toast('🎲 Shuffle mode on · tap Shuffle again to stop');
+function smToggle(kind){
+ if(REMOTE)return;kind=kind||(tabId==='artists'?'artists':'albums');
+ if(SM.on&&SM.kind===kind){smOff();toast('🎲 Shuffle mode off');return}
+ if(XM.active){toast(`🎄 Christmas Mode is on: turn it off to shuffle your ${kind==='artists'?'artists':'albums'}`,'warn');return}
+ if(SM.on)smOff();
+ if(kind==='artists'?!smArtists().length:!smAlbums().length){toast(kind==='artists'?'No artists to shuffle':'No albums to shuffle','warn');return}
+ SM.kind=kind;SM.lastArt=null;SM.lastSong=null;
+ SM.on=true;smBtn();sfx('add');toast(kind==='artists'?`🎲 Artist shuffle on · ${ahGrpName(SM.grp)} · tap Shuffle again to stop`:'🎲 Shuffle mode on · tap Shuffle again to stop');
  smKick();
 }
 function smOff(quiet){SM.on=false;SM.gen++;smHurryNow();smClose(true);smBtn();if(quiet)toast('🎲 Shuffle mode off')}
@@ -4003,8 +4058,8 @@ function smPath(from,to,n){
 }
 async function smSpin(al,live){
  let target=flow.findIndex(it=>it&&it.id===al.id);
- if(target<0&&tabId==='albums'&&flow.length>1){let j=0;flow.forEach((_,k)=>{if(Math.abs(k-fi)>Math.abs(j-fi))j=k});const f=flow.slice();f[j]=al;renderFlow(f,fi);target=j}
- if(tabId!=='albums'||target<0||$('.modal.open')||(DECK.open&&!DECK.saver)||LYR.open)return;
+ if(target<0&&tabId===smTab()&&flow.length>1){let j=0;flow.forEach((_,k)=>{if(Math.abs(k-fi)>Math.abs(j-fi))j=k});const f=flow.slice();f[j]=al;renderFlow(f,fi);target=j}
+ if(tabId!==smTab()||target<0||$('.modal.open')||(DECK.open&&!DECK.saver)||LYR.open)return;
  SHUF.on=true;lastFlowTouch=Date.now()+60000;
  const box=$('#flow'),path=smPath(fi,target,flow.length),N=path.length,fx=hueOn()&&S.hueFx&&S.hueMode!=='off';
  box.classList.add('spinning');
@@ -4040,13 +4095,13 @@ async function smCardRun(al,tr,win,live){
  clearTimeout(SM.closeT);box.classList.remove('out','won');
  const n=tr.length,cols=n>9?2:1,rows=Math.ceil(n/cols),sh=Math.round(Math.max(24,Math.min(58,(innerHeight*.9-250)/rows-7)));
  const artist=al.sub||win.artist||'',img=al.img||win.img||'';
- box.innerHTML=`<div class="smBox"><div class="smHead"><div class="smCov">${img?`<img src="${esc(img)}" alt="">`:''}</div><div class="smTxt"><small>Now selecting</small><h2>${esc(al.name||win.album||'')}</h2><p>${esc(artist)}</p></div><div class="smBadge">🎲 Shuffle</div></div>`+
-  `<div class="smGrid" style="--cols:${cols};--rows:${rows};--sh:${sh}px">${tr.map((t,i)=>`<div class="smStrip${SM.played.has(t.id)&&t.id!==win.id?' done':''}" style="--d:${(Math.min(i,24)*.025).toFixed(3)}s"><b>${smLbl(i)}</b><span>${esc(t.name)}</span><em>${smDur(t.duration)}</em></div>`).join('')}</div>`+
-  `<div class="smFoot">Tap to pick now · tap Shuffle on My Albums to stop</div></div>`;
+ box.innerHTML=`<div class="smBox"><div class="smHead"><div class="smCov">${img?`<img src="${esc(img)}" alt="">`:''}</div><div class="smTxt"><small>${SM.kind==='artists'?'Now spinning':'Now selecting'}</small><h2>${esc(al.name||win.album||'')}</h2><p>${esc(artist)}</p></div><div class="smBadge">🎲 Shuffle</div></div>`+
+  `<div class="smGrid" style="--cols:${cols};--rows:${rows};--sh:${sh}px">${tr.map((t,i)=>`<div class="smStrip${SM.kind!=='artists'&&SM.played.has(t.id)&&t.id!==win.id?' done':''}" style="--d:${(Math.min(i,24)*.025).toFixed(3)}s"><b>${smLbl(i)}</b><span>${esc(t.name)}</span><em>${smDur(t.duration)}</em></div>`).join('')}</div>`+
+  `<div class="smFoot">Tap to pick now · tap Shuffle on ${SM.kind==='artists'?'Artists':'My Albums'} to stop</div></div>`;
  void box.offsetWidth;box.classList.add('on');
  await smWait(smCalm()?200:620);if(!live())return;
  const strips=[...box.querySelectorAll('.smStrip')],wi=tr.indexOf(win);
- const cand=tr.map((t,i)=>i).filter(i=>i===wi||!SM.played.has(tr[i].id));
+ const cand=tr.map((t,i)=>i).filter(i=>i===wi||SM.kind==='artists'||!SM.played.has(tr[i].id));
  const M=smCalm()?4:16+Math.floor(Math.random()*4),fx=hueOn()&&S.hueFx&&S.hueMode!=='off';let cur=-1;
  for(let k=0;k<M&&live()&&!SM.fast;k++){
   let nx=wi;
@@ -4071,6 +4126,21 @@ async function smShow(){
  SM.busy=true;SM.fast=false;const g=SM.gen,live=()=>SM.on&&g===SM.gen;
  try{
   if(attractOn)hideAttract();lastInput=Date.now();
+  if(SM.kind==='artists'){
+   for(let tries=0;tries<4&&live();tries++){
+    const ar=smPickArtist();if(!ar)break;
+    const trP=ahHits(ar).then(l=>(l||[]).filter(t=>t&&!unplayable(t)).map(slimT).filter(t=>t&&t.uri&&t.name).map(t=>Object.assign(t,{img:t.img||ar.img,ctx:false,cont:undefined}))).catch(e=>({err:e}));
+    await smSpin(ar,live);if(!live())return null;
+    const tr=await trP;if(!live())return null;
+    if(tr.err||!tr.length){SM.lastArt=ar.id;console.warn('[GriffTunes] artist shuffle: no songs for',ar.name,tr.err||'');continue}
+    const pool=tr.length>1?tr.filter(t=>t.id!==SM.lastSong):tr,win=pool[Math.floor(Math.random()*pool.length)];
+    await smCardRun({name:ar.name,sub:'Greatest Hits · '+ahGrpName(SM.grp),img:ar.img},tr,win,live);if(!live()){smClose(true);return null}
+    SM.lastArt=ar.id;SM.lastSong=win.id;lastInput=Date.now();
+    return Object.assign({},win,{sm:true,smA:ar.name});
+   }
+   if(live())toast("🎲 Artist shuffle couldn't find a song to play",'warn');
+   return null;
+  }
   for(let tries=0;tries<4&&live();tries++){
    const al=smPickAlbum();if(!al)break;
    // fetch the songs while the carousel spins (saved on the jukebox, so an album only asks Spotify once)
@@ -5276,7 +5346,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.57.1';
+const GT_VERSION='1.58';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -5750,7 +5820,7 @@ document.addEventListener('click',e=>{
   clearTimeout(b._t);b.classList.remove('armed');b.textContent='Clear';
   if(REMOTE){if(RM.owner){P.queue=[];renderQueue();remoteCmd({t:'qclear'});toast('Up Next cleared')}return}
   P.queue=[];saveQueue();renderQueue();sfx('err');toast('Up Next cleared');return}
- if(e.target.closest('#shufBtn')){if(REMOTE){if(RM.owner){sfx('tick');remoteShuffle()}}else if(tabId==='albums')smToggle();else shuffleSpin();return}
+ if(e.target.closest('#shufBtn')){if(REMOTE){if(RM.owner){sfx('tick');remoteShuffle()}}else if(tabId==='albums'||tabId==='artists')smToggle();else shuffleSpin();return}
  const az=e.target.closest('[data-az]');if(az){const L=az.dataset.az,sh=$('#shelf'),i=MYALB.findIndex(x=>azLetter(x.sub)===L),t=i>=0&&sh.children[i];if(t){sfx('tick');sh.scrollTo({left:Math.max(0,t.offsetLeft-sh.offsetLeft-4)})}return}
  const ag=e.target.closest('[data-agrp]');if(ag){sfx('tick');if(tabId==='christmas')XMF=ag.dataset.agrp;else ARTF=ag.dataset.agrp;showTabItems(ART_ALL);return}
  if(e.target.closest('#followSync')){sfx('tick');const b=$('#followSync');b.textContent='Syncing…';b.disabled=true;const n0=(store.get('sp_follow',{items:[]}).items||[]).length;followedArtists(true).then(l=>{TABC.delete(tabKey('artists'));const d=l.length-n0;toast(FOLLOW_NEED?'Sign in to Spotify again to sync the artists you follow':d>0?`Synced: ${d} new artist${d>1?'s':''} (${l.length} followed)`:`Synced: ${l.length} followed artists`);if(tabId==='artists')loadTab('artists')});return}
@@ -5931,7 +6001,8 @@ async function hostHandle(c,d){
    // the songs the genre stations (Country, Rock, Hip-Hop…) have found for each of their artists, so the car's stations match the jukebox's
    const crew={};for(const[k,v]of Object.entries(store.get('gt_radio_art',{}))){if(v&&Array.isArray(v.tracks)&&v.tracks.length)crew[k]=v.tracks.filter(t=>t&&t.id).map(t=>[t.id,t.name||'',t.artist||'',t.album||'',t.img||'',t.duration||0])}
    // each artist's Greatest Hits that the jukebox has looked up (the car's Artists tab never searches Spotify itself)
-   const hits={};for(const[k,v]of Object.entries(store.get('gt_lists',{}))){const m=k.match(/^spotify:(?:artist|hits):([^:]+):/);if(m&&v&&Array.isArray(v.tracks)&&v.tracks.length)hits[m[1]]=v.tracks.filter(t=>t&&t.id).map(t=>[t.id,t.name||'',t.artist||'',t.album||'',t.img||'',t.duration||0])}
+   const hits={};for(const[k,e]of Object.entries(ahAll()))if(ahFresh(e))hits[k]=e.t;
+   for(const[k,v]of Object.entries(store.get('gt_lists',{}))){const m=k.match(/^spotify:(?:artist|hits):([^:]+):/);if(m&&v&&Array.isArray(v.tracks)&&v.tracks.length)hits[m[1]]=v.tracks.filter(t=>t&&t.id).map(t=>[t.id,t.name||'',t.artist||'',t.album||'',t.img||'',t.duration||0])}
    let dj=null;try{dj=await djxCar()}catch(e){}
    reply({ok:true,clientId:S.clientId||'',lib,crew,hits,artGrp:store.get('art_grp',{}),dj});toast(`🚗 GriffTunes Car copied the song library (${lib.length.toLocaleString()} songs)`);return}
   // couch remote: reload GriffTunes on the jukebox (the music keeps playing on the speaker and is picked back up; the queue is saved)
@@ -5970,7 +6041,9 @@ async function hostHandle(c,d){
   // couch remote: Shuffle spins on the big screen, on the same tab (and genre chip) the phone is looking at
   if(d.t==='shuffle'){
    // My Albums: the phone's Shuffle turns shuffle mode on or off
-   if(d.tab==='albums'){if(DECK.open&&!DECK.saver)closeDeck();if(attractOn)hideAttract();lastInput=Date.now();const was=SM.on;if(tabId!=='albums')await loadTab('albums');setTimeout(smToggle,350);reply({ok:true,sm:was?'off':'on'});return}
+   if(d.tab==='albums'){if(DECK.open&&!DECK.saver)closeDeck();if(attractOn)hideAttract();lastInput=Date.now();const was=SM.on&&SM.kind==='albums';if(tabId!=='albums')await loadTab('albums');setTimeout(()=>smToggle('albums'),350);reply({ok:true,sm:was?'off':'on'});return}
+   // Artists: the phone's Shuffle turns artist shuffle on or off for the genre chip the phone is looking at
+   if(d.tab==='artists'){if(DECK.open&&!DECK.saver)closeDeck();if(attractOn)hideAttract();lastInput=Date.now();const was=SM.on&&SM.kind==='artists';if(typeof d.grp==='string')ARTF=d.grp;if(tabId!=='artists')await loadTab('artists');else if(ART_ALL.length)showTabItems(ART_ALL);setTimeout(()=>smToggle('artists'),350);reply({ok:true,sm:was?'off':'on'});return}
    if(SHUF.on){reply({ok:false,msg:'Already spinning'});return}
    if(DECK.open&&!DECK.saver)closeDeck();if(attractOn)hideAttract();lastInput=Date.now();
    const tab=SHUF_TABS.includes(d.tab)&&(d.tab!=='christmas'||S.xmas)?d.tab:'artists';if(typeof d.grp==='string'){if(tab==='christmas')XMF=d.grp;else if(tab==='artists')ARTF=d.grp}

@@ -2,6 +2,13 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.58 — December 17, 2026
+
+- **Artist shuffle on the jukebox.** The 🎲 Shuffle button on the Artists tab is now an on/off switch, like My Albums. While it's on, the cover flow spins to a random artist in whichever genre chip is selected (Most Played, Pop, Country, Hip Hop, Rock, Other or All), a "Now spinning" card flips through their top 10 hits and lands on one, and that plays. When Up Next runs dry it spins again, until Shuffle is tapped off. Picks are purely random (only the same artist or song twice in a row is avoided). Queued songs and countdowns still come first; the radio or Christmas Mode turns it off. It replaces the old one-artist spin (10 hits, then stop). The couch remote's Shuffle on Artists turns it on or off for the phone's genre chip. DJ Griff knows when a song came from artist shuffle.
+- **Gentle on Spotify.** Each artist's top 10 costs one search (the artist page used 3) and is saved for 30 days (`art_hits`, up to 500 artists; an artist page opened in the last 30 days counts too). New lookups are spaced about a minute apart: between them it picks from artists already saved. If Spotify pushes back (429) it uses only saved artists for 30 minutes, then the artist's chart songs from the song library. Saved hits go to GriffTunes Car with the library sync.
+- **GriffTunes Car: Shuffle on the Artists tab.** A 🎲 Shuffle button above the artists deals 25 songs up front, each a random pick from a different artist's top 10 in the selected genre (artists repeat only when the genre has fewer than 25), so it keeps playing with the phone locked. Hits come from what the jukebox has saved, then the phone's own saved lookups (30 days, `carHits`), then one quick search per missing artist (the first time only), then chart songs. If Spotify pushes back, the mix uses the artists it already knows.
+- Tested headless with a fake Spotify: genre-only picks, 1 search per new artist then 0, throttle reuses saved artists, Car first shuffle 15 searches (5 already saved by the jukebox) and 0 the second time. Not yet tried on the Chromebox or a phone.
+
 ## 1.57.1 — December 17, 2026
 
 - **New Releases dates fixed.** The "Out today / Out 3 days ago" label was written into each card when the list was built (Friday mornings) and then kept all week, so a Friday "Out today" still said that on Thursday. `nrFresh` now works the label out again from the release date each time the tab is shown. Albums Spotify dates only by year or month now say "Out 2025" / "Out Nov 2025" instead of a made-up day.
