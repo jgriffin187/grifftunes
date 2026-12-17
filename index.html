@@ -2309,7 +2309,10 @@ function markRefused(id){
  if(typeof ALB!=='undefined'&&ALB.tracks&&ALB.tracks.some(t=>t.id===id)){ALB.tracks=ALB.tracks.filter(t=>t.id!==id);const b=$('#albumAll');if(ALB.tracks.length<2)b.style.display='none';else b.innerHTML=b.innerHTML.replace(/· \d+ songs/,`· ${ALB.tracks.length} songs`)}
  $$('.tRow').forEach(r=>{const t=REG.get(r.dataset.k);if(t&&t.id===id&&!r.classList.contains('noPlay'))r.outerHTML=row(t,(+r.querySelector('.tNum').textContent||1)-1)})}
 function newLabel(d){
- if(!d)return 'New';const days=Math.round((Date.now()-new Date(d+'T12:00:00'))/864e5);
+ if(!d)return 'New';
+ // Spotify sometimes gives only "2025" or "2025-11"; don't call those "Out today"
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return /^\d{4}-\d{2}$/.test(d)?'Out '+new Date(d+'-15T12:00:00').toLocaleDateString(undefined,{month:'short',year:'numeric'}):'Out '+String(d).slice(0,4);
+ const days=Math.round((Date.now()-new Date(d+'T12:00:00'))/864e5);
  if(days<=0)return 'Out today';if(days===1)return 'Out yesterday';if(days<7)return `Out ${days} days ago`;
  return 'Out '+new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
 }
@@ -2502,7 +2505,7 @@ const SPOTIFY={
   const c=store.get('nr_cache',null);
   if(c&&c.items&&c.items.length){
    if(c.at<nrWeekStart()&&!this.nrBusy){this.nrBusy=true;this.newReleasesBuild().then(()=>{TABC.delete(tabKey('new'))}).catch(()=>{}).finally(()=>{this.nrBusy=false})}
-   return nrSort(c.items);
+   return nrFresh(nrSort(c.items));
   }
   if(this.nrBusy&&this.nrP)return this.nrP;
   this.nrBusy=true;this.nrP=this.newReleasesBuild().finally(()=>{this.nrBusy=false;this.nrP=null});
@@ -4089,6 +4092,8 @@ async function smShow(){
 // most recent Friday at 5 AM local time (new music is out everywhere by then)
 // New Releases order: "For you" picks first, then everything else; newest release first within each group
 function nrSort(items){const fy=x=>/For you/.test((x&&x.sub)||''),byD=(a,b)=>String(b.rd||'').localeCompare(String(a.rd||''));return items.filter(fy).sort(byD).concat(items.filter(x=>!fy(x)).sort(byD))}
+// The list is kept all week, so "Out today" is worked out again from the release date every time it's shown (1.57.1)
+function nrFresh(items){return items.map(x=>{if(!x||!x.rd||!x.sub)return x;const p=x.sub.split(' · '),i=p.findIndex((v,k)=>k>0&&(/^Out /.test(v)||v==='New'));if(i<0)return x;p[i]=newLabel(x.rd);return Object.assign({},x,{sub:p.join(' · ')})})}
 function nrWeekStart(now=new Date()){const d=new Date(now);d.setHours(5,0,0,0);const back=(d.getDay()-5+7)%7;d.setDate(d.getDate()-back);if(d>now)d.setDate(d.getDate()-7);return d.getTime()}
 // Friday morning refresh: once the week turns over, rebuild New Releases when nothing is playing (or by noon regardless)
 setInterval(()=>{
@@ -5271,7 +5276,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.57';
+const GT_VERSION='1.57.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;

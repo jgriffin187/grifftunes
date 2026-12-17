@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.57.1 — December 17, 2026
+
+- **New Releases dates fixed.** The "Out today / Out 3 days ago" label was written into each card when the list was built (Friday mornings) and then kept all week, so a Friday "Out today" still said that on Thursday. `nrFresh` now works the label out again from the release date each time the tab is shown. Albums Spotify dates only by year or month now say "Out 2025" / "Out Nov 2025" instead of a made-up day.
+
 ## 1.57 — December 16, 2026
 
 - **DJ Griff's glowing orb.** Whenever DJ Griff talks (Josh DJ set intros, breaks between songs, Hey DJ / Ask DJ answers, roasts, Christmas, Fitz and Yacht Mode lines), a Spotify-DJ-style orb fades in over the Now Playing album art: three soft blobs in the cover's accent colors (red and green in Christmas Mode, sunset colors in Yacht Mode) that drift, stretch and brighten with his voice, with his words appearing under it as he says them. Over the screensaver, the Fitz screen or an open window it shows in the top-right corner instead.
