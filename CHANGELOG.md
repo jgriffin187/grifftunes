@@ -2,6 +2,13 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.57 — December 16, 2026
+
+- **DJ Griff's glowing orb.** Whenever DJ Griff talks (Josh DJ set intros, breaks between songs, Hey DJ / Ask DJ answers, roasts, Christmas, Fitz and Yacht Mode lines), a Spotify-DJ-style orb fades in over the Now Playing album art: three soft blobs in the cover's accent colors (red and green in Christmas Mode, sunset colors in Yacht Mode) that drift, stretch and brighten with his voice, with his words appearing under it as he says them. Over the screensaver, the Fitz screen or an open window it shows in the top-right corner instead.
+- **It follows his real voice.** The WiiM plays the clip, so the browser can't listen to it. `djSpeech` now hands each clip to `vzKeep`, which decodes it silently (`OfflineAudioContext`, no sound from the Chromebox) and measures its loudness 50 times a second. `djPlayWiim` replays that curve from the moment the WiiM is told to play, shifted by **Settings → DJ Griff → Orb timing on the WiiM** (default 0.8 s); on this jukebox's own speaker (`djPlay`) it follows the audio's own clock. If a clip can't be measured, the orb moves in a talking rhythm for the clip's length instead.
+- Settings → DJ Griff: **Show a glowing orb while DJ Griff talks** (on by default) and **Orb timing on the WiiM**. **▶ Preview DJ Griff** and the WiiM test show the orb in the top corner, so the timing can be tuned with Settings open.
+- One canvas, drawn only while he talks (a few gradients and 3 paths per frame), at up to 1.5× pixel density to stay light on the Chromebox.
+
 ## 1.56.1 — December 15, 2026
 
 - **This Week: a remade week gets a fresh Spotify playlist.** A week file with `"redo": 2` (or higher) is built again as its own playlist, so a week Claude picks again midweek shows up in Spotify too. Ratings already given stay, since they're kept per song.
