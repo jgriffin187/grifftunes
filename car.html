@@ -273,7 +273,7 @@ function jukeboxSync(){
     });
    });
    if(!r||!r.ok)throw new Error((r&&r.msg)||'The jukebox said no');
-   if(!r.clientId&&!st.get('clientId',''))throw new Error("The jukebox isn't signed in to Spotify yet (Settings → Spotify on the jukebox)");
+   if(!r.clientId&&!st.get('clientId',''))throw new Error("The jukebox isn't signed in to Spotify yet (Settings → Connections on the jukebox)");
    if(r.clientId&&r.clientId!==st.get('clientId','')){if(st.get('clientId','')){st.del('tok');TOK=null}st.set('clientId',r.clientId)}
    if(Array.isArray(r.lib)){await kvSet('extra',r.lib);LIB.map=null;LIB.ready=null}
    if(r.crew&&typeof r.crew==='object')await kvSet('crew',r.crew);

@@ -1320,8 +1320,8 @@ html:not(.remote) .askType{display:none}
 .settings .sheet{width:min(1180px,95vw);height:min(1000px,94vh)}
 .settings .sBody{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;padding:4px 0 0}
 .setWrap{flex:1;min-height:0;display:grid;grid-template-columns:230px 1fr}
-.setNav{display:flex;flex-direction:column;gap:6px;padding:8px 14px 16px 24px;border-right:1px solid var(--stroke);overflow-y:auto}
-.setNav button{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-radius:14px;font:600 18px Outfit,sans-serif;color:var(--muted);text-align:left;background:transparent;border:1px solid transparent}
+.setNav{display:flex;flex-direction:column;gap:3px;padding:8px 14px 16px 24px;border-right:1px solid var(--stroke);overflow-y:auto}
+.setNav button{position:relative;display:flex;align-items:center;gap:12px;height:50px;padding:0 16px;border-radius:14px;font:600 18px Outfit,sans-serif;color:var(--muted);text-align:left;background:transparent;border:1px solid transparent}
 .setNav button .ic{display:grid;place-items:center;width:24px;height:24px}
 .setNav button svg{width:22px;height:22px}
 .setNav button.on{background:rgba(255,255,255,.09);border-color:var(--stroke);color:#fff}
@@ -1341,6 +1341,25 @@ html:not(.remote) .askType{display:none}
 .stH{font-family:Bungee;font-weight:400;font-size:20px;letter-spacing:.05em;margin:4px 0 14px;color:var(--accent2)}
 .setBar{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:14px 30px 18px;border-top:1px solid var(--stroke);background:rgba(10,5,22,.55)}
 .setDirty{color:var(--accent2);font-size:14px;margin-right:auto}
+/* 1.59 settings: one-line hints with ⓘ, sub-labels, Connections status, saved flash, command pop-up */
+.setPanes .note.hint{background:none;border:0;padding:0;margin-top:6px;font-size:14px;line-height:1.45}
+.setPanes .note.hpT{display:none;margin-top:8px;font-size:14px;padding:12px 16px}
+.setPanes .note.hpT.on{display:block}
+.hpB{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;margin-left:4px;border-radius:999px;border:1px solid var(--stroke);background:rgba(255,255,255,.07);color:var(--accent2);font:700 15px Outfit,sans-serif;vertical-align:middle;cursor:pointer;letter-spacing:0;text-transform:none}
+.hpB[aria-expanded="true"]{background:var(--accent2);color:#120a24}
+.hpB.hpCmd{height:32px;font-size:13px;margin-left:10px}
+.field>label.slab,.field .slab{display:block;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;color:#fff;margin:16px 0 6px}
+.field .lab .cnPill{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;font-size:12px;letter-spacing:.02em;text-transform:none;font-weight:700;vertical-align:middle}
+.cnPill.ok{background:rgba(60,220,140,.16);color:#6ff0b0}.cnPill.warn{background:rgba(255,190,60,.16);color:#ffc860}
+.cnDot{position:absolute;top:12px;left:34px;width:9px;height:9px;border-radius:50%;background:#ffb030;display:none}.cnDot.on{display:block}
+.setSaved{margin-left:16px;margin-right:auto;color:#6ff0b0;font:700 15px Outfit,sans-serif;opacity:0;transition:opacity .3s}.setSaved.on{opacity:1}
+#cnWiimStat:empty{display:none}
+.settings .sheet{position:relative}
+.hdPop{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(5,2,12,.6);padding:4%}
+.hdPop[hidden]{display:none}
+.hdCard{width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;background:rgba(20,11,40,.98);border-radius:22px;overflow:hidden}
+.hdHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--stroke);font-size:18px}
+.hdScroll{overflow-y:auto;padding:16px 22px 22px}
 @media (max-width:760px){.setWrap{grid-template-columns:1fr;grid-template-rows:auto 1fr}.setNav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--stroke);padding:4px 14px 10px}.setNav button{height:44px;flex:none;font-size:15px;padding:0 12px}.setVer{display:none}.setPanes{padding:10px 16px 20px}}
 .about .sheet{width:min(980px,94vw);height:min(900px,92vh)}
 .abVer{font-family:Outfit,sans-serif;font-size:14px;letter-spacing:.08em;color:var(--gold);border:1px solid rgba(255,210,63,.5);border-radius:99px;padding:3px 10px;margin-left:10px;vertical-align:middle}
@@ -1800,7 +1819,7 @@ html.remote .modesBtn{height:44px;padding:0 14px 0 10px;font-size:12px}
  <div class="sBody abBody" id="abBody"></div>
 </div></div>
 <div class="modal settings" id="settingsModal"><div class="sheet card">
- <div class="sHead"><h2>Settings</h2><button class="closeBtn static" data-close aria-label="Close" data-icon="close"></button></div>
+ <div class="sHead"><h2>Settings</h2><span class="setSaved" id="setSaved"></span><button class="closeBtn static" data-close aria-label="Close" data-icon="close"></button></div>
  <div class="sBody" id="setBody"></div>
 </div></div>
 
@@ -2003,6 +2022,7 @@ const I={
  vol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
  left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>',
  right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',
+ key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2.5 2.5"/></svg>',
  note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
  deck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><circle cx="10" cy="12" r="5"/><circle cx="10" cy="12" r="1"/><path d="M18 7v6l-3 3"/></svg>',
  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>',
@@ -3376,7 +3396,7 @@ async function djWiimReach(){
 // The usual cause: Chrome forgets "Proceed" on the WiiM's certificate warning after about a week.
 function wiimWarn(what){if(!S.djWiim)return;
  if(Date.now()-(DJ.wwAt||0)<90e3)return;DJ.wwAt=Date.now();
- toast(`${what}: GriffTunes can't reach the WiiM (${S.djWiim}). Chrome probably stopped trusting it. Go to Settings → DJ Griff → Trust the WiiM, choose Advanced → Proceed, then close that tab.`,'warn');
+ toast(`${what}: GriffTunes can't reach the WiiM (${S.djWiim}). Chrome probably stopped trusting it. Go to Settings → Connections → Trust the WiiM, choose Advanced → Proceed, then close that tab.`,'warn');
 }
 // check now and then, so a lost WiiM shows up before a party instead of during one
 async function wiimHealth(){
@@ -3401,7 +3421,7 @@ function djDrop(prep){if(prep&&prep.p)prep.p.then(c=>{if(c&&c.url)URL.revokeObje
 function djLen(url){return new Promise(res=>{const a=new Audio();let d=false;const f=v=>{if(!d){d=true;res(v)}};a.preload='metadata';a.onloadedmetadata=()=>f(isFinite(a.duration)?a.duration:8);a.onerror=()=>f(8);setTimeout(()=>f(8),4000);a.src=url})}
 async function djPlayWiim(url,known){
  const t0a=Date.now(),secs=known||await djLen(url),link=await djUpload(url);
- if(!await djWiimReach())throw new Error(`can't reach the WiiM at ${S.djWiim}. Tap Trust the WiiM in Settings → Extras → DJ Griff`);
+ if(!await djWiimReach())throw new Error(`can't reach the WiiM at ${S.djWiim}. Tap Trust the WiiM in Settings → Connections`);
  // a stuck skip was given up on while the clip was getting ready: don't cut into the song that's playing now
  if((DJ.abortAt||0)>t0a){djForget(link,1000);return}
  // DJ Griff a little louder than the music (Settings → DJ Griff → Louder than the music), put back before the music returns.
@@ -3585,7 +3605,7 @@ async function djTalkOver(clip,start){
 }
 // Which way can GriffTunes reach the WiiM? Plain (http) keeps Chrome's "Not secure" label away; secure (https) brings it on.
 async function djWiimProbe(){
- const st=$('#djStat');st.style.whiteSpace='pre-line';
+ const st=$('#cnWiimStat')||$('#djStat');st.style.whiteSpace='pre-line';
  const ip=($('#fDjWiim').value||'').trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');
  if(!ip){st.textContent='Type the WiiM address first.';return}
  const cv=(navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1]||'?',mode=['fullscreen','standalone','minimal-ui','browser'].find(m=>matchMedia(`(display-mode: ${m})`).matches);
@@ -3599,7 +3619,7 @@ async function djWiimProbe(){
  st.textContent+='Send Claude a photo of these lines.';
 }
 async function djWiimTest(){
- const st=$('#djStat'),t0=Date.now(),L=m=>{st.textContent+=`${((Date.now()-t0)/1000).toFixed(1)}s  ${m}\n`};
+ const st=$('#cnWiimStat')||$('#djStat'),t0=Date.now(),L=m=>{st.textContent+=`${((Date.now()-t0)/1000).toFixed(1)}s  ${m}\n`};
  st.style.whiteSpace='pre-line';st.textContent='';
  S.djWiim=$('#fDjWiim').value.trim();S.djBucket=$('#fDjBucket').value.trim().replace(/^gs:\/\//,'');saveS();
  if(!S.djWiim||!S.djBucket){L('Fill in the WiiM address and the Firebase bucket first.');return}
@@ -3625,12 +3645,12 @@ async function djWiimTest(){
 async function djPreview(){
  const st=$('#djStat'),key=$('#fDjKey').value.trim();if(key!==djKey()){store.set('dj_key',key);DJ.prep=null}
  const gk=$('#fDjGKey').value.trim();if(gk!==String(store.get('dj_gkey','')||'')){store.set('dj_gkey',gk);DJ.prep=null}
- if(!key){st.textContent='Paste the Google Cloud key first.';return}
+ if(!key){st.textContent='Paste the Google Cloud voice key first (Connections tab).';return}
  const v=$('#fDjVoice').value;if(v!==S.djVoice){S.djVoice=v;saveS()}
  st.textContent='Writing and recording a sample…';
  const t=P.queue[0]||P.current||{id:'x',name:'Take On Me',artist:'a-ha',album:'Hunting High and Low'};
  try{const c=await djMake(t,P.queue[0]?'queue':'house',null);st.textContent='🎙 '+c.text;if(djRoute()==='wiim'){st.textContent+='  (playing on the WiiM…)';await djPlayWiim(c.url,c.secs)}else await djPlay(c.url);URL.revokeObjectURL(c.url)}
- catch(e){st.textContent='Problem: '+e.message;const ds=$('#djSetup');if(ds)ds.open=true}
+ catch(e){st.textContent='Problem: '+e.message+' (keys and the WiiM are in the Connections tab)'}
 }
 let advancing=false,advAt=0,ADV=0;
 // how long a skip may take before another tap of Skip gives up on it and moves on anyway
@@ -4678,7 +4698,7 @@ async function asRoast(q,res,src){
  if(res.famErr){toast(res.famErr,'warn');res.note=res.famErr;delete res.famErr}
  res.state='roast';res.q={title:'',artist:''};res.say=`🔥 Roasting ${who}${res.from?` · from ${who}'s ${res.from} in the Family tab`:''}`;delete res.from;
  if(res.note){res.say+=` · ⚠ ${res.note}`;delete res.note}
- if(!key){res.say='DJ Griff needs his Writing key (Settings → DJ Griff → Setup) to roast anybody.';res.state='other';return}
+ if(!key){res.say='DJ Griff needs his Writing key (Settings → Connections) to roast anybody.';res.state='other';return}
  const sys=`${DJ_STYLE[tone]}
 ${djToday()}
 ${DJ_LIMITS}
@@ -4939,7 +4959,7 @@ ${tone==='friendly'?'':DJ_LIMITS+'\n'}Someone just asked you for a song out loud
 async function asHandle(text,alts,src,pre){
  text=String(text||'').trim().slice(0,200);
  const out=r=>{r.track=slimT(r.track);r.alts=(r.alts||[]).map(slimT).slice(0,8);delete r.startNow;return r};
- if(!asOn())return{state:'off',say:'Voice requests are turned off in Settings → DJ Griff.'};
+ if(!asOn())return{state:'off',say:'Voice requests are turned off in Settings → Hey DJ.'};
  if(!text&&!pre)return{state:'unclear',say:"I didn't catch that. Tap the mic and try again."};
  if(provider===SPOTIFY)await libLoad();
  const mine=src==='jukebox';
@@ -5058,7 +5078,7 @@ async function asSay(text,start){
  // he has something to say but no speaker to say it on: tell the room why it's quiet
  if(text&&!REMOTE&&S.asSpeak!==false&&djKey()&&provider===SPOTIFY&&djRoute()==='none'&&Date.now()-(DJ.noneAt||0)>10*60e3){
   DJ.noneAt=Date.now();
-  toast(`DJ Griff only talks when the music is on the WiiM${S.djWiim&&S.djBucket?'':' (and the WiiM is set up in Settings → DJ Griff)'}. Right now it's playing on ${spkLabel(engine.targetName)}.`,'warn');
+  toast(`DJ Griff only talks when the music is on the WiiM${S.djWiim&&S.djBucket?'':' (and the WiiM is set up in Settings → Connections)'}. Right now it's playing on ${spkLabel(engine.targetName)}.`,'warn');
  }
  const go=async()=>{if(!start)return;if(P.current&&P.current.id===start.id)return;await startTrack(start,false,null,start.cd||null);if(start.cd&&start.cd.chart==='xmas')xmasPlayed(start);toast('Now playing · '+start.name,start.img)};
  if(!text||!asCanSpeak()||AS.talking||advancing||(DJ.audio&&!start)){await go();return}
@@ -5100,7 +5120,7 @@ function asStop(){if(HD.rec&&window.GTWake&&GTWake.recStop){GTWake.recStop();ret
 function asHint(t){$('#askHint').textContent=t}
 function asReset(){clearTimeout(AS.closeT);$('#askHeard').textContent='';$('#askOut').innerHTML='';asHint(SR?'Tap the mic and say a song, like “Purple Rain by Prince”':'Type a song below, like “Purple Rain by Prince”')}
 function asOpen(listen){
- if(!asOn()){toast('Voice requests are turned off in Settings → DJ Griff','warn');return}
+ if(!asOn()){toast('Voice requests are turned off in Settings → Hey DJ','warn');return}
  if(AS.busy)return;
  openModal($('#askModal'));asReset();lastInput=Date.now();
  // started right inside the tap: phones (iPhone especially) only allow the microphone from a tap
@@ -5346,7 +5366,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.58';
+const GT_VERSION='1.59';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -5360,8 +5380,20 @@ async function openAbout(){
 let abJump=0;
 $('#abToc').addEventListener('click',e=>{const t=e.target.closest('[data-ab]');if(!t)return;const sec=document.getElementById(t.dataset.ab),b=$('#abBody');abJump=Date.now();if(sec)b.scrollTo({top:b.scrollTop+sec.getBoundingClientRect().top-b.getBoundingClientRect().top-4,behavior:'smooth'});$$('#abToc button').forEach(x=>x.classList.toggle('on',x===t))});
 $('#abBody').addEventListener('scroll',()=>{if(Date.now()-abJump<1600)return;const b=$('#abBody'),top=b.getBoundingClientRect().top+60;let cur=null;b.querySelectorAll('section').forEach(sc=>{if(sc.getBoundingClientRect().top<=top)cur=sc.id});if(cur)$$('#abToc button').forEach(x=>{const on=x.dataset.ab===cur;if(on!==x.classList.contains('on')){x.classList.toggle('on',on);if(on)x.scrollIntoView({block:'nearest',inline:'nearest'})}})});
-const SET_TABS=[['music','Music','note'],['jukebox','Jukebox','play'],['dj','DJ Griff','mic'],['lights','Lights','bulb'],['screen','Screen','tv'],['fun','Fun','sparkle'],['system','System','gear']];
+const SET_TABS=[['music','Music','note'],['jukebox','Jukebox','play'],['dj','DJ Griff','radio'],['mine','My Music','dj'],['hey','Hey DJ','mic'],['lights','Lights','bulb'],['screen','Screen','tv'],['fun','Fun','sparkle'],['system','System','gear'],['conn','Connections','key']];
 const SET_OLD={spotify:'music',phones:'jukebox',extras:'dj'};
+// One short line of help; the rest opens from ⓘ (1.59)
+function hint(short,more,open){return more?`<div class="note hint">${short} <button class="hpB" type="button" aria-label="More about this" aria-expanded="${open?'true':'false'}">ⓘ</button></div><div class="note hpT${open?' on':''}">${more}</div>`:`<div class="note hint">${short}</div>`}
+// Connections tab: ✓ / ⚠ per service
+function cnRefresh(){
+ const pill=(id,ok,t)=>{const el=$('#'+id);if(el){el.textContent=(ok?'✓ ':'⚠ ')+t;el.className='cnPill '+(ok?'ok':'warn')}};
+ const sp=!!tok,vk=!!djKey(),gk=!!String(store.get('dj_gkey','')||''),wi=!!(S.djWiim&&S.djBucket),wk=!!(store.get('wk_gh','')&&store.get('wk_pass',''));
+ pill('cnSp',sp,sp?'Connected':(S.mode==='demo'?'Demo mode':'Not connected'));
+ pill('cnKeys',vk,vk?(gk?'Both keys in':'Voice key in · writing uses it'):'No voice key');
+ pill('cnWiim',wi,wi?'Set up':'Not set up');
+ pill('cnWk',wk,wk?'Set up':'Not set up');
+ const d=$('#cnDot');if(d)d.classList.toggle('on',!(sp&&vk&&wi&&wk));
+}
 function setTabGo(k){
  k=SET_OLD[k]||k;if(!SET_TABS.some(t=>t[0]===k))k='music';store.set('set_tab',k);
  $$('#setNav [data-st]').forEach(b=>b.classList.toggle('on',b.dataset.st===k));
@@ -5369,35 +5401,23 @@ function setTabGo(k){
  const ps=$('#setPanes');if(ps)ps.scrollTop=0;
 }
 function openSettings(){
- let mode=S.mode,saver=S.saver;const connected=!!tok;
+ let mode=S.mode,saver=S.saver,modeArm=0;const connected=!!tok;
  const tg=(id,label,on)=>`<label class="tg"><span>${label}</span><input type="checkbox" id="${id}" ${on?'checked':''}><i></i></label>`;
  $('#setBody').innerHTML=`
- <div class="setWrap"><nav class="setNav" id="setNav">${SET_TABS.map(([k,l,ic])=>`<button data-st="${k}"><span class="ic">${I[ic]||''}</span>${l}</button>`).join('')}<div class="setVer"><small>GriffTunes v${GT_VERSION}</small><button class="btn" id="openAbout">About</button></div></nav><div class="setPanes" id="setPanes">
+ <div class="setWrap"><nav class="setNav" id="setNav">${SET_TABS.map(([k,l,ic])=>`<button data-st="${k}"><span class="ic">${I[ic]||''}</span>${l}${k==='conn'?'<em class="cnDot" id="cnDot"></em>':''}</button>`).join('')}<div class="setVer"><small>GriffTunes v${GT_VERSION}</small><button class="btn" id="openAbout">About</button></div></nav><div class="setPanes" id="setPanes">
  <div class="sTab" data-st="music"><h3 class="stH">Music</h3>
- <div class="field"><span class="lab">Music source</span><div class="seg" id="fMode"><button data-mode="demo" class="${mode==='demo'?'on':''}">Demo (no audio)</button><button data-mode="spotify" class="${mode==='spotify'?'on':''}">Spotify Premium</button></div>
-  <div id="spBox" style="display:${mode==='spotify'?'':'none'}">
-   <details class="note"${connected?'':' open'}><summary>One-time Spotify setup</summary><ol>
-    <li>Open <code>developer.spotify.com/dashboard</code> and create an app (any name).</li>
-    <li>Add this exact Redirect URI:<br><code>${esc(REDIRECT)}</code></li>
-    <li>Tick <b>Web API</b> and <b>Web Playback SDK</b>, save, then copy the app's Client ID into the box below.</li></ol>
-    Needs Spotify Premium, and this page has to be served over https (GitHub Pages works) or from <code>http://127.0.0.1</code>.</details>
-   <div class="field"><label for="fClient">Spotify Client ID</label><input type="text" id="fClient" value="${esc(S.clientId)}" placeholder="Paste Client ID"></div>
-   <div class="btnRow">${connected?`<span class="ok">● Connected to Spotify</span><button class="btn" id="spOut">Disconnect</button>`:`<button class="btn spotify" id="spIn">Connect Spotify</button>`}</div>
-   ${connected?`<div class="field"><span class="lab">Family members' playlists</span>
-    <div id="famList">${FAM.length?FAM.map(m=>`<div class="famRow"><img src="${esc(m.img||PLACEHOLDER)}" alt=""><span><b>${esc(m.full)}</b><small>${m.last?(m.last.err?`⚠ ${esc(m.last.err)} (${esc(spWhenFam(m.last.at))})`:`✓ ${m.last.n} playlists loaded ${esc(spWhenFam(m.last.at))}`+(m.last.songErr?` · ⚠ ${esc(m.last.songErr)}`:'')):'Playlists in the Family tab'}</small><input type="text" class="famCall" data-famcall="${esc(m.id)}" value="${esc(m.call||'')}" placeholder="Called (for roasts): e.g. Liz, Mom" style="margin-top:6px;height:38px;font-size:14px"></span><button class="btn" data-famdel="${esc(m.id)}">Remove</button></div>`).join(''):'<p class="note">No family members yet.</p>'}</div>
-    <div class="btnRow"><button class="btn spotify" id="famAdd"${FAM.length>=4?' disabled':''}>Add family member</button></div>
-    <details class="note"><summary>Before adding someone</summary><ol>
-     <li>In your Spotify developer dashboard, open the GriffTunes app → <b>User Management</b>, and add their name and the email on their Spotify account. Spotify allows you plus 4 people.</li>
-     <li>Tap <b>Add family member</b>. On Spotify's page, tap <b>Not you?</b> and have them sign in with their own account.</li></ol>
-     Their playlists are only read, never changed. Music still plays through your account.</details></div>`:''}
-  </div></div>
+ <div class="field"><span class="lab">Family members' playlists</span>
+  ${connected?`<div id="famList">${FAM.length?FAM.map(m=>`<div class="famRow"><img src="${esc(m.img||PLACEHOLDER)}" alt=""><span><b>${esc(m.full)}</b><small>${m.last?(m.last.err?`⚠ ${esc(m.last.err)} (${esc(spWhenFam(m.last.at))})`:`✓ ${m.last.n} playlists loaded ${esc(spWhenFam(m.last.at))}`+(m.last.songErr?` · ⚠ ${esc(m.last.songErr)}`:'')):'Playlists in the Family tab'}</small><input type="text" class="famCall" data-famcall="${esc(m.id)}" value="${esc(m.call||'')}" placeholder="Called (for roasts): e.g. Liz, Mom" style="margin-top:6px;height:38px;font-size:14px"></span><button class="btn" data-famdel="${esc(m.id)}">Remove</button></div>`).join(''):'<p class="note">No family members yet.</p>'}</div>
+  <div class="btnRow"><button class="btn spotify" id="famAdd"${FAM.length>=4?' disabled':''}>Add family member</button></div>
+  ${hint('Their playlists show in the Family tab, and DJ Griff can roast them.',`<ol style="margin:0 0 6px 18px;padding:0"><li>In your Spotify developer dashboard, open the GriffTunes app → <b>User Management</b>, and add their name and the email on their Spotify account. Spotify allows you plus 4 people.</li><li>Tap <b>Add family member</b>. On Spotify's page, tap <b>Not you?</b> and have them sign in with their own account.</li></ol>Their playlists are only read, never changed. Music still plays through your account.`)}`:`<div class="note" style="margin-top:0">Connect Spotify first (Connections tab).</div>`}
+ </div>
  <div class="field"><span class="lab">Song library</span>
   <div class="note" id="libStat" style="margin-top:0">Loading…</div>
   <div class="note" id="libCty" style="margin-top:4px;display:none"></div>
   ${tg('fLibNight','Find new chart songs overnight (1–6 AM, only when nothing is playing)',S.libNight)}
-  <details class="libMore"><summary>More</summary>
-  <div class="note" style="margin-top:8px">Chart songs never change, so GriffTunes looks each one up on Spotify once and keeps it. Each Wednesday's new Hot 100 songs get looked up the next night. Country Gold's songs are looked up the same way, after the Hot 100 ones; a song's cover shows in the countdown list once it's found.</div>
-  <div class="btnRow"><button class="btn" id="libNow">${LIB.manual?'Stop finding songs':'Find songs now while idle'}</button><button class="btn" id="libDl">Download library file</button></div></details></div>
+  ${hint('Each chart song is looked up on Spotify once, then kept.',"Chart songs never change, so GriffTunes looks each one up on Spotify once and keeps it. Each Wednesday's new Hot 100 songs get looked up the next night. Country Gold's songs are looked up the same way, after the Hot 100 ones; a song's cover shows in the countdown list once it's found.")}
+  <div class="btnRow"><button class="btn" id="libNow">${LIB.manual?'Stop finding songs':'Find songs now while idle'}</button><button class="btn" id="libDl">Download library file</button></div>
+ </div>
  </div>
  <div class="sTab" data-st="jukebox"><h3 class="stH">Jukebox</h3>
  <div>
@@ -5417,58 +5437,70 @@ function openSettings(){
   ${tg('fPhoneVol','Let phones change the volume',S.phoneVol)}
   ${tg('fPhoneCoins','Let phones insert coins',S.phoneCoins)}
   <div class="btnRow"><button class="btn" id="ownerQR">Couch remote for your phone…</button></div>
-  <div class="note">Your own phone as a remote: free songs, play/pause, skip, volume, speakers and removing songs from Up Next. Keep this QR code private.</div>
+  ${hint('Your own phone as a remote. Keep its QR code private.','Free songs, play/pause, skip, volume, speakers and removing songs from Up Next.')}
  </div>
  </div>
  </div>
  <div class="sTab" data-st="dj"><h3 class="stH">DJ Griff</h3>
+ <div>
  <div class="field"><span class="lab">On the air</span>
   ${tg('fDj','DJ Griff talks between songs (every 3–5 songs)',S.dj)}
-  <div class="note" style="margin-top:0">DJ Griff introduces the next song, sometimes with a fun fact.</div>
-  <span class="lab" style="margin-top:12px">Personality</span>
-  <select id="fDjTone">${DJ_TONES.map(([v,n,d])=>`<option value="${v}" ${v===djTone()?'selected':''}>${n} · ${d}</option>`).join('')}</select>
-  <div class="note" style="margin-top:6px">Witty and up are allowed to tease the song, the artist, whoever picked it, himself and the room's listening habits. Explicit lets him swear. Facts stay real at every level. Tap <b>▶ Preview DJ Griff</b> to hear the difference.</div>
-  <span class="lab" style="margin-top:12px">Voice</span>
-  <select id="fDjVoice">${[...new Set(DJ_VOICES.map(x=>x[2]))].map(g=>`<optgroup label="${g}">${DJ_VOICES.filter(x=>x[2]===g).map(([v,n])=>`<option value="${v}" ${v===(S.djVoice||DJ_VOICES[0][0])?'selected':''}>${n}</option>`).join('')}</optgroup>`).join('')}</select>
-  <div class="note" style="margin-top:6px">30 voices in American, British and Australian English. Pick one and tap <b>▶ Preview DJ Griff</b> to hear it.</div>
-  <span class="lab" style="margin-top:12px">Pause before he talks</span>
-  <select id="fDjLead">${[0,0.5,1,1.5,2,2.5,3].map(v=>`<option value="${v}" ${v===(S.djLead==null?1.5:+S.djLead)?'selected':''}>${v?v+' seconds':'None'}</option>`).join('')}</select>
-  <span class="lab" style="margin-top:12px">Louder than the music</span>
-  <select id="fDjBoost">${[[0,'Same volume as the music'],[5,'A little louder (+5)'],[10,'Louder (+10)'],[15,'Quite a bit louder (+15)'],[20,'Much louder (+20)']].map(([v,n])=>`<option value="${v}" ${v===djBoost()?'selected':''}>${n}</option>`).join('')}</select>
-  <div class="note" style="margin-top:6px">On the WiiM, the volume goes up this much while DJ Griff talks (between songs and when he answers a request), then back to where it was before the music starts again.</div>
-  <div class="note" style="margin-top:6px">A little silence at the start of each clip, so the speakers are fully awake and don't clip his first word.</div>
-  <span class="lab" style="margin-top:12px">Glowing orb</span>
-  ${tg('fDjOrb','Show a glowing orb while DJ Griff talks',S.djOrb!==false)}
-  <div class="note" style="margin-top:0">It fades in over the album art (or a corner of the screensaver) and pulses with his voice, with his words appearing as he says them.</div>
-  <span class="lab" style="margin-top:12px">Orb timing on the WiiM</span>
-  <select id="fDjOrbDelay">${[0,0.3,0.5,0.8,1,1.3,1.6,2,2.5,3].map(v=>`<option value="${v}" ${v===vzDelay()?'selected':''}>${v?v+' seconds later':'No delay'}</option>`).join('')}</select>
-  <div class="note" style="margin-top:6px">The WiiM takes a moment to start each clip. If the orb pulses before his words, pick a later setting; if it lags, an earlier one. Tap <b>▶ Preview DJ Griff</b> to check (the orb shows in the top corner while Settings is open).</div>
-  <div class="btnRow"><button class="btn" id="djPrev">▶ Preview DJ Griff</button></div>
+  ${hint('He introduces the next song, sometimes with a fun fact.','He talks through the WiiM in a short pause between songs, or over the start of the next song on this jukebox’s own speaker. On any other speaker he stays quiet. Keys and the WiiM are in the Connections tab.')}
+  <div class="btnRow"><button class="btn primary" id="djPrev">▶ Preview DJ Griff</button></div>
   <div class="note" id="djStat" style="min-height:0"></div>
  </div>
- <div class="field"><span class="lab">Josh DJ</span>
+ <div class="field"><span class="lab">Personality</span>
+  <select id="fDjTone">${DJ_TONES.map(([v,n,d])=>`<option value="${v}" ${v===djTone()?'selected':''}>${n} · ${d}</option>`).join('')}</select>
+  ${hint('Facts stay real at every level.',"Witty and up are allowed to tease the song, the artist, whoever picked it, himself and the room's listening habits. Explicit lets him swear. Tap <b>▶ Preview DJ Griff</b> to hear the difference.")}
+ </div>
+ <div class="field"><span class="lab">Voice</span>
+  <select id="fDjVoice">${[...new Set(DJ_VOICES.map(x=>x[2]))].map(g=>`<optgroup label="${g}">${DJ_VOICES.filter(x=>x[2]===g).map(([v,n])=>`<option value="${v}" ${v===(S.djVoice||DJ_VOICES[0][0])?'selected':''}>${n}</option>`).join('')}</optgroup>`).join('')}</select>
+  ${hint('30 voices in American, British and Australian English.')}
+ </div>
+ </div>
+ <div>
+ <div class="field"><span class="lab">Sound</span>
+  <label class="slab" for="fDjLead">Pause before he talks</label>
+  <select id="fDjLead">${[0,0.5,1,1.5,2,2.5,3].map(v=>`<option value="${v}" ${v===(S.djLead==null?1.5:+S.djLead)?'selected':''}>${v?v+' seconds':'None'}</option>`).join('')}</select>
+  ${hint('Silence at the start of each clip so the speakers don’t clip his first word.')}
+  <label class="slab" for="fDjBoost">Louder than the music</label>
+  <select id="fDjBoost">${[[0,'Same volume as the music'],[5,'A little louder (+5)'],[10,'Louder (+10)'],[15,'Quite a bit louder (+15)'],[20,'Much louder (+20)']].map(([v,n])=>`<option value="${v}" ${v===djBoost()?'selected':''}>${n}</option>`).join('')}</select>
+  ${hint('On the WiiM only, while he talks.','The volume goes up this much while DJ Griff talks (between songs and when he answers a request), then back to where it was before the music starts again.')}
+ </div>
+ <div class="field"><span class="lab">Glowing orb</span>
+  ${tg('fDjOrb','Show a glowing orb while DJ Griff talks',S.djOrb!==false)}
+  ${hint('Pulses with his voice over the album art.','It fades in over the album art (or a corner of the screensaver) and pulses with his voice, with his words appearing as he says them.')}
+  <label class="slab" for="fDjOrbDelay">Orb timing on the WiiM</label>
+  <select id="fDjOrbDelay">${[0,0.3,0.5,0.8,1,1.3,1.6,2,2.5,3].map(v=>`<option value="${v}" ${v===vzDelay()?'selected':''}>${v?v+' seconds later':'No delay'}</option>`).join('')}</select>
+  ${hint('Orb early? Pick later. Orb late? Pick earlier.','The WiiM takes a moment to start each clip. Tap <b>▶ Preview DJ Griff</b> to check (the orb shows in the top corner while Settings is open).')}
+ </div>
+ </div>
+ </div>
+ <div class="sTab" data-st="mine"><h3 class="stH">My Music</h3>
+ <div class="field"><span class="lab">🎧 Josh DJ</span>
   ${tg('fDjSets','DJ Griff introduces each Josh DJ set',S.djSets!==false)}
-  <div class="note" style="margin-top:0">Tap 🎧 next to the radio button (or say “Hey DJ, play my DJ”) for your own DJ: sets of about 7 songs on a theme, like “90s Country”, “On Repeat”, “Spotlight: Snoop Dogg” or “Back in Rotation”, picked from your Liked Songs, saved albums, playlists and what you play most. Tap 🎧 again (or say “switch it up”) for a new set; “more country” or “something newer” steers the next few. Skipping a song early counts against it. Works with DJ Griff off too: he only introduces the sets.</div>
-  <span class="lab" style="margin-top:12px">New music in each set</span>
+  ${hint('Tap 🎧 by the radio button (or “Hey DJ, play my DJ”) for sets of about 7 songs.','Sets on a theme, like “90s Country”, “On Repeat”, “Spotlight: Snoop Dogg” or “Back in Rotation”, picked from your Liked Songs, saved albums, playlists and what you play most. Tap 🎧 again (or say “switch it up”) for a new set; “more country” or “something newer” steers the next few. Skipping a song early counts against it. Works with DJ Griff off too: he only introduces the sets.')}
+  <label class="slab" for="fDjNew">New music in each set</label>
   <select id="fDjNew">${[[.1,'About 10%'],[.15,'About 15% (1 song in most sets)'],[.2,'About 20%'],[.3,'About 30%']].map(([v,n])=>`<option value="${v}" ${v===djxRatio()?'selected':''}>${n}</option>`).join('')}</select>
-  <div class="note" style="margin-top:6px">New-to-you songs are chart hits from the song library and the stations' songs, by artists and styles you like, that aren't in your Spotify library yet.</div>
+  ${hint('Chart hits by artists you like that aren’t in your library yet.',"New-to-you songs come from the song library and the stations' songs, by artists and styles you like, that aren't in your Spotify library yet.")}
   <div class="note" id="djxStat">${esc(djxStatText())}</div>
   <div class="btnRow"><button class="btn" id="djxRebuild">Refresh what the DJ knows</button></div>
-  <div class="note" style="margin-top:0">It refreshes by itself once a day, slowly (a request every few seconds, never a Spotify search). GriffTunes Car gets it with <b>Copy from the jukebox</b>.</div>
+  ${hint('Refreshes by itself once a day.','Slowly (a request every few seconds, never a Spotify search). GriffTunes Car gets it with <b>Copy from the jukebox</b>.')}
  </div>
  <div class="field"><span class="lab">🆕 This Week</span>
-  <div class="note" style="margin-top:0">Every Sunday night Claude picks 25 new-to-you songs (mostly artists you've never played). They're in the <b>This Week</b> tab Monday morning and in Spotify as a private playlist. 👍 saves a song to your Liked Songs; 👎 puts it on a private “GriffTunes Thumbs Down” playlist and it never comes back. Rate from the tab, from Now Playing, by voice or in GriffTunes Car.</div>
+  ${hint('25 new-to-you songs from Claude every Monday morning.','Every Sunday night Claude picks 25 new-to-you songs (mostly artists you\'ve never played). They\'re in the <b>This Week</b> tab Monday morning and in Spotify as a private playlist. 👍 saves a song to your Liked Songs; 👎 puts it on a private “GriffTunes Thumbs Down” playlist and it never comes back. Rate from the tab, from Now Playing, by voice or in GriffTunes Car.')}
   <div class="note" id="twStat"></div>
-  <span class="lab" style="margin-top:12px">GitHub key (for sending Claude your ratings)</span>
-  <input id="fWkGh" type="password" spellcheck="false" autocomplete="off" placeholder="github_pat_…" value="${esc(store.get('wk_gh','')||'')}">
-  <span class="lab" style="margin-top:10px">Passphrase (the same one Claude's weekly task has)</span>
-  <input id="fWkPass" type="password" spellcheck="false" autocomplete="off" placeholder="the passphrase" value="${esc(store.get('wk_pass','')||'')}">
-  <div class="note" style="margin-top:6px">Your ratings and a summary of your taste go to Claude locked with the passphrase, so the public GriffTunes code only ever holds scrambled text. The key and passphrase stay on this jukebox (not in backups).</div>
   <div class="btnRow"><button class="btn" id="twSend">Send ratings to Claude now</button></div>
+  ${hint('The GitHub key and passphrase are in the Connections tab.')}
  </div>
- <div class="field"><span class="lab">Song requests by voice</span>
+ </div>
+ <div class="sTab" data-st="hey"><h3 class="stH">Hey DJ</h3>
+ <div class="field"><span class="lab">Song requests by voice <button class="hpB hpCmd" type="button" id="hdOpen">ⓘ Every command</button></span>
   ${tg('fAsst','Ask DJ button on the touchscreen and guests\' phones',asOn())}
   ${tg('fAsSpeak','DJ Griff answers out loud',S.asSpeak!==false)}
+  ${hint('Say a song, like “Purple Rain by Prince”. Costs 1 credit, like + Queue.',"GriffTunes looks in the song library first and asks Spotify only when the library doesn't have it (never while Spotify search is blocked). If it can't find the song, it shows close matches to tap. Needs the Writing key (Connections tab) to understand the request; without it, only “song by artist” works. On the WiiM, the song pauses for a few seconds while DJ Griff answers, then picks up where it was. The touchscreen button shows only when a microphone is connected.")}
+ </div>
+ <div class="field"><span class="lab">Listening</span>
   ${tg('fHey','Listen for “Hey DJ” (this jukebox\'s microphone)',!!S.hey)}
   <div class="wkBox">
    <div class="wkRow"><span class="lab">Wake word</span><select id="fWakeModel"><option value="dj" ${S.wakeModel!=='jarvis'?'selected':''}>Hey DJ</option><option value="jarvis" ${S.wakeModel==='jarvis'?'selected':''}>Hey Jarvis (for testing)</option></select>
@@ -5476,29 +5508,8 @@ function openSettings(){
    <div class="wkMeter" id="wkMeter" style="display:none"><i id="wkBar"></i><em id="wkPeak"></em><b id="wkMark"></b></div>
    <div class="note" id="wkStat" style="margin-top:6px"></div><div class="note" id="wkInfo" style="margin-top:0"></div><div class="note wkHeard" id="wkHeard" style="margin-top:0"></div>
   </div>
-  <div class="note" style="margin-top:0">Tap <b>Ask DJ</b> and say a song, like “Purple Rain by Prince”. GriffTunes looks in the song library first and asks Spotify only when the library doesn't have it (never while Spotify search is blocked). It costs 1 credit, like + Queue. If it can't find the song, it shows close matches to tap. Needs the Writing key below to understand the request; without it, only “song by artist” works. On the WiiM, the song pauses for a few seconds while DJ Griff answers, then picks up where it was. The touchscreen button shows only when a microphone is connected.</div>
+  ${hint('Say “Hey DJ”, pause a beat, then the request.')}
  </div>
-
- <div class="field"><details class="djSetup hdHelp"><summary>What “Hey DJ” knows · every command</summary>
-  <div class="note" style="margin-top:10px">Say “Hey DJ”, pause a beat, then the request. The same words work on the <b>Ask DJ</b> button and from phones (guests’ phones can’t use the controls). Gemini understands looser wording too, like “can you make it louder”.</div>
-  <table class="hdTable"><tr class="hdGrp"><th colspan="2">Songs and albums</th></tr><tr><td>“Play Purple Rain by Prince”</td><td>Adds it to the end of Up Next · 1 credit. Starts right away if the music is paused or stopped, or only the radio, house mix or a countdown is on.</td></tr><tr><td>“…play it next” / “…after this one”</td><td>Puts it at the front of Up Next · 2 credits.</td></tr><tr><td>“…play it now” / “stop this and play…”</td><td>Cuts in right away · 3 credits. A paid song that gets cut off goes back to the front of Up Next.</td></tr><tr><td>“Play the Mase song from the Rugrats soundtrack”</td><td>Describe a song (a movie, a lyric, a scene) and Gemini works out which one.</td></tr><tr><td>“Play the song that goes ‘water so clear you can see to the bottom’”</td><td>Quote some lyrics: it searches Google for them first, then finds the song.</td></tr><tr><td>“Play some Prince”</td><td>Shows a few of that artist’s songs to tap.</td></tr><tr><td>“Play the Alanis Morissette Jagged Little Pill album”</td><td>The whole album · 5 credits (“…now” and “…next” work too).</td></tr><tr class="hdGrp"><th colspan="2">Josh DJ</th></tr><tr><td>“Play my DJ” / “DJ mode” / “be my DJ”</td><td>Starts your own DJ: sets picked from your music, with DJ Griff introducing each one · free. Same as tapping 🎧.</td></tr><tr><td>“Switch it up” / “next set”</td><td>Drops the rest of this set and starts a new one.</td></tr><tr><td>“More country” / “more hip hop” / “something newer” / “older stuff”</td><td>Steers the DJ's next three sets (and starts the DJ if it's off).</td></tr><tr class="hdGrp"><th colspan="2">This Week</th></tr><tr><td>“Play this week's playlist” / “play my weekly”</td><td>Plays Claude's weekly picks of new songs for you · free; the Josh DJ takes over when they run out.</td></tr><tr><td>“Thumbs up” / “I like this song”</td><td>Saves the song that's playing to your Liked Songs, and the DJ and next week's picks learn from it.</td></tr><tr><td>“More from this artist” / “I like this artist”</td><td>⭐ Keeps the artist of the song that's playing coming up in the weekly picks and the DJ, even if you thumbs down some of their songs.</td></tr><tr><td>“Thumbs down” / “I don't like this song”</td><td>Skips it; it never comes back (weekly picks or the DJ).</td></tr><tr class="hdGrp"><th colspan="2">Stations</th></tr><tr><td>“Play the 80s station” (any station)</td><td>Switches to that radio station now · free.</td></tr><tr><td>“Play some 90s country” / “80s pop” / “90s rap” / “current hits” / “yacht rock”</td><td>A made-to-order station from those years and artists · free. Plays until you change stations.</td></tr><tr><td>“Radio off”</td><td>Turns the radio off; the song playing finishes.</td></tr><tr class="hdGrp"><th colspan="2">Controls (jukebox and couch remote; not guests’ phones)</th></tr><tr><td>“Next track” / “skip this song”</td><td>Same as the Skip button.</td></tr><tr><td>“Pause” / “unpause” / “resume”</td><td>Pauses or carries on.</td></tr><tr><td>“Turn it up” / “turn it down”</td><td>Volume ±5 (“a lot” or “way up” is ±15).</td></tr><tr><td>“Volume to 40”</td><td>Sets the volume.</td></tr><tr><td>“Mute” / “unmute”</td><td>Volume to 0 / back to where it was.</td></tr><tr><td>“Clear the queue”</td><td>Empties Up Next right away (no undo).</td></tr><tr><td>“Lights on” / “lights off”</td><td>Same as the Lights window.</td></tr><tr><td>“Speakers on” / “speakers off”</td><td>Switches the Evolve smart plugs.</td></tr><tr><td>“Turn the mirrorball on” / “mirrorball off”</td><td>Switches the mirrorball’s smart plug.</td></tr><tr class="hdGrp"><th colspan="2">Questions and fun</th></tr><tr><td>“What’s playing?” / “who sings this?”</td><td>DJ Griff answers out loud, sometimes with a fact.</td></tr><tr><td>“Roast me”</td><td>About 30 seconds on your music taste (your Spotify + what’s played tonight). Free.</td></tr><tr><td>“Roast Liz” / “roast Carson”</td><td>Roasts that person’s playlists and Liked Songs from the Family tab (nicknames work: Liz finds an Elizabeth).</td></tr><tr><td>“Roast the room” / “roast us”</td><td>Roasts what’s been played in the last few hours.</td></tr><tr class="hdGrp"><th colspan="2">Modes</th></tr><tr><td>“It’s beginning to look a lot like Christmas”</td><td>Christmas Mode on and a Christmas song right away. “Christmas is over” turns it off.</td></tr><tr><td>“The gales of November came early”</td><td>The Edmund Fitzgerald memorial, same as the Fitz button.</td></tr><tr><td>“Set sail” / “let’s get smooth”</td><td>Yacht Mode on and the Yacht Rock station. “Dock the boat” turns both off.</td></tr><tr><td>“Play the ten minute version” / “All Too Well mode”</td><td>All Too Well (10 Minute Version) right away, with the scarf, leaves and lights · free. Not from guests’ phones.</td></tr></table>
- </details></div>
- <div class="field"><details class="djSetup" id="djSetup"${(!djKey()||DJ.fails)?' open':''}><summary>Setup · keys, WiiM and Firebase</summary>
-  <span class="lab" style="margin-top:12px">Voice key · Google Cloud (Text-to-Speech)</span>
-  <input id="fDjKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" value="${esc(store.get('dj_key','')||'')}">
-  <span class="lab" style="margin-top:12px">Writing key · Google AI Studio (Gemini)</span>
-  <input id="fDjGKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza… (leave empty to use the voice key)" value="${esc(store.get('dj_gkey','')||'')}">
-  <div class="note">DJ Griff follows the music. On the <b>WiiM</b>, the WiiM plays his clips over Wi-Fi in a short pause between songs. On <b>this jukebox</b> (for example with a Bluetooth speaker connected to the Chromebox), he talks over the start of the next song with the music turned down. On any other speaker he stays quiet.</div>
-  <div id="djWiimBox">
-   <span class="lab" style="margin-top:12px">WiiM address</span>
-   <input id="fDjWiim" type="text" spellcheck="false" placeholder="192.168.4.108" value="${esc(S.djWiim||'')}">
-   <span class="lab" style="margin-top:12px">Firebase Storage bucket</span>
-   <input id="fDjBucket" type="text" spellcheck="false" placeholder="grifftunes-dj.firebasestorage.app" value="${esc(S.djBucket||'')}">
-   <div class="note">The WiiM needs a web link to play, so each clip is uploaded to this Firebase bucket first (as dj-….mp3). The first time, Chrome must trust the WiiM: tap <b>Trust the WiiM</b>, choose Advanced → Proceed on the warning page, then close that tab.</div>
-   <div class="btnRow"><button class="btn" id="djTrust">Trust the WiiM</button><button class="btn" id="djProbe">Check the connection</button><button class="btn" id="djWiimTest">Test on the WiiM</button></div>
-  </div>
-  <div class="note">Keys stay on this jukebox only (and in the setup file). The voice key comes from Google Cloud Console → Credentials, with Cloud Text-to-Speech API allowed. The writing key comes from aistudio.google.com → API keys.</div>
-</details></div>
  </div>
  <div class="sTab one" data-st="lights" id="setLights"><h3 class="stH">Lights</h3>
  <div class="field"><span class="lab">Philips Hue lights</span><div id="hueSet"></div>
@@ -5509,9 +5520,8 @@ function openSettings(){
   <div class="field two" style="margin-bottom:0"><div><label for="fAttract">Start after (sec, 0 = off)</label><input type="number" id="fAttract" min="0" max="3600" value="${S.attractSecs}"></div><div><label for="fArtSecs">Seconds per painting</label><input type="number" id="fArtSecs" min="10" max="600" value="${S.artSecs}"></div></div>
   <label class="tg" style="margin-top:8px"><span>Show lyrics on the screensaver</span><input type="checkbox" id="fLyrSaver" ${S.lyricsSaver?'checked':''}><i></i></label>
   <label class="tg" style="margin-top:8px"><span>Decade video screensavers (80s and 90s stations)</span><input type="checkbox" id="fEiSaver" ${S.eiSaver!==false?'checked':''}><i></i></label>
-  <label class="tg" style="margin-top:8px"><span>Hi-fi meters on the full-screen turntable</span><input type="checkbox" id="fDkHifi" ${S.dkHifi===true?'checked':''}><i></i></label>
   <div class="btnRow" style="margin-top:12px"><button class="btn" id="previewSaver">Preview screensaver</button></div>
-  <div class="note">Paintings are public-domain works from the Art Institute of Chicago's open-access collection.</div></div>
+  ${hint('Paintings are public-domain works from the Art Institute of Chicago.')}</div>
  <div class="field"><span class="lab">Wall display</span>
   ${tg('fAutoFs','Stay full screen (any tap puts it back)',S.autoFs)}
   ${(()=>{const f=store.get('fs_lost',null);return f&&f.at?`<div class="note">Last left full screen: ${spWhen(f.at)}${f.saver?' during the screensaver':''}. Screen-awake lock was ${f.wake?'on':'off'}.</div>`:''})()}
@@ -5519,49 +5529,99 @@ function openSettings(){
  </div>
  </div>
  <div class="sTab" data-st="fun"><h3 class="stH">Fun</h3>
- <div class="field"><span class="lab">Christmas Mode</span>
+ <div class="field"><span class="lab">🎄 Christmas Mode</span>
   ${tg('fXmas','Show the Christmas tree button',S.xmas)}
   ${tg('fFrost','Frosty screen: frost creeps in while nobody touches the jukebox (Christmas look only)',S.frost!==false)}
   <div class="field" style="margin:8px 0 0"><label for="fXmasSrc">Christmas music</label><select id="fXmasSrc"><option value="top">GriffTunes Christmas Top 40</option>${S.xmasSrc&&S.xmasSrc!=='top'?`<option value="${esc(S.xmasSrc)}" selected>${esc(S.xmasSrcName||'Your playlist')}</option>`:''}</select></div>
-  <div class="note">Tap the tree in the top bar to start Christmas music, Christmas light colors, snow and a few surprises. Songs people pay for still play first. To use your own list, make a Christmas playlist in your Spotify account and pick it here.</div></div>
- <div class="field"><span class="lab">Edmund Fitzgerald memorial</span>
+  ${hint('The tree starts Christmas music, lights, snow and a few surprises.','Songs people pay for still play first. To use your own list, make a Christmas playlist in your Spotify account and pick it here.')}</div>
+ <div class="field"><span class="lab">🔔 Edmund Fitzgerald memorial</span>
   ${tg('fEfz','Show the ship\'s bell button: Edmund Fitzgerald memorial',S.efz!==false)}
-  <div class="note">Puts the ship's bell in the top bar. Tap it for the memorial: the bells, the names and the lights turned blue.</div></div>
+  ${hint('The bells, the names and the lights turned blue.')}</div>
  <div class="field"><span class="lab">🧣 All Too Well (10 Minute Version)</span>
   ${tg('fAtw','Show the scarf button: All Too Well (10 Minute Version)',S.atwBtn!==false)}
   ${tg('fAtwShow','Short-film slideshow: stills from the All Too Well short film cover the carousel and shelves',S.atwShow!==false)}
   ${tg('fAtwBr','Bridge sing-along: the bridge lyrics fill the screen, karaoke style',S.atwBridge!==false)}
-  <div class="note">Tap the scarf twice (or say “Hey DJ, the ten minute version”) to play it right away. While it plays, from the button or any other way: a red knit scarf around the screen, falling leaves, chapter cards, a fading Polaroid, the Heartbreak-o-Meter and burgundy lights that breathe.</div></div>
+  ${hint('Tap the scarf twice (or “Hey DJ, the ten minute version”) to play it.','While it plays, from the button or any other way: a red knit scarf around the screen, falling leaves, chapter cards, a fading Polaroid, the Heartbreak-o-Meter and burgundy lights that breathe.')}</div>
  <div class="field"><span class="lab">⛵ Yacht Mode</span>
   ${tg('fYacht','Show the sailboat button: Yacht Mode',S.yachtBtn!==false)}
   ${tg('fYmRoll','Gentle roll: the sea behind the jukebox rocks slowly, like being on a boat',S.ymRoll!==false)}
-  <div class="note">Yacht Mode comes on by itself while the Yacht Rock station plays. The sailboat button (or “Hey DJ, set sail”) turns it on and starts the Yacht Rock station; tap it again (or “Hey DJ, dock the boat”) to turn both off. Golden-hour sea with a gentle roll and shimmering water, a sailboat once per song, signal flags with string lights that fly with the Smooth-o-Meter and the wind, seagulls, a brass porthole on Now Playing, the Smooth-o-Meter, sunset lights, a marina screensaver and a smoother DJ Griff. Christmas Mode and the Fitzgerald memorial take priority.</div></div>
+  ${hint('Comes on by itself while the Yacht Rock station plays.','The sailboat button (or “Hey DJ, set sail”) turns it on and starts the Yacht Rock station; tap it again (or “Hey DJ, dock the boat”) to turn both off. Golden-hour sea with a gentle roll and shimmering water, a sailboat once per song, signal flags with string lights that fly with the Smooth-o-Meter and the wind, seagulls, a brass porthole on Now Playing, the Smooth-o-Meter, sunset lights, a marina screensaver and a smoother DJ Griff. Christmas Mode and the Fitzgerald memorial take priority.')}</div>
  </div>
  <div class="sTab" data-st="system"><h3 class="stH">System</h3>
  <div class="field"><span class="lab">Jukebox upkeep</span>
   ${tg('fWake','Keep the screen awake',S.wake)}
   ${tg('fWeekly','Fresh start once a week',S.weekRefresh)}
   <div class="field two" id="fWeeklyWhen" style="margin:8px 0 0"><div><label for="fRefDay">Day</label><select id="fRefDay">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>`<option value="${i}"${+S.refreshDay===i?' selected':''}>${d}</option>`).join('')}</select></div><div><label for="fRefTime">Time</label><input type="time" id="fRefTime" value="${esc(S.refreshTime||'04:00')}"></div></div>
-  <div class="note">Reloads GriffTunes to clear its memory, pick up updates and reconnect Spotify, phones and Hue. It waits until nothing is playing, for up to 12 hours after the set time. ChromeOS itself isn't restarted.</div>
+  ${hint('Reloads GriffTunes once nothing is playing.','Clears its memory, picks up updates and reconnects Spotify, phones and Hue. It waits until nothing is playing, for up to 12 hours after the set time. ChromeOS itself isn\'t restarted.')}
  </div>
- <div class="field"><span class="lab">Move to a new jukebox</span>
-  <div class="btnRow"><button class="btn" id="setupSave">Save setup file</button><button class="btn" id="setupLoad">Load setup file</button><input type="file" id="setupFile" accept=".json,application/json" hidden></div>
-  <div class="note">Brings Spotify, Hue, family members, genre picks, Up Next and the Couch Remote to another computer. Save here, put the file in Google Drive, load it on the new jukebox, then sign in to Spotify once. It holds private keys: delete it after the move, and turn the old jukebox off.</div></div>
  <div class="field"><span class="lab">Offsite backup</span>
   <div class="btnRow"><button class="btn" id="bkSave">Save backup</button><button class="btn" id="bkLoad">Restore backup</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
-  <div class="note">Settings, genre picks, lists, Up Next, credits and every song the library has found, with no keys or sign-ins, so it's safe to keep. Save one each month into the GriffTunes Backups folder in Google Drive. Restoring keeps the keys this jukebox already has; on a new one, re-enter them as RESTORE.md explains.</div></div>
- <div class="field"><span class="lab">About</span>
-  <div class="note" style="margin-top:0">GriffTunes v${GT_VERSION}</div>
-  <div class="btnRow"><button class="btn" id="sysAbout">What's new and how it works</button></div></div>
+  ${hint('No keys inside, so it’s safe to keep. Save one monthly to Google Drive.','Settings, genre picks, lists, Up Next, credits and every song the library has found, with no keys or sign-ins. Save one each month into the GriffTunes Backups folder in Google Drive. Restoring keeps the keys this jukebox already has; on a new one, re-enter them as RESTORE.md explains.')}</div>
+ <div class="field"><span class="lab">Move to a new jukebox</span>
+  <div class="btnRow"><button class="btn" id="setupSave">Save setup file</button><button class="btn" id="setupLoad">Load setup file</button><input type="file" id="setupFile" accept=".json,application/json" hidden></div>
+  ${hint('Holds private keys: delete it after the move.','Brings Spotify, Hue, family members, genre picks, Up Next and the Couch Remote to another computer. Save here, put the file in Google Drive, load it on the new jukebox, then sign in to Spotify once. Turn the old jukebox off afterwards.')}</div>
+ </div>
+ <div class="sTab" data-st="conn"><h3 class="stH">Connections</h3>
+ <div>
+ <div class="field"><span class="lab">Spotify <span class="cnPill" id="cnSp"></span></span>
+  <div class="seg" id="fMode"><button data-mode="demo" class="${mode==='demo'?'on':''}">Demo (no audio)</button><button data-mode="spotify" class="${mode==='spotify'?'on':''}">Spotify Premium</button></div>
+  <div id="spBox" style="display:${mode==='spotify'?'':'none'}">
+   <div class="field" style="margin:10px 0 0"><label for="fClient">Spotify Client ID</label><input type="text" id="fClient" value="${esc(S.clientId)}" placeholder="Paste Client ID"></div>
+   <div class="btnRow">${connected?`<span class="ok">● Connected to Spotify</span><button class="btn" id="spOut">Disconnect</button>`:`<button class="btn spotify" id="spIn">Connect Spotify</button>`}</div>
+   ${hint('Needs Spotify Premium. One-time setup steps →',`<ol style="margin:0 0 6px 18px;padding:0"><li>Open <code>developer.spotify.com/dashboard</code> and create an app (any name).</li><li>Add this exact Redirect URI:<br><code>${esc(REDIRECT)}</code></li><li>Tick <b>Web API</b> and <b>Web Playback SDK</b>, save, then copy the app's Client ID into the box above.</li></ol>This page has to be served over https (GitHub Pages works) or from <code>http://127.0.0.1</code>.`,!connected)}
+  </div>
+ </div>
+ <div class="field"><span class="lab">DJ Griff's Google keys <span class="cnPill" id="cnKeys"></span></span>
+  <label class="slab" for="fDjKey">Voice key · Google Cloud (Text-to-Speech)</label>
+  <input id="fDjKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" value="${esc(store.get('dj_key','')||'')}">
+  <label class="slab" for="fDjGKey">Writing key · Google AI Studio (Gemini)</label>
+  <input id="fDjGKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza… (leave empty to use the voice key)" value="${esc(store.get('dj_gkey','')||'')}">
+  ${hint('Kept on this jukebox only (and in the setup file).','The voice key comes from Google Cloud Console → Credentials, with Cloud Text-to-Speech API allowed. The writing key comes from aistudio.google.com → API keys; it lets DJ Griff write his lines and understand voice requests.')}
+ </div>
+ </div>
+ <div>
+ <div class="field" id="djWiimBox"><span class="lab">WiiM speaker <span class="cnPill" id="cnWiim"></span></span>
+  <label class="slab" for="fDjWiim">WiiM address</label>
+  <input id="fDjWiim" type="text" spellcheck="false" placeholder="192.168.4.108" value="${esc(S.djWiim||'')}">
+  <label class="slab" for="fDjBucket">Firebase Storage bucket</label>
+  <input id="fDjBucket" type="text" spellcheck="false" placeholder="grifftunes-dj.firebasestorage.app" value="${esc(S.djBucket||'')}">
+  <div class="btnRow"><button class="btn" id="djTrust">Trust the WiiM</button><button class="btn" id="djProbe">Check the connection</button><button class="btn" id="djWiimTest">Test on the WiiM</button></div>
+  <div class="note" id="cnWiimStat" style="min-height:0"></div>
+  ${hint('The WiiM plays DJ Griff’s clips from a Firebase link.','Each clip is uploaded to this Firebase bucket first (as dj-….mp3), because the WiiM needs a web link to play. The first time, Chrome must trust the WiiM: tap <b>Trust the WiiM</b>, choose Advanced → Proceed on the warning page, then close that tab.')}
+ </div>
+ <div class="field"><span class="lab">This Week · ratings to Claude <span class="cnPill" id="cnWk"></span></span>
+  <label class="slab" for="fWkGh">GitHub key</label>
+  <input id="fWkGh" type="password" spellcheck="false" autocomplete="off" placeholder="github_pat_…" value="${esc(store.get('wk_gh','')||'')}">
+  <label class="slab" for="fWkPass">Passphrase (the same one Claude's weekly task has)</label>
+  <input id="fWkPass" type="password" spellcheck="false" autocomplete="off" placeholder="the passphrase" value="${esc(store.get('wk_pass','')||'')}">
+  ${hint('Kept on this jukebox only (not in backups).','Your ratings and a summary of your taste go to Claude locked with the passphrase, so the public GriffTunes code only ever holds scrambled text. The passphrase also opens your Spotify history for the Josh DJ.')}
+ </div>
+ </div>
  </div>
  </div></div>
- <div class="setBar"><span class="setDirty" id="setDirty"></span><button class="btn primary" id="setSave">Save</button></div>`;
+ <div class="hdPop" id="hdPop" hidden><div class="hdCard card"><div class="hdHead"><b>What “Hey DJ” knows · every command</b><button class="closeBtn static" id="hdClose" aria-label="Close">${I.close}</button></div><div class="hdScroll">
+  <div class="note" style="margin-top:0">Say “Hey DJ”, pause a beat, then the request. The same words work on the <b>Ask DJ</b> button and from phones (guests’ phones can’t use the controls). Gemini understands looser wording too, like “can you make it louder”.</div>
+  <table class="hdTable"><tr class="hdGrp"><th colspan="2">Songs and albums</th></tr><tr><td>“Play Purple Rain by Prince”</td><td>Adds it to the end of Up Next · 1 credit. Starts right away if the music is paused or stopped, or only the radio, house mix or a countdown is on.</td></tr><tr><td>“…play it next” / “…after this one”</td><td>Puts it at the front of Up Next · 2 credits.</td></tr><tr><td>“…play it now” / “stop this and play…”</td><td>Cuts in right away · 3 credits. A paid song that gets cut off goes back to the front of Up Next.</td></tr><tr><td>“Play the Mase song from the Rugrats soundtrack”</td><td>Describe a song (a movie, a lyric, a scene) and Gemini works out which one.</td></tr><tr><td>“Play the song that goes ‘water so clear you can see to the bottom’”</td><td>Quote some lyrics: it searches Google for them first, then finds the song.</td></tr><tr><td>“Play some Prince”</td><td>Shows a few of that artist’s songs to tap.</td></tr><tr><td>“Play the Alanis Morissette Jagged Little Pill album”</td><td>The whole album · 5 credits (“…now” and “…next” work too).</td></tr><tr class="hdGrp"><th colspan="2">Josh DJ</th></tr><tr><td>“Play my DJ” / “DJ mode” / “be my DJ”</td><td>Starts your own DJ: sets picked from your music, with DJ Griff introducing each one · free. Same as tapping 🎧.</td></tr><tr><td>“Switch it up” / “next set”</td><td>Drops the rest of this set and starts a new one.</td></tr><tr><td>“More country” / “more hip hop” / “something newer” / “older stuff”</td><td>Steers the DJ's next three sets (and starts the DJ if it's off).</td></tr><tr class="hdGrp"><th colspan="2">This Week</th></tr><tr><td>“Play this week's playlist” / “play my weekly”</td><td>Plays Claude's weekly picks of new songs for you · free; the Josh DJ takes over when they run out.</td></tr><tr><td>“Thumbs up” / “I like this song”</td><td>Saves the song that's playing to your Liked Songs, and the DJ and next week's picks learn from it.</td></tr><tr><td>“More from this artist” / “I like this artist”</td><td>⭐ Keeps the artist of the song that's playing coming up in the weekly picks and the DJ, even if you thumbs down some of their songs.</td></tr><tr><td>“Thumbs down” / “I don't like this song”</td><td>Skips it; it never comes back (weekly picks or the DJ).</td></tr><tr class="hdGrp"><th colspan="2">Stations</th></tr><tr><td>“Play the 80s station” (any station)</td><td>Switches to that radio station now · free.</td></tr><tr><td>“Play some 90s country” / “80s pop” / “90s rap” / “current hits” / “yacht rock”</td><td>A made-to-order station from those years and artists · free. Plays until you change stations.</td></tr><tr><td>“Radio off”</td><td>Turns the radio off; the song playing finishes.</td></tr><tr class="hdGrp"><th colspan="2">Controls (jukebox and couch remote; not guests’ phones)</th></tr><tr><td>“Next track” / “skip this song”</td><td>Same as the Skip button.</td></tr><tr><td>“Pause” / “unpause” / “resume”</td><td>Pauses or carries on.</td></tr><tr><td>“Turn it up” / “turn it down”</td><td>Volume ±5 (“a lot” or “way up” is ±15).</td></tr><tr><td>“Volume to 40”</td><td>Sets the volume.</td></tr><tr><td>“Mute” / “unmute”</td><td>Volume to 0 / back to where it was.</td></tr><tr><td>“Clear the queue”</td><td>Empties Up Next right away (no undo).</td></tr><tr><td>“Lights on” / “lights off”</td><td>Same as the Lights window.</td></tr><tr><td>“Speakers on” / “speakers off”</td><td>Switches the Evolve smart plugs.</td></tr><tr><td>“Turn the mirrorball on” / “mirrorball off”</td><td>Switches the mirrorball’s smart plug.</td></tr><tr class="hdGrp"><th colspan="2">Questions and fun</th></tr><tr><td>“What’s playing?” / “who sings this?”</td><td>DJ Griff answers out loud, sometimes with a fact.</td></tr><tr><td>“Roast me”</td><td>About 30 seconds on your music taste (your Spotify + what’s played tonight). Free.</td></tr><tr><td>“Roast Liz” / “roast Carson”</td><td>Roasts that person’s playlists and Liked Songs from the Family tab (nicknames work: Liz finds an Elizabeth).</td></tr><tr><td>“Roast the room” / “roast us”</td><td>Roasts what’s been played in the last few hours.</td></tr><tr class="hdGrp"><th colspan="2">Modes</th></tr><tr><td>“It’s beginning to look a lot like Christmas”</td><td>Christmas Mode on and a Christmas song right away. “Christmas is over” turns it off.</td></tr><tr><td>“The gales of November came early”</td><td>The Edmund Fitzgerald memorial, same as the Fitz button.</td></tr><tr><td>“Set sail” / “let’s get smooth”</td><td>Yacht Mode on and the Yacht Rock station. “Dock the boat” turns both off.</td></tr><tr><td>“Play the ten minute version” / “All Too Well mode”</td><td>All Too Well (10 Minute Version) right away, with the scarf, leaves and lights · free. Not from guests’ phones.</td></tr></table>
+ </div></div></div>`;
  setTabGo(store.get('set_tab','music'));
  $('#setNav').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;sfx('tick');setTabGo(b.dataset.st)});
- $('#setPanes').addEventListener('input',()=>{$('#setDirty').textContent='Unsaved changes'},{once:true});
- $('#setPanes').addEventListener('click',e=>{if(e.target.closest('.seg button'))$('#setDirty').textContent='Unsaved changes'});
- $('#fMode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;mode=b.dataset.mode;$$('#fMode button').forEach(x=>x.classList.toggle('on',x===b));$('#spBox').style.display=mode==='spotify'?'':'none'});
- const collect=()=>{S.name=$('#fName').value.trim()||DEFAULTS.name;const ci=$('#fClient');if(ci){const v=ci.value.trim();if(v&&S.clientId&&v!==S.clientId)newClientId();S.clientId=v}S.freePlay=$('#fFree').checked;S.house=$('#fHouse').checked;S.sfx=$('#fSfx').checked;S.osk=$('#fOsk').checked;S.coinCredits=Math.max(1,+$('#fCoin').value||10);S.attractSecs=Math.max(0,+$('#fAttract').value||0);S.weekRefresh=$('#fWeekly').checked;S.xmas=$('#fXmas').checked;S.efz=$('#fEfz').checked;efzRender();{const o=$('#fXmasSrc');S.xmasSrc=o.value||'top';S.xmasSrcName=o.selectedOptions[0]?o.selectedOptions[0].textContent:''}if(!S.xmas&&XM.active)xmasSet(false);xmasRender();S.refreshDay=+$('#fRefDay').value||0;S.refreshTime=/^\d\d:\d\d$/.test($('#fRefTime').value)?$('#fRefTime').value:'04:00';store.set('wk_refresh_at',Date.now());S.artSecs=Math.max(10,+$('#fArtSecs').value||40);S.saver=saver;S.autoFs=$('#fAutoFs').checked;S.wake=$('#fWake').checked;S.phones=$('#fPhones').checked;S.phoneVol=$('#fPhoneVol').checked;S.phoneCoins=$('#fPhoneCoins').checked;S.lyricsSaver=$('#fLyrSaver').checked;S.eiSaver=$('#fEiSaver').checked;{const h=$('#fDkHifi');if(h)S.dkHifi=h.checked}};
+ $('#fMode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;const m=b.dataset.mode;
+  // Everything else saves instantly; switching the music source reloads GriffTunes, so Demo takes a second tap
+  if(m==='spotify'){mode='spotify';$$('#fMode button').forEach(x=>x.classList.toggle('on',x===b));$('#spBox').style.display='';if(tok&&S.mode!=='spotify'){S.mode='spotify';saveS();location.reload()}return}
+  if(S.mode==='demo'){mode='demo';$$('#fMode button').forEach(x=>x.classList.toggle('on',x===b));$('#spBox').style.display='none';return}
+  if(Date.now()-modeArm>5000){modeArm=Date.now();b.textContent='Tap again: switch to Demo';setTimeout(()=>{if(b.isConnected)b.textContent='Demo (no audio)'},5000);return}
+  S.mode='demo';saveS();location.reload()});
+ const collect=()=>{S.name=$('#fName').value.trim()||DEFAULTS.name;const ci=$('#fClient');if(ci){const v=ci.value.trim();if(v&&S.clientId&&v!==S.clientId)newClientId();S.clientId=v}S.freePlay=$('#fFree').checked;S.house=$('#fHouse').checked;S.sfx=$('#fSfx').checked;S.osk=$('#fOsk').checked;S.coinCredits=Math.max(1,+$('#fCoin').value||10);S.attractSecs=Math.max(0,+$('#fAttract').value||0);S.weekRefresh=$('#fWeekly').checked;S.xmas=$('#fXmas').checked;S.efz=$('#fEfz').checked;efzRender();{const o=$('#fXmasSrc');S.xmasSrc=o.value||'top';S.xmasSrcName=o.selectedOptions[0]?o.selectedOptions[0].textContent:''}if(!S.xmas&&XM.active)xmasSet(false);xmasRender();S.refreshDay=+$('#fRefDay').value||0;S.refreshTime=/^\d\d:\d\d$/.test($('#fRefTime').value)?$('#fRefTime').value:'04:00';S.artSecs=Math.max(10,+$('#fArtSecs').value||40);S.saver=saver;S.autoFs=$('#fAutoFs').checked;S.wake=$('#fWake').checked;S.phones=$('#fPhones').checked;S.phoneVol=$('#fPhoneVol').checked;S.phoneCoins=$('#fPhoneCoins').checked;S.lyricsSaver=$('#fLyrSaver').checked;S.eiSaver=$('#fEiSaver').checked};
+ // Instant save (1.59): no Save button. Text and number boxes save when you leave them.
+ const LIVE=new Set(['fName','fClient','fFree','fHouse','fSfx','fOsk','fCoin','fAttract','fArtSecs','fWeekly','fRefDay','fRefTime','fXmas','fXmasSrc','fEfz','fAutoFs','fWake','fPhones','fPhoneVol','fPhoneCoins','fLyrSaver','fEiSaver']);
+ let savedT=0;const saved=()=>{const el=$('#setSaved');if(!el)return;el.textContent='✓ Saved';el.classList.add('on');clearTimeout(savedT);savedT=setTimeout(()=>el.classList.remove('on'),1600)};
+ const apply=id=>{collect();saveS();if(id==='fWeekly'||id==='fRefDay'||id==='fRefTime')store.set('wk_refresh_at',Date.now());if(id==='fName')applyName();if(id==='fFree'||id==='fCoin')renderCredits();renderQueue();keepAwake();if(S.phones)startHost();else stopHost();hostSync();TABC.clear();TRKC.clear()};
+ $('#setPanes').addEventListener('change',e=>{const t=e.target;if(!t||!t.id)return;if(LIVE.has(t.id))apply(t.id);if(t.matches('input,select'))saved();cnRefresh()});
+ $('#setPanes').addEventListener('click',e=>{const h=e.target.closest('.hpB');if(!h||h.id==='hdOpen')return;const t=h.closest('.hint'),x=t&&t.nextElementSibling;if(!x)return;const on=x.classList.toggle('on');h.setAttribute('aria-expanded',on)});
+ $('#hdOpen').onclick=()=>{sfx('tick');$('#hdPop').hidden=false;$('#hdPop .hdScroll').scrollTop=0};
+ $('#hdClose').onclick=()=>{$('#hdPop').hidden=true};
+ $('#hdPop').onclick=e=>{if(e.target.id==='hdPop')$('#hdPop').hidden=true};
+ cnRefresh();
  tabItems('playlists').then(L=>{const sel=$('#fXmasSrc');if(!sel)return;(L||[]).filter(x=>x.type==='playlist'||x.type==='liked').forEach(x=>{if(x.id===S.xmasSrc)return;const o=document.createElement('option');o.value=x.id;o.textContent=x.name;sel.append(o)})}).catch(()=>{});
 (provider===SPOTIFY?libLoad().then(()=>libCandidates()):Promise.resolve()).then(()=>libShow()).catch(()=>{const el=$('#libStat');if(el)el.textContent=libText()});
  $('#fLibNight').onchange=e=>{S.libNight=e.target.checked;saveS()};
@@ -5571,7 +5631,7 @@ function openSettings(){
  $('#bkSave').onclick=()=>backupSave().catch(e=>toast("Couldn't save the backup: "+e.message,'warn'));
  $('#bkLoad').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again: restore over this jukebox';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Restore backup'}},5000);return}delete b.dataset.arm;b.textContent='Restore backup';$('#bkFile').value='';$('#bkFile').click()};
  $('#bkFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)backupLoad(f).catch(er=>toast("Couldn't restore: "+er.message,'warn'))};
- $('#fDj').onchange=e=>{S.dj=e.target.checked;saveS();djReset();$('#djStat').textContent=S.dj?(djKey()?'DJ Griff is on. First break in a song or two.':'Add the Google Cloud key under Setup, then tap Preview.'):'DJ Griff is off.';if(S.dj&&!djKey())$('#djSetup').open=true};
+ $('#fDj').onchange=e=>{S.dj=e.target.checked;saveS();djReset();$('#djStat').textContent=S.dj?(djKey()?'DJ Griff is on. First break in a song or two.':'Add the Google Cloud voice key in the Connections tab, then tap Preview.'):'DJ Griff is off.';if(S.dj&&!djKey())setTabGo('conn')};
  $('#fDjKey').onchange=e=>{store.set('dj_key',e.target.value.trim());DJ.prep=null};
  $('#fDjGKey').onchange=e=>{store.set('dj_gkey',e.target.value.trim());DJ.prep=null};
  $('#fDjVoice').onchange=e=>{S.djVoice=e.target.value;saveS();DJ.prep=null};
@@ -5581,11 +5641,11 @@ function openSettings(){
  $('#fDjOrb').onchange=e=>{S.djOrb=e.target.checked;saveS()};
  $('#fDjOrbDelay').onchange=e=>{S.djOrbDelay=+e.target.value;saveS()};
  const twStat=()=>{const el=$('#twStat');if(!el)return;const R=Object.values(twRates()),up=R.filter(x=>x.r>0).length,dn=R.filter(x=>x.r<0).length,L=TWK.latest,pa=store.get('wk_pushed',0);
-  el.textContent=`${L?`This week: ${L.title||L.week}. `:'No weekly picks yet. '}${up} 👍 and ${dn} 👎 so far.${twScoped()?'':' To save ratings in Spotify, sign in to Spotify again (Settings → Music).'}${store.get('wk_gh','')&&store.get('wk_pass','')?` Claude last got your ratings ${pa?new Date(pa).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}):'never'}.`:' Add the GitHub key and passphrase below so Claude can learn from your ratings.'}`};
+  el.textContent=`${L?`This week: ${L.title||L.week}. `:'No weekly picks yet. '}${up} 👍 and ${dn} 👎 so far.${twScoped()?'':' To save ratings in Spotify, sign in to Spotify again (Connections tab).'}${store.get('wk_gh','')&&store.get('wk_pass','')?` Claude last got your ratings ${pa?new Date(pa).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}):'never'}.`:' Add the GitHub key and passphrase in the Connections tab so Claude can learn from your ratings.'}`};
  twLoad().then(twStat);
  $('#fWkGh').onchange=e=>{store.set('wk_gh',e.target.value.trim());twStat()};
  $('#fWkPass').onchange=e=>{store.set('wk_pass',e.target.value.trim());twStat()};
- $('#twSend').onclick=async()=>{const b=$('#twSend');b.disabled=true;b.textContent='Sending…';try{if(await twPush())toast('🆕 Claude has your ratings');else toast('Add the GitHub key and passphrase first','warn')}catch(e){toast("Couldn't send: "+e.message,'warn')}b.disabled=false;b.textContent='Send ratings to Claude now';twStat()};
+ $('#twSend').onclick=async()=>{const b=$('#twSend');b.disabled=true;b.textContent='Sending…';try{if(await twPush())toast('🆕 Claude has your ratings');else toast('Add the GitHub key and passphrase first (Connections tab)','warn')}catch(e){toast("Couldn't send: "+e.message,'warn')}b.disabled=false;b.textContent='Send ratings to Claude now';twStat()};
  $('#fDjNew').onchange=e=>{S.djNew=+e.target.value;saveS()};
  $('#djxRebuild').onclick=async()=>{if(DJX.building)return;const b=$('#djxRebuild');b.disabled=true;const t=setInterval(djxShow,1000);djxShow();try{await djxBuild(false);toast('🎧 The DJ is up to date')}catch(e){toast("The DJ couldn't look through your music: "+e.message,'warn')}clearInterval(t);djxShow()};
  djxProfile().then(djxShow);djxHotNote();
@@ -5600,12 +5660,12 @@ function openSettings(){
  $('#fDjWiim').onchange=e=>{S.djWiim=e.target.value.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');e.target.value=S.djWiim;saveS()};
  $('#fDjBucket').onchange=e=>{S.djBucket=e.target.value.trim().replace(/^gs:\/\//,'').replace(/\/.*$/,'');e.target.value=S.djBucket;saveS()};
  $('#djProbe').onclick=djWiimProbe;
- $('#djTrust').onclick=()=>{const ip=($('#fDjWiim').value||'').trim();if(!ip){$('#djStat').textContent='Type the WiiM address first.';return}window.open(`https://${ip.replace(/^https?:\/\//,'')}/httpapi.asp?command=getStatusEx`,'_blank')};
+ $('#djTrust').onclick=()=>{const ip=($('#fDjWiim').value||'').trim();if(!ip){$('#cnWiimStat').textContent='Type the WiiM address first.';return}window.open(`https://${ip.replace(/^https?:\/\//,'')}/httpapi.asp?command=getStatusEx`,'_blank')};
  $('#djWiimTest').onclick=()=>djWiimTest();
  $('#setupLoad').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm='1';b.textContent="Tap again: replace this jukebox's setup";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Load setup file'}},5000);return}delete b.dataset.arm;b.textContent='Load setup file';$('#setupFile').value='';$('#setupFile').click()};
  $('#setupFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)setupLoad(f)};
- $('#ownerQR').onclick=()=>{if(!S.phones){toast('Turn on phone requests first (and Save)','warn');return}closeModal($('#settingsModal'));openQR(true)};
- $('#openAbout').onclick=$('#sysAbout').onclick=()=>{closeModal($('#settingsModal'));setTimeout(openAbout,250)};
+ $('#ownerQR').onclick=()=>{if(!S.phones){toast('Turn on “Let guests add songs from their phones” first','warn');return}closeModal($('#settingsModal'));openQR(true)};
+ $('#openAbout').onclick=()=>{closeModal($('#settingsModal'));setTimeout(openAbout,250)};
  $('#fFrost').onchange=e=>{S.frost=e.target.checked;saveS();frostTick()};
  $('#fEfz').onchange=e=>{S.efz=e.target.checked;saveS();efzRender()};
  $('#fYacht').onchange=e=>{S.yachtBtn=e.target.checked;saveS();ymSync()};
@@ -5615,8 +5675,8 @@ function openSettings(){
  $('#fAtwShow').onchange=e=>{S.atwShow=e.target.checked;saveS();if(!S.atwShow)twShowStop()};
  $('#fXmas').onchange=e=>{S.xmas=e.target.checked;if(!S.xmas&&XM.active)xmasSet(false);saveS();xmasRender();toast(S.xmas?'Christmas tree added to the top bar. Tap it to start Christmas Mode':'Christmas tree removed from the top bar')};
  $('#fWeekly').onchange=e=>{$('#fWeeklyWhen').style.opacity=e.target.checked?1:.4};$('#fWeeklyWhen').style.opacity=S.weekRefresh?1:.4;
- $('#fSaver').addEventListener('click',e=>{const b=e.target.closest('[data-saver]');if(!b)return;saver=b.dataset.saver;$$('#fSaver button').forEach(x=>x.classList.toggle('on',x===b))});
- $('#previewSaver').onclick=()=>{collect();saveS();closeModal($('#settingsModal'));setTimeout(()=>{lastInput=Date.now();showAttract()},350)};
+ $('#fSaver').addEventListener('click',e=>{const b=e.target.closest('[data-saver]');if(!b)return;saver=b.dataset.saver;$$('#fSaver button').forEach(x=>x.classList.toggle('on',x===b));apply('fSaver');saved()});
+ $('#previewSaver').onclick=()=>{apply('fSaver');closeModal($('#settingsModal'));setTimeout(()=>{lastInput=Date.now();showAttract()},350)};
  $('#fsNow').onclick=()=>goFullscreen();
  const ia=$('#installApp');if(ia)ia.onclick=installApp;
  renderHueSettings();
@@ -5627,7 +5687,6 @@ function openSettings(){
  const so=$('#spOut');if(so)so.onclick=()=>{tok=null;store.del('sp_tokens');store.set('sp_block',{until:0,strikes:0});store.set('sp_quota',{until:0});S.mode='demo';saveS();location.reload()};
  $('#resetCredits').onclick=()=>{credits=0;store.set('credits',0);renderCredits();toast('Credits reset')};
  $('#clearQueue').onclick=()=>{P.queue=[];saveQueue();renderQueue();toast('Queue cleared')};
- $('#setSave').onclick=()=>{const old=S.mode;collect();S.mode=mode;saveS();if(old!==S.mode){location.reload();return}applyName();renderCredits();renderQueue();keepAwake();if(S.phones)startHost();else stopHost();hostSync();closeModal($('#settingsModal'));TABC.clear();TRKC.clear();toast('Settings saved')};
  openModal($('#settingsModal'));
 }
 
@@ -6029,7 +6088,7 @@ async function hostHandle(c,d){
   }
   if(d.t==='power'){
    const on=!!d.on;
-   if(d.what==='spk'){if(!spkReady()){reply({ok:false,msg:'Speaker plugs are not set up in Settings → Philips Hue'});return}
+   if(d.what==='spk'){if(!spkReady()){reply({ok:false,msg:'Speaker plugs are not set up in Settings → Lights'});return}
     await spkSet(on);if(on){SPK.session=true;SPK.lastPlay=Date.now()}toast(on?'Speakers on':'Speakers off');hostSync();reply({ok:true,on});return}
    if(d.what==='mb'){if(!mbReady()){reply({ok:false,msg:'No mirrorball plug is set up in Settings → Lights'});return}
     await mbSet(on);toast(on?'🪩 Mirrorball on':'🪩 Mirrorball off');reply({ok:true,on});return}
@@ -6357,7 +6416,7 @@ function remoteConnect(){
    RM.lastMsg=Date.now();
    if(m.t==='state')applyHostState(m);
    else if(m.t==='vol')applyRemoteVol(m.v,m.ok||RM.owner);
-   else if(m.t==='oldOwner'){if(!RM.oldWarned){RM.oldWarned=true;toast('This couch remote code was replaced. Scan the new one from Settings → Couch remote','warn')}}
+   else if(m.t==='oldOwner'){if(!RM.oldWarned){RM.oldWarned=true;toast('This couch remote code was replaced. Scan the new one from Settings → Jukebox → Couch remote','warn')}}
    else if(m.t==='tick'){RemoteEngine.st={pos:m.pos,dur:m.dur,paused:m.paused};RemoteEngine.at=performance.now();if(P.paused!==!!m.paused){P.paused=!!m.paused;renderPlayState()}}
    else if((m.t==='result'||m.t==='error')&&RM.pending.has(m.id)){const p=RM.pending.get(m.id);RM.pending.delete(m.id);m.t==='result'?p.res(m.data):p.rej(new Error(m.msg))}
   });
@@ -6654,7 +6713,7 @@ const DJX_COMP=/greatest hits|best of|the very best|collection|essential|antholo
 async function djxBuild(quick){
  if(DJX.building)return DJX.building;
  DJX.building=(async()=>{
-  if(provider!==SPOTIFY||REMOTE||!tok)throw new Error('Sign in to Spotify first (Settings → Music)');
+  if(provider!==SPOTIFY||REMOTE||!tok)throw new Error('Sign in to Spotify first (Settings → Connections)');
   const G=await djxEngine(),gap=quick?300:2500,now=Date.now();let calls=0;
   const get=async p=>{if(Date.now()<SPBLOCK.until)throw Object.assign(new Error('Spotify asked GriffTunes to slow down'),{status:429});if(calls++)await sleep(gap);DJX.prog=`${calls} Spotify request${calls===1?'':'s'}`;return api(p)};
   const next=j=>j&&j.next?String(j.next).replace('https://api.spotify.com/v1',''):null;
@@ -6763,7 +6822,7 @@ function djSetWhy(t){
 // Why DJ Griff can't introduce a set right now ('' when he can)
 function djxQuiet(){
  if(S.djSets===false)return'';   // turned off on purpose: no note
- if(!djKey())return"DJ Griff has no voice key yet (Settings → DJ Griff)";
+ if(!djKey())return"DJ Griff has no voice key yet (Settings → Connections)";
  if(djRoute()==='none')return`DJ Griff can only talk through the WiiM, and the music is playing on ${engine.targetName||'another speaker'}${S.djWiim&&S.djBucket?'':' (or the WiiM talk-over isn\'t set up in Settings → DJ Griff)'}`;
  return'';
 }
@@ -6791,7 +6850,7 @@ function djxPaidBack(){const cur=P.current;if(cur&&!cur.house&&!cur.radio&&!cur.
 function djxSteer(steer){if(!steer)return;const st=store.get('dj_state',{});st.steer=Object.assign({left:3},steer);store.set('dj_state',st)}
 // Start the DJ now (a paid song that was playing goes back to the front of Up Next)
 async function djxStart(steer){
- if(provider!==SPOTIFY){toast('The DJ needs Spotify (Settings → Music)','warn');return false}
+ if(provider!==SPOTIFY){toast('The DJ needs Spotify (Settings → Connections)','warn');return false}
  djxSteer(steer);djxPaidBack();if(S.station!=='dj')S.djPrev=S.station;
  xmasOffForRadio(DJ_ST);ymOffForRadio(DJ_ST);
  if(CD.active){CD.active=false;CD.grad=null;CD.list=[];CD.idx=0;if(typeof renderCountdown==='function')renderCountdown()}
@@ -6811,13 +6870,13 @@ async function djxTap(){
  if(REMOTE){if(RM.owner)remoteCmd({t:'dj'});return}
  sfx('tick');try{await(djxLive()?djxNext():djxStart())}catch(e){toast("The DJ couldn't start: "+e.message,'warn')}
 }
-// Settings → DJ Griff → Josh DJ
+// Settings → My Music → Josh DJ
 function djxStatText(){
  const p=DJX.prof;
  if(DJX.building)return`Looking through your music on Spotify… (${DJX.prog||'starting'})`;
- if(!p)return provider===SPOTIFY?"The DJ hasn't looked at your music yet. It does the first time you tap 🎧, or tap Refresh below.":'Sign in to Spotify (Settings → Music) to use the DJ.';
+ if(!p)return provider===SPOTIFY?"The DJ hasn't looked at your music yet. It does the first time you tap 🎧, or tap Refresh below.":'Sign in to Spotify (Settings → Connections) to use the DJ.';
  const h=Math.round((Date.now()-p.at)/36e5);
- return`Knows ${p.t.length.toLocaleString()} of your songs (${p.n.liked.toLocaleString()} Liked Songs, ${p.n.albums.toLocaleString()} from saved albums${p.n.lists?`, ${p.n.lists.toLocaleString()} from your playlists`:''}) and ${p.d.length.toLocaleString()} new-to-you songs.${DJX.hotTxt||''} Updated ${h<1?'within the last hour':h<48?h+' hours ago':Math.round(h/24)+' days ago'}${p.quick?' (a quick first look; the full one follows by itself)':''}.${lifeStatText()}${djxRP()?'':' To also count what you play on your phone and in the car, sign in to Spotify again (Settings → Music → Sign in).'}`;
+ return`Knows ${p.t.length.toLocaleString()} of your songs (${p.n.liked.toLocaleString()} Liked Songs, ${p.n.albums.toLocaleString()} from saved albums${p.n.lists?`, ${p.n.lists.toLocaleString()} from your playlists`:''}) and ${p.d.length.toLocaleString()} new-to-you songs.${DJX.hotTxt||''} Updated ${h<1?'within the last hour':h<48?h+' hours ago':Math.round(h/24)+' days ago'}${p.quick?' (a quick first look; the full one follows by itself)':''}.${lifeStatText()}${djxRP()?'':' To also count what you play on your phone and in the car, sign in to Spotify again (Settings → Connections: Disconnect, then Connect Spotify).'}`;
 }
 async function djxHotNote(){try{const G=await djxEngine(),p=await djxProfile();await djxSeen();const h=Object.values(djxHotList(G,p));DJX.hotTxt=h.length?` Hooked on lately: ${h.map(x=>`${x.name}${x.isNew?' (new)':''}`).join(', ')}.`:''}catch(e){}djxShow()}
 function djxShow(){const el=$('#djxStat');if(el)el.textContent=djxStatText();const b=$('#djxRebuild');if(b)b.disabled=!!DJX.building}
@@ -6895,7 +6954,7 @@ function twRate(t,r,src){
  const H=djxHist(),h=H[t.id]||[0,0,0];
  if(r<0){djxNote(t,Math.max(0,2-h[1]))}else if(h[1]){h[1]=0;H[t.id]=h;store.setSoon('dj_hist',H,2000)}
  toast(r>0?`👍 ${t.name}${twScoped()?' · saved to your Liked Songs':''}`:`👎 ${t.name} · you won't get it again`,t.img);
- if(!twScoped()&&!TWK.scopeWarned){TWK.scopeWarned=true;setTimeout(()=>toast('To save ratings in Spotify too, sign in to Spotify again once (Settings → Music → Sign in). They\'re kept until then.','warn'),2500)}
+ if(!twScoped()&&!TWK.scopeWarned){TWK.scopeWarned=true;setTimeout(()=>toast('To save ratings in Spotify too, sign in to Spotify again once (Settings → Connections: Disconnect, then Connect Spotify). They\'re kept until then.','warn'),2500)}
  twFlush();twPushSoon();
  if(r<0){RADIO.buf=RADIO.buf.filter(x=>x.id!==t.id);if(P.current&&P.current.id===t.id&&src!=='car')advance()}
  try{twPaintRates();twNpRate()}catch(e){}
@@ -6960,7 +7019,7 @@ async function twPush(){
  const url='https://api.github.com/repos/jgriffin187/grifftunes/contents/weekly/josh.enc',H={Authorization:'Bearer '+key,Accept:'application/vnd.github+json'};
  let sha;try{const g=await fetch(url+'?ref=main',{headers:H,cache:'no-store',signal:tmo(20000)});if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('GitHub said '+g.status)}catch(e){throw e}
  const r=await fetch(url,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify({message:'This Week: ratings and taste (encrypted)',content:btoa(body),sha,branch:'main'}),signal:tmo(30000)});
- if(!r.ok)throw new Error('GitHub said '+r.status+(r.status===401||r.status===403?' (check the GitHub key in Settings → This Week)':''));
+ if(!r.ok)throw new Error('GitHub said '+r.status+(r.status===401||r.status===403?' (check the GitHub key in Settings → Connections)':''));
  store.set('wk_pushed',Date.now());return true;
 }
 function twPushSoon(){clearTimeout(TWK.push);TWK.push=setTimeout(()=>{if(Date.now()-store.get('wk_pushed',0)<55*60e3){twPushSoon();return}twPush().catch(e=>console.warn('[This Week] push',e))},10*60e3)}
@@ -10436,7 +10495,7 @@ const TIPS={
  cdGo:()=>CD.active?'Stop the countdown':'Play the countdown from #20 to #1',
  spIn:'Sign in to Spotify',spOut:'Disconnect Spotify from GriffTunes',
  famAdd:"Add a family member's Spotify playlists",
- setSave:'Save settings and close',resetCredits:'Set credits back to zero',
+ resetCredits:'Set credits back to zero',
  qrNew:'Make a new code. Old QR codes stop working',qrCopy:'Copy the phone link',
  previewSaver:'Show the screensaver now',
  installApp:'Install GriffTunes as an app',fsNow:'Switch to full screen',

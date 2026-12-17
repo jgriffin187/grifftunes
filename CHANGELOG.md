@@ -2,6 +2,15 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.59 — December 17, 2026
+
+- **Settings, reorganized.** The DJ Griff tab had grown to six features, so it's now three tabs: **DJ Griff** (on/off, Preview, personality, voice, the pause before he talks, how much louder he is, the glowing orb), **My Music** (Josh DJ and This Week) and **Hey DJ** (Ask DJ, spoken answers, the wake word and sensitivity). The full command list moved out of the tab into an **ⓘ Every command** pop-up.
+- **New Connections tab.** Every key and sign-in in one place: Music source and Spotify Client ID / Connect, DJ Griff's voice and writing keys, the WiiM address, Firebase bucket and Trust/Check/Test buttons, and This Week's GitHub key and passphrase. Each shows ✓ or ⚠, and an orange dot on the tab means something isn't set up. Family members stay on Music.
+- **Everything saves instantly.** The Save button and "Unsaved changes" are gone; a green ✓ Saved flashes by the title. Text and number boxes save when you leave them. Switching to Demo needs a second tap, since it reloads GriffTunes.
+- **One-line help.** Every long note is now one short line, with the rest behind a tappable ⓘ.
+- Removed the leftover Hi-fi meters switch (that look was dropped in 1.43.4) and the second About button on System. The side menu's buttons are a little shorter so ten tabs fit on the MacBook screen. Messages that pointed to old places (like "Settings → DJ Griff → Setup") now point to the new tabs, in the jukebox, GriffTunes Car and the About pages.
+- No setting names changed, so backups, setup files and Car's Copy from the jukebox work as before. Tested headless at 1920×1080, 1440×820 and phone size: every tab, ⓘ, the command pop-up and instant saving. Not yet tried on the Chromebox.
+
 ## 1.58 — December 17, 2026
 
 - **Artist shuffle on the jukebox.** The 🎲 Shuffle button on the Artists tab is now an on/off switch, like My Albums. While it's on, the cover flow spins to a random artist in whichever genre chip is selected (Most Played, Pop, Country, Hip Hop, Rock, Other or All), a "Now spinning" card flips through their top 10 hits and lands on one, and that plays. When Up Next runs dry it spins again, until Shuffle is tapped off. Picks are purely random (only the same artist or song twice in a row is avoided). Queued songs and countdowns still come first; the radio or Christmas Mode turns it off. It replaces the old one-artist spin (10 hits, then stop). The couch remote's Shuffle on Artists turns it on or off for the phone's genre chip. DJ Griff knows when a song came from artist shuffle.
