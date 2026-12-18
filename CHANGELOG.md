@@ -2,6 +2,12 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.60 — December 18, 2026
+
+- **Labels under the Now Playing buttons.** Skip, Speaker, Radio, Josh DJ, Lyrics and Vinyl now have small names under them, so nobody has to remember what each icon means. A label takes its button's color and brightens when the button is on (orange for Radio, blue for Josh DJ and so on). Also on the couch remote's owner controls.
+- **Three clearer icons.** Josh DJ was a pair of headphones, which nobody in the basement wears; it's now a record with a fader. Lyrics is a speech bubble with lines of words instead of lines and a note. The turntable view (now labeled Vinyl) has a record with grooves and a tonearm on a pivot, so it no longer looks like a camera.
+- Tested headless at 1920×1080 and 1440×820. Not yet tried on the Chromebox or the couch remote.
+
 ## 1.59 — December 17, 2026
 
 - **Settings, reorganized.** The DJ Griff tab had grown to six features, so it's now three tabs: **DJ Griff** (on/off, Preview, personality, voice, the pause before he talks, how much louder he is, the glowing orb), **My Music** (Josh DJ and This Week) and **Hey DJ** (Ask DJ, spoken answers, the wake word and sensitivity). The full command list moved out of the tab into an **ⓘ Every command** pop-up.

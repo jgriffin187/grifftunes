@@ -261,6 +261,12 @@ html:not(.remote) .ctrls>.devBtn svg,html:not(.remote) .ctrls>.skipBtn svg{width
 .devBtn svg{width:22px;height:22px}
 .devBtn.on{color:#1ed760;border-color:rgba(30,215,96,.6);box-shadow:0 0 18px rgba(30,215,96,.35)}
 .devBtn:active{transform:scale(.92)}
+/* 1.60 labels under the control-row buttons (the label takes the button's color, so it glows with it when on) */
+.ctrls{row-gap:30px}
+.ctrls>[data-lbl]{position:relative}
+.ctrls>[data-lbl]::after{content:attr(data-lbl);position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1;color:currentColor;opacity:.62;pointer-events:none}
+.ctrls>[data-lbl].on::after{opacity:1}
+.ctrls>.skipBtn::after{color:#fff}
 .radioBtn.on{color:#ffb238;border-color:rgba(255,178,56,.7);box-shadow:0 0 18px rgba(255,178,56,.45)}
 .djBtn.on{color:#4fd1ff;border-color:rgba(79,209,255,.7);box-shadow:0 0 18px rgba(79,209,255,.45);animation:djGlow 2.4s ease-in-out infinite}
 @keyframes djGlow{50%{box-shadow:0 0 26px rgba(79,209,255,.7)}}
@@ -1525,6 +1531,7 @@ html.remote.owner .ctrls>div.ownerPow{display:flex!important;flex:1 1 100%;flex-
 .powSp.busy{color:#fff;background:rgba(255,170,40,.14);border-color:rgba(255,170,40,.6)}.powSp.busy small{color:#ffb547}
 .powSp.checking small{animation:psBlink 1s steps(2) infinite}@keyframes psBlink{50%{opacity:.35}}
 html.remote.owner .ctrls{gap:8px;justify-content:space-between;flex-wrap:wrap}
+html.remote.owner .ctrls{row-gap:30px}
 html.remote.owner .ctrls>.devBtn,html.remote.owner .ctrls>.skipBtn{width:46px;height:46px}
 html.remote.owner .ctrls>.devBtn svg{width:20px;height:20px}
 html.remote.owner .ctrls>.playBtn{width:56px;height:56px}
@@ -1745,12 +1752,12 @@ html.remote .modesBtn{height:44px;padding:0 14px 0 10px;font-size:12px}
     <div class="times"><span id="tCur">0:00</span><button class="devChip" id="devChip" style="display:none"></button><span id="tDur">0:00</span></div>
     <div class="ctrls">
      <button class="playBtn" id="playBtn" aria-label="Play or pause"></button>
-     <button class="skipBtn" id="skipBtn" aria-label="Skip" data-icon="skip"></button>
-     <button class="devBtn" id="devBtn" aria-label="Choose speaker" data-icon="speaker"></button>
-     <button class="devBtn radioBtn" id="radioBtn" aria-label="Radio" data-icon="radio"></button>
-     <button class="devBtn djBtn" id="djBtn" aria-label="Josh DJ: your music in sets. Tap again for a new set" data-icon="dj"></button>
-     <button class="devBtn lyrBtn" id="lyrBtn" aria-label="Lyrics" data-icon="lyrics"></button>
-     <button class="devBtn deckBtn" id="deckBtn" aria-label="Turntable view" data-icon="deck"></button>
+     <button class="skipBtn" id="skipBtn" aria-label="Skip" data-icon="skip" data-lbl="Skip"></button>
+     <button class="devBtn" id="devBtn" aria-label="Choose speaker" data-icon="speaker" data-lbl="Speaker"></button>
+     <button class="devBtn radioBtn" id="radioBtn" aria-label="Radio" data-icon="radio" data-lbl="Radio"></button>
+     <button class="devBtn djBtn" id="djBtn" aria-label="Josh DJ: your music in sets. Tap again for a new set" data-icon="dj" data-lbl="Josh DJ"></button>
+     <button class="devBtn lyrBtn" id="lyrBtn" aria-label="Lyrics" data-icon="lyrics" data-lbl="Lyrics"></button>
+     <button class="devBtn deckBtn" id="deckBtn" aria-label="Turntable view" data-icon="deck" data-lbl="Vinyl"></button>
      <div class="vol"><span data-icon="vol"></span><button class="volStep" id="volDn" aria-label="A little quieter">&minus;</button><input type="range" id="vol" min="0" max="100"><button class="volStep" id="volUp" aria-label="A little louder">+</button><b class="volNum" id="volNum"></b></div>
      <div class="ownerPow"><button class="powBtn" id="powSpk" data-icon="speaker"><b>Speakers</b><small>…</small></button><button class="powBtn" id="powLights" data-icon="bulb"><b>Lights</b><small>…</small></button><button class="powBtn na" id="powMb" data-icon="mball"><b>Mirrorball</b><small>…</small></button><button class="powBtn powSp" id="powSp" data-icon="search" aria-label="Spotify search status. Tap to check now"><span class="psTxt"><b>Spotify search</b><em>…</em></span><small>…</small></button><button class="powBtn powReload" id="powReload" data-icon="reload" aria-label="Reload the jukebox"><b>Reload</b><small></small></button></div>
     </div>
@@ -2024,15 +2031,15 @@ const I={
  right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',
  key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2.5 2.5"/></svg>',
  note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
- deck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><circle cx="10" cy="12" r="5"/><circle cx="10" cy="12" r="1"/><path d="M18 7v6l-3 3"/></svg>',
+ deck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3.5" width="20" height="17" rx="2.5"/><circle cx="10" cy="12" r="5.5"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="7" r="1.3"/><path d="M18 8.3v5.2l-3.4 2.9"/></svg>',
  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>',
- lyrics:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h11M4 11h9M4 16h6"/><circle cx="17.5" cy="16.5" r="2.5"/><path d="M20 16.5V7l2-1"/></svg>',
+ lyrics:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 3.5h15a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4H4.5A2.5 2.5 0 0 1 2 15V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 8.5h11M6.5 12.5h7"/></svg>',
  mball:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v4"/><circle cx="12" cy="13.5" r="8"/><path d="M4.3 11h15.4M4.3 16h15.4"/><g class="mbM"><path d="M12 5.5v16"/><path d="M12 5.5c-2.7 2.3-3.8 5-3.8 8s1.1 5.7 3.8 8M12 5.5c2.7 2.3 3.8 5 3.8 8s-1.1 5.7-3.8 8"/></g></svg>',
  bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
  sparkle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
  hand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8a8 8 0 0 0 16 0v-3a2 2 0 0 0-4 0"/></svg>',
- dj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="1.6"/><rect x="16.5" y="14" width="5" height="7" rx="1.6"/></svg>',
+ dj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="7.5"/><circle cx="9" cy="12" r="2.2"/><path d="M9 4.5a7.5 7.5 0 0 1 6.5 3.75" stroke-width="1.2" opacity=".6"/><path d="M21 4.5v15"/><rect x="18.6" y="8" width="4.8" height="3" rx=".8" fill="currentColor" stroke="none"/></svg>',
  radio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="13" rx="2.5"/><path d="M6 8 17 3"/><circle cx="16" cy="14.5" r="3"/><path d="M5.5 12.5h5M5.5 16.5h5"/></svg>',
  bulbspk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-1.6 .6) scale(.8)" stroke-width="2.4"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></g><path class="spkCone" d="M14 10.2h1.6l2.6-2.2v8l-2.6-2.2H14z" stroke-width="1.7"/><path class="spkW" d="M20.3 9.6a3.4 3.4 0 0 1 0 4.8" stroke-width="1.7"/><path class="spkW w2" d="M22.4 7.6a6.3 6.3 0 0 1 0 8.8" stroke-width="1.7"/></svg>',
  speaker:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="14" r=".8" fill="currentColor"/><circle cx="12" cy="6.5" r=".8" fill="currentColor"/></svg>',
@@ -5366,7 +5373,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.59';
+const GT_VERSION='1.60';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
