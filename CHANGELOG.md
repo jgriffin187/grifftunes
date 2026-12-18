@@ -2,6 +2,11 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.61 — December 18, 2026
+
+- **The couch remote updates itself.** A remote saved to a phone's Home Screen has no address bar, so there was no easy way to reload it after an update. Now the jukebox sends its version number along with everything else it tells the remote, and when the jukebox is newer, the remote shows "Updating the remote to 1.61…" and reloads (GriffTunes always loads the newest page from the network). It waits while the phone is locked or someone is typing in a box, and tries once per version per 30 minutes, so a slow GitHub Pages cache can't make it reload over and over. Phones still on 1.60.1 or older need one last manual refresh (close the app from the app switcher and reopen it) to pick this up.
+- Tested: the version comparison (1.61 vs 1.60.1, 1.10 vs 1.9, same or older versions don't reload) and the once-per-version guard. Not yet tried on a real phone.
+
 ## 1.60.1 — December 18, 2026
 
 - **Couch remote buttons, tidied.** With the new labels, seven buttons in a row wrapped awkwardly on a phone (Vinyl ended up alone on a second line). The owner's couch remote now has a big Play button on the left and the six labeled buttons in two rows of three beside it: Skip, Speaker, Radio on top; Josh DJ, Lyrics, Vinyl below. The new icons from 1.60 show there too. Tested headless at iPhone size; not yet tried on a real phone.

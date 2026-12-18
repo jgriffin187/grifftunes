@@ -5376,7 +5376,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.60.1';
+const GT_VERSION='1.61';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -6022,7 +6022,7 @@ const slimT=t=>t&&{np:t.np,id:t.id,uri:t.uri,name:t.name,artist:t.artist,album:t
 const slimI=i=>i&&{id:i.id,type:i.type,name:i.name,sub:i.sub,img:i.img,uri:i.uri,member:i.member,owner:i.owner,rank:i.rank,grp:i.grp};
 
 const HOST={peer:null,conns:new Set(),status:'off'};
-function hostBase(){return{t:'state',name:S.name,current:slimT(P.current),queue:P.queue.slice(0,25).map(slimT),pos:P.pos,dur:P.dur,paused:P.paused,freePlay:S.freePlay,credits,tabs:provider.tabs,vol:S.volume,volOk:!!S.phoneVol,coinsOk:!!S.phoneCoins,coinCredits:S.coinCredits,cd:cdShare(),radio:!!S.radio,station:S.station,xmas:{en:!!S.xmas,on:!!XM.active,look:!!S.xmas&&!!XM.look},asst:asOn(),ym:ymLook()?{rate:YM.rate}:null,modes:modesShare()}}
+function hostBase(){return{t:'state',gv:GT_VERSION,name:S.name,current:slimT(P.current),queue:P.queue.slice(0,25).map(slimT),pos:P.pos,dur:P.dur,paused:P.paused,freePlay:S.freePlay,credits,tabs:provider.tabs,vol:S.volume,volOk:!!S.phoneVol,coinsOk:!!S.phoneCoins,coinCredits:S.coinCredits,cd:cdShare(),radio:!!S.radio,station:S.station,xmas:{en:!!S.xmas,on:!!XM.active,look:!!S.xmas&&!!XM.look},asst:asOn(),ym:ymLook()?{rate:YM.rate}:null,modes:modesShare()}}
 // The party modes for the couch remote's Modes list: which are available (en) and which is running (on)
 function modesShare(){try{return{efz:{en:S.efz!==false,on:!!EF.open},ym:{en:S.yachtBtn!==false,on:!!YM.on},atw:{en:S.atwBtn!==false,on:!!TW.look}}}catch(e){return null}}
 // a mode starting or ending anywhere (jukebox, voice, a song ending it) reaches the couch remote within a few seconds
@@ -6359,7 +6359,22 @@ function applyRemoteVol(v,ok){
  document.documentElement.classList.toggle('noPhoneVol',!ok);
  if(typeof v==='number'&&Date.now()-rVolAt>700){S.volume=v;$('#vol').value=v}
 }
+// 1.61: the couch remote updates itself. The jukebox sends its version with every state; when it's newer than this
+// phone's copy, the remote reloads (pages always load fresh from the network). One try per version per 30 minutes, so a
+// slow GitHub Pages cache can't cause a reload loop; it waits while the phone is hidden or someone is typing.
+const verNum=v=>String(v||'').split('.').map(n=>parseInt(n,10)||0);
+function verNewer(a,b){const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false}
+function rmVersionCheck(gv){
+ if(!gv||!verNewer(gv,GT_VERSION)||document.hidden)return;
+ const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&ae.type!=='range')return;
+ let last={};try{last=JSON.parse(localStorage.getItem('rm_upd')||'{}')}catch(e){}
+ if(last.v===gv&&Date.now()-(last.at||0)<30*60e3)return;
+ try{localStorage.setItem('rm_upd',JSON.stringify({v:gv,at:Date.now()}))}catch(e){}
+ try{toast('Updating the remote to '+gv+'…')}catch(e){}
+ setTimeout(()=>location.reload(),900);
+}
 function applyHostState(m){
+ rmVersionCheck(m.gv);
  RM.owner=!!m.owner;document.documentElement.classList.toggle('owner',RM.owner);
  RemoteEngine.target=m.spk?m.spk.id:null;RemoteEngine.targetName=m.spk?m.spk.name:null;renderDevChip();
  RM.screen=m.screen||null;RM.spAt=Date.now();if(RM.screen){$('#deckBtn').classList.toggle('on',!!RM.screen.deck);$('#lyrBtn').classList.toggle('on',!!RM.screen.lyr);powRender()}
