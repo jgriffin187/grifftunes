@@ -1531,7 +1531,10 @@ html.remote.owner .ctrls>div.ownerPow{display:flex!important;flex:1 1 100%;flex-
 .powSp.busy{color:#fff;background:rgba(255,170,40,.14);border-color:rgba(255,170,40,.6)}.powSp.busy small{color:#ffb547}
 .powSp.checking small{animation:psBlink 1s steps(2) infinite}@keyframes psBlink{50%{opacity:.35}}
 html.remote.owner .ctrls{gap:8px;justify-content:space-between;flex-wrap:wrap}
-html.remote.owner .ctrls{row-gap:30px}
+/* 1.60.1 couch remote: big Play on the left, the six labeled buttons in a 3×2 grid beside it */
+html.remote.owner .ctrls{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));column-gap:8px;row-gap:30px;justify-items:center;align-items:center}
+html.remote.owner .ctrls>.playBtn{grid-row:1/3;width:72px;height:72px;margin-bottom:22px}
+html.remote.owner .ctrls>.vol,html.remote.owner .ctrls>div.ownerPow{grid-column:1/-1;justify-self:stretch}
 html.remote.owner .ctrls>.devBtn,html.remote.owner .ctrls>.skipBtn{width:46px;height:46px}
 html.remote.owner .ctrls>.devBtn svg{width:20px;height:20px}
 html.remote.owner .ctrls>.playBtn{width:56px;height:56px}
@@ -5373,7 +5376,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.60';
+const GT_VERSION='1.60.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;

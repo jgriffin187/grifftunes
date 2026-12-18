@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.60.1 — December 18, 2026
+
+- **Couch remote buttons, tidied.** With the new labels, seven buttons in a row wrapped awkwardly on a phone (Vinyl ended up alone on a second line). The owner's couch remote now has a big Play button on the left and the six labeled buttons in two rows of three beside it: Skip, Speaker, Radio on top; Josh DJ, Lyrics, Vinyl below. The new icons from 1.60 show there too. Tested headless at iPhone size; not yet tried on a real phone.
+
 ## 1.60 — December 18, 2026
 
 - **Labels under the Now Playing buttons.** Skip, Speaker, Radio, Josh DJ, Lyrics and Vinyl now have small names under them, so nobody has to remember what each icon means. A label takes its button's color and brightens when the button is on (orange for Radio, blue for Josh DJ and so on). Also on the couch remote's owner controls.
