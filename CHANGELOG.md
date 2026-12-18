@@ -2,6 +2,12 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.61.1 — December 18, 2026
+
+- **New Releases no longer gets stuck on last week's list.** If Spotify said "slow down" (429) part-way through the Friday rebuild, the whole new list was thrown away and last week's stayed up; the jukebox then tried again every 15 minutes, spending the same searches each time. Now the new week's list is kept as long as the "everything new" part came back, marked partial, and topped up once more after 3 hours. While Spotify search is paused (search allowance used up), the Friday check waits without trying instead of retrying every 15 minutes.
+- Opening New Releases while it's still showing last week's list now says why (search allowance used up / Spotify asked to slow down / still building), and the tab refreshes itself when a background rebuild finishes instead of waiting for you to reopen it.
+- Tested headless with a fake Spotify: a 429 on the later pages keeps a partial list, a fully blocked build keeps last week's list and remembers why, a clean build saves a complete list. Not yet tried on the Chromebox.
+
 ## 1.61 — December 18, 2026
 
 - **The couch remote updates itself.** A remote saved to a phone's Home Screen has no address bar, so there was no easy way to reload it after an update. Now the jukebox sends its version number along with everything else it tells the remote, and when the jukebox is newer, the remote shows "Updating the remote to 1.61…" and reloads (GriffTunes always loads the newest page from the network). It waits while the phone is locked or someone is typing in a box, and tries once per version per 30 minutes, so a slow GitHub Pages cache can't make it reload over and over. Phones still on 1.60.1 or older need one last manual refresh (close the app from the app switcher and reopen it) to pick this up.

@@ -2534,7 +2534,8 @@ const SPOTIFY={
  async newReleases(){
   const c=store.get('nr_cache',null);
   if(c&&c.items&&c.items.length){
-   if(c.at<nrWeekStart()&&!this.nrBusy){this.nrBusy=true;this.newReleasesBuild().then(()=>{TABC.delete(tabKey('new'))}).catch(()=>{}).finally(()=>{this.nrBusy=false})}
+   if(nrDue(c)&&!this.nrBusy){this.nrBusy=true;this.newReleasesBuild().then(()=>{TABC.delete(tabKey('new'));if(tabId==='new'&&!$('.modal.open'))loadTab('new')}).catch(e=>{nrNote(e)}).finally(()=>{this.nrBusy=false})}
+   else if(c.at<nrWeekStart())nrNote(this.nrErr);
    return nrFresh(nrSort(c.items));
   }
   if(this.nrBusy&&this.nrP)return this.nrP;
@@ -2564,12 +2565,17 @@ const SPOTIFY={
   const add=(a,yours)=>{if(!a||seen.has(a.id))return;seen.add(a.id);const it=spItem(a,'album');it.sub=`${it.sub} · ${yours?'For you · ':''}${newLabel(a.release_date)}${a.album_type==='single'?' · Single':''}`;it.rd=a.release_date||'';out.push(it)};
   mine.sort((a,b)=>String(b.release_date).localeCompare(String(a.release_date))).forEach(a=>add(a,true));
   general.sort((a,b)=>String(b.release_date).localeCompare(String(a.release_date))).forEach(a=>add(a,false));
-  if(!out.length&&limited)throw limited;
-  if(out.length&&!limited){const old=store.get('nr_cache',null);
+  if(!out.length&&limited){this.nrErr=limited;throw limited}
+  // A 429 part-way through used to throw the whole week's list away (and the next try 15 minutes later spent the searches again),
+  // so last week's list stayed up all week. Now the new list is kept as long as the "everything new" part came back;
+  // a partial list is topped up once more a few hours later.
+  this.nrErr=null;
+  if(out.length&&(!limited||general.length)){const old=store.get('nr_cache',null);
    // keep "For you" picks from earlier builds that are still new, since each build only checks 8 of your artists
    if(old&&old.items){const ids=new Set(out.map(x=>x.id)),cut=new Date(Date.now()-45*864e5).toISOString().slice(0,10);old.items.filter(x=>x&&!ids.has(x.id)&&/For you/.test(x.sub||'')&&(x.rd||'')>=cut).forEach(x=>{const i=out.findIndex(y=>!/For you/.test(y.sub||''));out.splice(i<0?out.length:i,0,x)})}
    out.splice(0,out.length,...nrSort(out));
-   store.set('nr_cache',{at:Date.now(),items:out.map(slimI).map((x,i)=>Object.assign(x,{rd:out[i].rd}))})}
+   store.set('nr_cache',{at:Date.now(),partial:!!limited,items:out.map(slimI).map((x,i)=>Object.assign(x,{rd:out[i].rd}))})}
+  else if(limited)this.nrErr=limited;
   return out;
  },
  // Rolling Stone's top 50, matched to Spotify once and then remembered on this device
@@ -4194,12 +4200,18 @@ async function smShow(){
 function nrSort(items){const fy=x=>/For you/.test((x&&x.sub)||''),byD=(a,b)=>String(b.rd||'').localeCompare(String(a.rd||''));return items.filter(fy).sort(byD).concat(items.filter(x=>!fy(x)).sort(byD))}
 // The list is kept all week, so "Out today" is worked out again from the release date every time it's shown (1.57.1)
 function nrFresh(items){return items.map(x=>{if(!x||!x.rd||!x.sub)return x;const p=x.sub.split(' · '),i=p.findIndex((v,k)=>k>0&&(/^Out /.test(v)||v==='New'));if(i<0)return x;p[i]=newLabel(x.rd);return Object.assign({},x,{sub:p.join(' · ')})})}
+// rebuild when the list is from before this Friday 5 AM, or is a partial list more than 3 hours old
+function nrDue(c){return!c||!c.items||c.at<nrWeekStart()||(c.partial&&Date.now()-c.at>3*3600e3)}
+function nrNote(e){const t=Date.now();if(t-(nrNote.at||0)<10*60e3)return;nrNote.at=t;
+ toast(e&&e.quota?"New Releases is still last week's list: Spotify's search allowance is used up for now. It updates on its own once search is back":e&&e.status===429?"New Releases is still last week's list: Spotify asked GriffTunes to slow down. It'll try again shortly":"New Releases is still last week's list. The new one is being built",'warn')}
 function nrWeekStart(now=new Date()){const d=new Date(now);d.setHours(5,0,0,0);const back=(d.getDay()-5+7)%7;d.setDate(d.getDate()-back);if(d>now)d.setDate(d.getDate()-7);return d.getTime()}
 // Friday morning refresh: once the week turns over, rebuild New Releases when nothing is playing (or by noon regardless)
 setInterval(()=>{
  if(REMOTE||provider!==SPOTIFY||SPOTIFY.nrBusy)return;
- const c=store.get('nr_cache',null);if(c&&c.at>=nrWeekStart())return;
+ const c=store.get('nr_cache',null);if(!nrDue(c))return;
  if(P.current&&!P.paused&&new Date().getHours()<12)return;
+ // while Spotify search is paused, api() refuses searches without asking Spotify; skip the build until it's back
+ if(Date.now()<SPQUOTA.until||Date.now()<SPBLOCK.until)return;
  SPOTIFY.nrBusy=true;SPOTIFY.newReleasesBuild().then(()=>{TABC.delete(tabKey('new'));if(tabId==='new'&&!$('.modal.open'))loadTab('new')}).catch(()=>{}).finally(()=>{SPOTIFY.nrBusy=false});
 },15*60e3);
 // iPhone Safari draws 3D-turned covers as GPU tiles and runs out of graphics memory with 640px art, leaving covers
@@ -5376,7 +5388,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.61';
+const GT_VERSION='1.61.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
