@@ -3881,7 +3881,8 @@ function showTabItems(items){
  if(tabId==='albums'){items=albSort(items);MYALB=items.filter(it=>it&&it.type==='album'&&it.id)}
  items=artChips(items);shufShow(items);
  const ranked=items.some(x=>x.rank);
- renderFlow(ranked?items:items.slice(0,11),ranked?0:null);
+ // Artists: every artist in the chosen chip goes in the cover flow (other tabs show the first 11)
+ renderFlow(ranked||tabId==='artists'?items:items.slice(0,11),ranked?0:null);
  const subs=new Set(items.map(x=>x.sub||''));const shown=subs.size===1&&items.length>2?items.map(x=>Object.assign({},x,{sub:''})):items.map(x=>/^jgriffin187's playlist$/i.test(x.sub||'')||(provider.me&&x.sub===`${provider.me.display_name}'s playlist`)?Object.assign({},x,{sub:''}):x);
  $('#shelf').innerHTML=items.length?shown.map(tile).join(''):'<div class="shelfMsg">Nothing here yet.</div>';
  $('#shelf').scrollLeft=0;sizeShelf();
@@ -4221,7 +4222,7 @@ let flow=[],fi=0,lastFlowTouch=0;
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function renderFlow(items,start){
  flow=items;fi=items.length?(start!=null?Math.min(items.length-1,start):Math.min(items.length-1,Math.floor(Math.min(items.length,7)/2))):0;
- $('#flowStage').innerHTML=items.map((it,i)=>`<div class="fItem${it.type==='artist'?' round':''}" data-fi="${i}"><img src="${esc(IOS?flowImgSmall(it.img):it.img)}"${IOS&&flowImgSmall(it.img)!==it.img?` data-full="${esc(it.img)}" onerror="if(this.dataset.full){this.src=this.dataset.full;this.removeAttribute('data-full')}"`:''} alt="" draggable="false"></div>`).join('');
+ $('#flowStage').innerHTML=items.map((it,i)=>`<div class="fItem${it.type==='artist'?' round':''}" data-fi="${i}"><img data-src="${esc(IOS?flowImgSmall(it.img):it.img)}"${IOS&&flowImgSmall(it.img)!==it.img?` data-full="${esc(it.img)}" onerror="if(this.dataset.full){this.src=this.dataset.full;this.removeAttribute('data-full')}"`:''} alt="" draggable="false"></div>`).join('');
  layoutFlow();
 }
 function layoutFlow(){
@@ -4233,6 +4234,8 @@ function layoutFlow(){
   el.style.transform=`translate(-50%,-50%) translateX(${tx}px) translateZ(${tz}px) rotateY(${ry}deg)`;
   el.style.zIndex=50-ad;el.style.opacity=ad>4?0:1;el.style.pointerEvents=ad>4?'none':'';el.style.visibility=ad>6?'hidden':'';el.style.display=IOS&&ad>6?'none':'';
   el.classList.toggle('center',d===0);
+  // covers load only when they come within 7 of the center, so a long artist list doesn't fetch every photo at once
+  if(ad<=7){const im=el.firstElementChild;if(im&&im.dataset.src){im.src=im.dataset.src;im.removeAttribute('data-src')}}
  });
  const it=flow[fi];$('#flowCaption').innerHTML=it?`<h3>${esc(it.name)}</h3><p>${esc(it.sub||'')}</p>`:'';
 }
@@ -5388,7 +5391,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.61.1';
+const GT_VERSION='1.62';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;

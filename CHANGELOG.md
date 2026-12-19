@@ -2,6 +2,11 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.62 — December 19, 2026
+
+- **The Artists cover flow has every artist.** It used to show only the first 11 artists of the selected chip (so Pop 38 flipped through *NSYNC to Ed Sheeran and stopped). Now it holds all of them, in the same A–Z order as the grid below. Covers load only as they come within 7 of the center, so a long list (All) doesn't download every artist photo at once. Other tabs still show their first 11.
+- Artist Shuffle now lands on the picked artist in place instead of swapping them into the 11 shown.
+
 ## 1.61.1 — December 18, 2026
 
 - **New Releases no longer gets stuck on last week's list.** If Spotify said "slow down" (429) part-way through the Friday rebuild, the whole new list was thrown away and last week's stayed up; the jukebox then tried again every 15 minutes, spending the same searches each time. Now the new week's list is kept as long as the "everything new" part came back, marked partial, and topped up once more after 3 hours. While Spotify search is paused (search allowance used up), the Friday check waits without trying instead of retrying every 15 minutes.
