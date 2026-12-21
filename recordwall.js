@@ -50,7 +50,7 @@ void main(){vec2 u=vec2(gl_FragCoord.xy)/vec2(textureSize(room,0));u.y=u.y;vec3 
  o=vec4(pow(c/1.5,vec3(1./2.6)),a);}`;
 const F_BLUR=HEAD+'in vec2 s;out vec4 o;uniform sampler2D t;uniform vec2 d;void main(){vec4 c=texture(t,s)*.1964;c+=(texture(t,s+d*1.411)+texture(t,s-d*1.411))*.2969;c+=(texture(t,s+d*3.294)+texture(t,s-d*3.294))*.0945;c+=(texture(t,s+d*5.176)+texture(t,s-d*5.176))*.0104;o=c;}';
 // the screen: drift, spotlights, focus, film look and grain
-const F_VIEW=HEAD+LIB+`in vec2 s;out vec4 o;uniform sampler2D wall,b1,b2;uniform vec2 off;uniform float zoom,dim,focus,seed;uniform float L[5],LX[5];uniform vec4 spot;
+const F_VIEW=HEAD+LIB+`in vec2 s;out vec4 o;uniform sampler2D wall,b1,b2;uniform vec2 off;uniform float zoom,dim,focus,seed;uniform float L[5],LX[5];uniform vec3 LC[5];uniform vec4 spot;
 vec3 cub(vec2 u){vec2 S=vec2(textureSize(wall,0)),p=u*S,c=floor(p-.5)+.5,f=p-c;      // sharp at any sub-pixel position, so the drift doesn't shimmer
  vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,t0=(c-1.)/S,t3=(c+2.)/S,t=(c+w2/w)/S;
  vec3 r=texture(wall,vec2(t.x,t.y)).rgb*w.x*w.y;float k=w.x*w.y;
@@ -58,7 +58,7 @@ vec3 cub(vec2 u){vec2 S=vec2(textureSize(wall,0)),p=u*S,c=floor(p-.5)+.5,f=p-c; 
  k+=w.x*(w0.y+w3.y)+w.y*(w0.x+w3.x);return max(r/k,0.);}
 void main(){vec2 u=off+vec2(s.x,1.-s.y)*zoom;vec3 c=cub(vec2(u.x,u.y));
  if(focus>.003){vec3 x=texture(b1,u).rgb,y=texture(b2,u).rgb;float f=focus*2.;c=f<1.?mix(c,x,f):mix(x,y,f-1.);}
- c=unL(c);float g=0.,n=0.;for(int i=0;i<5;i++){float e=(u.x-LX[i])/.125,q=exp(-e*e);g+=q*L[i];n+=q;}g=.035+.965*g/max(n,1e-4);
+ c=unL(c);vec3 g=vec3(0);float n=0.;for(int i=0;i<5;i++){float e=(u.x-LX[i])/.125,q=exp(-e*e);g+=q*L[i]*LC[i];n+=q;}g=.035+.965*g/max(n,1e-4);
  vec2 z=(u-spot.xy)*vec2(1.,.5625)/.095;float sp=exp(-dot(z,z));g*=mix(1.,.80+.75*sp,spot.z);
  c=film(c*g*dim,s);float r=h1(gl_FragCoord.xy+seed)+h1(gl_FragCoord.xy+seed+71.7)-1.;c+=r*(.006+.012*(1.-c.g));o=vec4(c,1);}`;
 // moving things, in 3D: x,y,z are shop metres
@@ -185,6 +185,15 @@ function create(opt){
   lights.order.forEach((k,i)=>{const a=t-.7-i*.55;L[k]=a<0?0:a<.07?.55:a<.13?.12:clamp(.35+.65*(1-Math.exp(-(a-.13)*3.2)))});   // a click, a flicker, then warm-up
   if(t>5)lights=null;return L}
 
+ // the album's colors on the five spotlights, like the Hue lights in the room: cols = five [r,g,b] (0–255), or null for warm white
+ const LC=[0,1,2,3,4].map(()=>[1,1,1]),LT=LC.map(()=>({to:[1,1,1],wait:0}));
+ function tint(cols){
+  const ord=[2,1,3,0,4];
+  LT.forEach((l,i)=>{const c=cols&&cols[i];l.wait=ord.indexOf(i)*.28;if(!c){l.to=[1,1,1];return}
+   const v=c.map(x=>Math.pow(x/255,2.2)),m=Math.max(...v,.001),dw=[.92,1.12,1.55];       // the shop's own light is warm: take that out of the colored part
+   const t=v.map((x,k)=>.30+.95*x/m*dw[k]),y=t[0]*.35+t[1]*.5+t[2]*.15,b=Math.pow(.95/y,.55);l.to=t.map(x=>x*b)})}
+ function fadeTint(dt){LT.forEach((l,i)=>{if(l.wait>0){l.wait-=dt;return}const k=1-Math.exp(-dt*1.5);LC[i]=LC[i].map((x,j)=>x+(l.to[j]-x)*k)})}
+
  /* ---------- a record's trips ---------- */
  const free=()=>!job;
  const onWall=r=>slots.find(s=>s.rec&&(key(s.rec.img)===key(r.img)||(r.album&&s.rec.name===r.album&&String(r.artist||'').startsWith(String(s.rec.artist||'\u0000').split(',')[0]))));
@@ -248,7 +257,7 @@ function create(opt){
  function setup(o,s,st){
   const g=G.rec;gl.useProgram(g.P);attrs([[2,4],[3,3],[4,3]],10);bind(g,'room',0,T.room);bind(g,'light',1,T.light);bind(g,'wear',2,T.wear);bind(g,'cover',3,s.tex);bind(g,'label',4,(job&&job.label)||s.tex);
   common(g,o);gl.uniform1f(g.u('hero'),st.hero);gl.uniform1f(g.u('moved'),st.moved);gl.uniform1f(g.u('gain'),st.gain);gl.uniform1f(g.u('seed'),st.seed||0);gl.uniform1f(g.u('rot'),st.rot||0);
-  gl.uniform1f(g.u('lipZ'),st.lip?[1.345,.925,.505][s.r]+.0265:-99);const h=st.key;gl.uniform3fv(g.u('key'),h);gl.uniform3f(g.u('fillC'),.085,.095,.115);
+  gl.uniform1f(g.u('lipZ'),st.lip?[1.345,.925,.505][s.r]+.0265:-99);const h=st.key;gl.uniform3fv(g.u('key'),h);{const a=[0,1,2].map(k=>(LC[0][k]+LC[2][k]+LC[4][k])/3);gl.uniform3f(g.u('fillC'),.085*mix(1,a[0],.9),.095*mix(1,a[1],.9),.115*mix(1,a[2],.9))}
   // the shelf spot of every point of the sleeve, for the light it had there (column-major)
   const A=wide(s.pos),ax=[[1,0,0],[0,1,0],[0,0,1]].map(e=>{const p=wide(V.add(s.pos,qRot(s.rot,e)));return[p[0]-A[0],p[1]-A[1],p[2]-A[2]]});
   gl.uniformMatrix4fv(g.u('slot'),false,[...ax.flatMap(a=>[a[0],a[1],0,a[2]]),A[0],A[1],0,A[2]]);return g}
@@ -289,7 +298,7 @@ function create(opt){
    }}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.disable(gl.BLEND);
   const g=G.view;gl.useProgram(g.P);bind(g,'wall',0,FB.wall.t);bind(g,'b1',1,FB.b1.t);bind(g,'b2',2,FB.b2.t);gl.uniform2f(g.u('off'),...drift);gl.uniform1f(g.u('zoom'),1/WIDE);gl.uniform1f(g.u('focus'),focus);gl.uniform1f(g.u('dim'),1-.60*focus);gl.uniform1f(g.u('seed'),Math.random()*60);
-  const L=lightsAt(now);gl.uniform1fv(g.u('L'),L);gl.uniform1fv(g.u('LX'),LW.map(x=>{const p=wide([x,0,1.1]);return p[0]/p[2]}));
+  const L=lightsAt(now);gl.uniform1fv(g.u('L'),L);fadeTint(dt);gl.uniform3fv(g.u('LC'),LC.flat());gl.uniform1fv(g.u('LX'),LW.map(x=>{const p=wide([x,0,1.1]);return p[0]/p[2]}));
   const sa=spotOn?seg((now-spotOn.at)/1000,0,2.2):0;gl.uniform4f(g.u('spot'),spotOn?spotOn.s.c[0]:.5,spotOn?spotOn.s.c[1]:.5,sa,0);full();
   if(o&&st){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
    const s=job.s;shadow(o,st.d,st.sh);const G3=setup(o,s,st),w=vec4w(s);
@@ -325,7 +334,7 @@ function create(opt){
   if(!s||!s.tex)return false;pull(s,null,true);return true}
  // the record that's out was just started from its Play button: keep it out as the song's own pull
  const playing=()=>{const n=performance.now();mine=n+15000;if(job&&job.kind==='pull'){job.manual=false;job.hold=n-job.at+15000}};
- return{start,stop,tap,back,playing,canvas:cv,get job(){return job&&job.kind},get slots(){return slots},rest:()=>{nextRest=0},swapNow:()=>{nextSwap=0}};
+ return{start,stop,tap,back,playing,tint,canvas:cv,get job(){return job&&job.kind},get slots(){return slots},rest:()=>{nextRest=0},swapNow:()=>{nextSwap=0}};
 }
 window.GTWall={create};
 })();

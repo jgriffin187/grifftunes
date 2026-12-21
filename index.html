@@ -5854,7 +5854,7 @@ async function rwAlbums(){
 async function rwStart(){
  const g=$('#gallery');g.classList.add('rw');$('#gNow').classList.remove('hide');rwLyrBtn();
  try{
-  if(!window.GTWall)await loadScript('recordwall.js?v='+GT_VERSION+'a');
+  if(!window.GTWall)await loadScript('recordwall.js?v='+GT_VERSION+'b');
   if(!RW.el){const el=RW.el=document.createElement('div');el.className='gSlide rwWrap';el.innerHTML='<div class="rwBar"><div><b></b><span></span></div><button class="pri" data-rw="p">▶ Play album</button><button data-rw="q">＋ Add to queue</button></div><div class="rwFps"></div>';
    el.addEventListener('click',e=>{const b=e.target.closest('[data-rw]');if(b)rwAct(b.dataset.rw)});
    RW.w=GTWall.create({box:el,albums:rwAlbums,extra:()=>P.queue.concat(RADIO.buf||[]).filter(t=>t&&rwPic(t.img)).map(t=>({name:t.album||t.name,artist:t.artist,img:t.img,track:t.id})),
@@ -5863,12 +5863,18 @@ async function rwStart(){
   if(RW.el.parentNode!==g)g.insertBefore(RW.el,$('#gNow'));
   await RW.w.start();if(!attractOn||!galleryOn){RW.w.stop();return}
   RW.el.classList.add('show');$$('.gSlide',g).forEach(o=>{if(o!==RW.el){o.classList.remove('show');setTimeout(()=>o.remove(),2800)}});
-  clearInterval(RW.t);RW.t=setInterval(()=>{const t=Date.now()/1000;$('#gNow').style.transform=`translate(${(14*Math.sin(t/41)).toFixed(1)}px,${(9*Math.sin(t/29)).toFixed(1)}px)`},4000);
+  RW.tk=null;rwTint();clearInterval(RW.t);clearInterval(RW.ct);RW.ct=setInterval(rwTint,500);RW.t=setInterval(()=>{const t=Date.now()/1000;$('#gNow').style.transform=`translate(${(14*Math.sin(t/41)).toFixed(1)}px,${(9*Math.sin(t/29)).toFixed(1)}px)`},4000);
  }catch(e){rwFail(e)}
 }
 // anything wrong (no WebGL, no covers): back to the usual screensaver
 function rwFail(e){console.warn('[Record wall]',e);RW.on=false;rwStop();if(RW.el)RW.el.remove();toast("The record wall couldn't start: "+((e&&e.message)||e),'warn');if(attractOn&&galleryOn)showGallery()}
-function rwStop(){clearInterval(RW.t);if(RW.w)RW.w.stop();rwBar(false);$('#gallery').classList.remove('rw');$('#gNow').style.transform=''}
+// the shop's spotlights take the album cover's colors, the same ones the Hue lights use (warm white for a black-and-white cover)
+async function rwTint(){
+ const c=P.current,k=c?c.id+'|'+(c.img||''):'';if(!RW.w||RW.tk===k)return;RW.tk=k;if(!c){RW.w.tint(null);return}
+ let p;try{p=await artPalette(c)}catch(e){p={fail:true}}if(RW.tk!==k)return;
+ RW.w.tint(p.fail||p.gray||!p.cols.length?null:lightPlan(p.cols,5).map(x=>x.rgb));
+}
+function rwStop(){clearInterval(RW.t);clearInterval(RW.ct);if(RW.w)RW.w.stop();rwBar(false);$('#gallery').classList.remove('rw');$('#gNow').style.transform=''}
 function rwBar(on){if(!RW.el)return;const b=RW.el.querySelector('.rwBar'),r=RW.rec;$('#gallery').classList.toggle('rwAsk',on);b.classList.toggle('on',on);if(!on||!r)return;
  b.querySelector('b').textContent=r.name||'';b.querySelector('span').textContent=String(r.artist||'')+(S.freePlay?'':` · ${ALBUM_COST} credits`);b.querySelectorAll('button').forEach(x=>{x.disabled=false;x.style.display=r.id||r.track?'':'none'})}
 async function rwAct(k){
