@@ -2,6 +2,12 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.67.1 — December 21, 2026
+
+- **This Week: Skip goes to the next song.** The place in the list was only kept in memory, so after GriffTunes reloaded (as it does for every update) the song kept playing but the next one was #1 again. The place is now saved: a reload, a queued song or a trip to another station picks up where the list left off.
+- **This Week: the box follows the song.** It only moved when the tab was redrawn; now it moves with every song change (on the couch remote too).
+- **This Week: tapping a song always plays that song.** One played recently on the radio could be passed over for a later one.
+
 ## 1.67 — December 21, 2026
 
 - **New screensaver: Record wall** (Settings → Screen → Screensaver). A realistic record store wall hung with Josh's saved albums, plus a few covers from what's coming up.
