@@ -221,6 +221,10 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .alpSrc button.on{background:linear-gradient(180deg,#fff,var(--t));box-shadow:0 0 0 1px #fff,0 0 22px var(--c)}
 .alpSrc button.on b,.alpSrc button.on small{color:#111}
 .alpNote{margin-top:12px}
+/* earlier weeks of This Week (1.66) */
+.alpWeeks{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 10px 0}.alpWeeks:empty{display:none}.alpWeeks span{font-size:13px;color:var(--muted);margin-right:2px}
+.alpWeeks button{height:38px;padding:0 15px;border-radius:999px;font:700 14px/1 Outfit,system-ui,sans-serif;color:#ffcf6b;background:linear-gradient(180deg,#2b2b2b,#111);box-shadow:0 0 0 1px rgba(255,190,70,.5)}
+.alpWeeks button.on{background:linear-gradient(180deg,#fff,#ffcf6b);color:#111;box-shadow:0 0 0 1px #fff}
 /* sideways, on the Radio tab only: the full faceplate over everything */
 #alpWide{display:none}
 @media (orientation:landscape) and (max-height:520px){
@@ -341,7 +345,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.65';
+const CAR_VERSION='1.66';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1154,7 +1158,7 @@ function alpUpHTML(){
   <div class="apLcdF"><div class="apLcd">${alpLcdHTML()}</div></div>
   <div class="upPre">${[0,1,2,3,4,5].map(i=>`<button class="apPre" data-pre="${i}"><span class="n">${i+1}</span><span class="s"></span></button>`).join('')}</div>
   <div class="upCtl"><div class="upKnob"><button class="apKnob" data-alp="knob" aria-label="Play or pause"><i></i></button><small>Play / pause</small></div><button class="apBtn edge" data-alp="dn" aria-label="Seek down"><em>&lt;</em>SEEK</button><button class="apBtn edge" data-alp="up" aria-label="Seek up">SEEK<em>&gt;</em></button><button class="apBtn edge" data-alp="band" aria-label="Show the next six stations">BAND</button></div>
- </div></div>${alpSrcHTML()}<p class="note alpNote">Keeps playing with the phone locked. Turn the phone sideways for the full faceplate.</p>`;
+ </div></div>${alpSrcHTML()}<div class="alpWeeks"></div><p class="note alpNote">Keeps playing with the phone locked. Turn the phone sideways for the full faceplate.</p>`;
 }
 function renderRadio(){
  if(TAB!=='radio')return;
@@ -1186,7 +1190,9 @@ function alpPaint(){
    if(b.dataset.id!==id){b.dataset.id=id;const e=b.querySelector('.s');e.textContent=id==='alt'&&!u.classList.contains('alpUp')?'Alt':x.name;const two=/ /.test(x.name)&&x.name.length>8;e.classList.toggle('two',two);e.classList.toggle('long',!two&&x.name.length>8);b.setAttribute('aria-label',`Play ${x.name} (FM ${x.fm})`)}
    b.classList.toggle('on',stn?stn===id:!!src&&src.id===id);b.classList.toggle('pend',stn===id)});
  });
- const dj=DJC.busy?'Picking sets…':src&&src.id==='dj'?'Playing now':'Your music in sets',cw=CW.busy?'Loading…':src&&src.id==='week'?'Playing now':CW.latest?`${CW.latest.songs.length} new songs for you`:'New songs every Monday';
+ const dj=DJC.busy?'Picking sets…':src&&src.id==='dj'?'Playing now':'Your music in sets',cw=CW.busy?'Loading…':src&&src.id==='week'?(CW.playing&&CW.latest&&CW.playing!==CW.latest.week?`Playing ${cwDay(CW.playing)}`:'Playing now'):CW.latest?`${CW.latest.songs.length} new songs for you`:'New songs every Monday';
+ {const box=$('#alpUp')&&$('#view .alpWeeks'),W=(CW.ix||[]).filter(w=>w&&w.week),nw=CW.latest&&CW.latest.week,old=W.filter(w=>w.week!==nw);
+  if(box){const pw=src&&src.id==='week'?CW.playing||nw:null,k=old.map(w=>w.week).join()+'|'+pw;if(box.dataset.k!==k){box.dataset.k=k;box.innerHTML=old.length?`<span>Earlier weeks</span>${old.map(w=>`<button data-cwk="${w.week}" class="${pw===w.week?'on':''}">${cwDay(w.week)}</button>`).join('')}`:''}}}
  $$('.alpSrc').forEach(x=>{const d=x.querySelector('[data-dj]'),c=x.querySelector('[data-cw]');
   d.classList.toggle('on',!stn&&!!src&&src.id==='dj');c.classList.toggle('on',!stn&&!!src&&src.id==='week');
   const a=d.querySelector('small'),b=c.querySelector('small');if(a.textContent!==dj)a.textContent=dj;if(b.textContent!==cw)b.textContent=cw});
@@ -1229,6 +1235,7 @@ async function tuneStation(s,still){
 }
 async function alpClick(e){
  if(TAB!=='radio')return;
+ {const k=e.target.closest('[data-cwk]');if(k){if(CW.busy)return;alpStop();CW.busy=true;alpPaint();try{await cwPlay(k.dataset.cwk)}finally{CW.busy=false;ALP.rdsAt=performance.now();alpPaint()}return}}
  if(e.target.closest('[data-cw]')){if(CW.busy)return;alpStop();CW.busy=true;alpPaint();try{await cwPlay()}finally{CW.busy=false;ALP.rdsAt=performance.now();alpPaint()}return}
  if(e.target.closest('[data-dj]')){if(DJC.busy)return;alpStop();const p=djGo();alpPaint();await p;ALP.rdsAt=performance.now();alpPaint();return}
  const p=e.target.closest('.apPre');if(p){alpTune(p.dataset.id);return}
@@ -1251,7 +1258,7 @@ setInterval(()=>{if(TAB==='radio'&&document.visibilityState==='visible')alpPaint
    The picks are weekly/latest.json on this site. 👍 saves the song to Liked Songs and 👎 adds it to the private
    "GriffTunes Thumbs Down" playlist, both with this phone's Spotify sign-in (sign in again once after 1.53 for that).
    The ratings also go to the jukebox at Copy from the jukebox, which passes them on to Claude. Works on any song. */
-const CW={latest:null,at:0,flushing:false};
+const CW={latest:null,at:0,flushing:false,ix:null,wk:{},playing:null};
 async function cwLoad(force){
  if(!force&&CW.latest&&Date.now()-CW.at<3*3600e3)return CW.latest;
  try{const r=await fetch('weekly/latest.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.songs)){CW.latest=j;CW.at=Date.now();st.set('cwLatest',j)}}}catch(e){if(!CW.latest)CW.latest=st.get('cwLatest',null)}
@@ -1259,11 +1266,24 @@ async function cwLoad(force){
 }
 const cwRates=()=>st.get('wkRates',{});
 const cwScoped=()=>{const sc=((TOK&&TOK.scope)||'').split(' ');return sc.includes('user-library-modify')&&sc.includes('playlist-modify-private')};
-async function cwPlay(){
- const L=await cwLoad(true);if(!L){toast('No weekly picks yet. Claude makes them Sunday night.','warn');return false}
+// earlier weeks (1.66): weekly/index.json lists them; each is its own file (kept on the phone once opened, for no-signal drives)
+async function cwWeeks(){
+ if(!CW.ix){CW.ix=st.get('cwIx',null)}
+ try{const r=await fetch('weekly/index.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.weeks)){CW.ix=j.weeks;st.set('cwIx',j.weeks)}}}catch(e){}
+ try{alpPaint()}catch(e){}return CW.ix||[];
+}
+async function cwWeek(w){
+ if(CW.latest&&CW.latest.week===w)return CW.latest;if(CW.wk[w])return CW.wk[w];
+ const x=(CW.ix||[]).find(k=>k.week===w);if(!x)return null;
+ try{const r=await fetch(x.file+'?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.songs)){CW.wk[w]=j;st.set('cwWk_'+w,j);return j}}}catch(e){}
+ return CW.wk[w]=st.get('cwWk_'+w,null);
+}
+const cwDay=w=>new Date(w+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
+async function cwPlay(week){
+ const L=week?await cwWeek(week):await cwLoad(true);if(!L){toast(week?"Couldn't open that week (no signal?)":'No weekly picks yet. Claude makes them Sunday night.','warn');return false}
  const R=cwRates(),list=L.songs.filter(s=>s&&s.id&&!(R[s.id]&&R[s.id].r<0)).map(s=>Object.assign({uri:'spotify:track:'+s.id,duration:s.duration||0},s,{tag:'This Week'+(s.newArtist?' · new artist':'')}));
  if(!list.length){toast("You've rated everything down this week",'warn');return false}
- return playList(list,0,'This Week');
+ const ok=await playList(list,0,'This Week');if(ok)CW.playing=L.week;return ok;
 }
 async function cwDownList(){
  let id=st.get('wkDownPl','');if(id)return id;
@@ -1283,7 +1303,7 @@ async function cwFlush(){
 }
 function cwRate(t,r){
  if(!t||!t.id)return;const R=cwRates(),old=R[t.id];
- R[t.id]=Object.assign({},old||{},{r,at:Date.now(),name:t.name||'',artist:t.artist||'',album:t.album||'',week:(CW.latest&&CW.latest.songs.some(s=>s.id===t.id))?CW.latest.week:(old&&old.week)||''});
+ R[t.id]=Object.assign({},old||{},{r,at:Date.now(),name:t.name||'',artist:t.artist||'',album:t.album||'',week:(()=>{for(const L of[CW.latest,...Object.values(CW.wk)])if(L&&L.songs.some(s=>s.id===t.id))return L.week;return(old&&old.week)||''})()});
  st.set('wkRates',R);
  toast(r>0?`👍 ${t.name}${cwScoped()?' · saved to your Liked Songs':''}`:`👎 ${t.name} · you won't get it again`);
  if(!cwScoped())setTimeout(()=>toast('To save ratings in Spotify too, sign in to Spotify again once (Settings). They\'re kept until then.','warn'),2200);
@@ -1296,7 +1316,7 @@ const cwArtKey=a=>String(a||'').split(', ')[0].normalize('NFD').replace(/[\u0300
 const cwArtOn=a=>{const x=cwArts()[cwArtKey(a)];return!!(x&&x.on)};
 function cwArt(t){if(!t||!t.artist)return;const A=cwArts(),k=cwArtKey(t.artist);if(!k)return;const on=!(A[k]&&A[k].on),name=String(t.artist).split(', ')[0].trim();
  A[k]={name,on,at:Date.now()};st.set('wkArts',A);toast(on?`⭐ More from ${name}`:`⭐ ${name} is back to normal`);renderNP()}
-cwLoad();setInterval(()=>{if(document.visibilityState==='visible')cwFlush()},5*60e3);
+cwLoad();cwWeeks();setInterval(()=>{if(document.visibilityState==='visible')cwFlush()},5*60e3);
 
 /* ---------- Josh DJ (1.51): the jukebox's DJ, without the talking ----------
    The jukebox sends its DJ profile (and what it has played and skipped) with Copy from the jukebox. dj.js plans 8 sets

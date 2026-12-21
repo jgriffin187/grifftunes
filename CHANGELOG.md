@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## GriffTunes Car 1.66 — December 21, 2026
+
+- **Earlier weeks of This Week:** under the Josh DJ and This Week buttons on the Radio tab, **Earlier weeks: Dec 14 · Dec 7 …** plays that week's picks (👍 / 👎 / ⭐ work as usual). The This Week button says which week is on. A week opened once is kept on the phone for drives with no signal.
+
 ## 1.72 — December 21, 2026
 
 - **This Week: earlier weeks.** Buttons at the top of the This Week tab (This week · Dec 14 · Dec 7 …) open any earlier week's picks, with the same 👍 / 👎 / ⭐. Tap a song from an earlier week to add it to Up Next, or **＋ Add all 25 to Up Next**. They're free, like the This Week station. The station (88.1) still plays the newest week.
