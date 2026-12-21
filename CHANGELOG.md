@@ -2,6 +2,19 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.67 — December 21, 2026
+
+- **New screensaver: Record wall** (Settings → Screen → Screensaver). A realistic record store wall hung with Josh's saved albums, plus a few covers from what's coming up.
+  - **The pull:** when a song starts, its sleeve lifts off the wall, the shop goes out of focus and the vinyl slides out and spins, with a label in the cover's colors. It goes back after 15 seconds and its spot stays lit. An album that isn't on the wall swaps in first.
+  - **Tap a record** to pull it out, with Play album and Add to queue. Tapping anywhere else ends the screensaver as usual.
+  - **Lights:** five spotlights flicker on at the start and take the current cover's colors, the same ones the Hue lights use (warm white for black-and-white covers).
+  - **Mini player and lyrics** as on the other screensavers, plus a lyrics on/off button on the mini player (it's the same setting as "Show lyrics on the screensaver").
+  - **Always moving:** a slow drift, a sleeve flipping to another album every 20–30 seconds, the lights down and up every 15 minutes, and the mini player shifting a few pixels.
+  - Christmas, Yacht Mode and the 80s/90s videos still come first, and take over if they start while the wall is up. If the wall can't start, the fine art gallery shows.
+  - If the Chromebox can't keep up while a record moves, the wall draws at a slightly lower resolution.
+- Holding the logo for 3 seconds (back to normal) keeps the record wall if it's the chosen screensaver.
+- Tested headless with a fake Spotify and stand-in covers. The frame rate on the Chromebox hasn't been measured.
+
 ## 1.66 — December 21, 2026
 
 - **This Week has its album covers back.** The Dec 21 week was published without cover links, so every row showed a broken picture. All 25 covers are filled in, for the jukebox and GriffTunes Car.

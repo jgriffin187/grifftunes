@@ -1,4 +1,4 @@
-/* Record wall (demo, Dec 2026): a screensaver of a record store wall hung with Josh's own albums.
+/* Record wall (1.67): a screensaver of a record store wall hung with Josh's own albums.
    The shop is a Blender render (scripts/recordwall) saved as light, not as a photo:
      room.webp  the shop with black sleeves (wood, wall, plastic glare)      light.webp  the light falling on the sleeves
      empty.webp the shop with empty shelves (seen where a record has been pulled)

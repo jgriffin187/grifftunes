@@ -1436,7 +1436,7 @@ html:not(.remote) .askType{display:none}
 #gallery.on{opacity:1;pointer-events:auto}
 .gSlide{position:absolute;inset:0;opacity:0;transition:opacity 2.6s ease}
 .gSlide.show{opacity:1}
-/* record wall (demo, ?wall=1) */
+/* record wall screensaver */
 .rwWrap{background:#050505}.rwCanvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100vw,177.78vh);height:max(100vh,56.25vw)}
 #gLyrBtn{display:none}#gallery.rw #gLyrBtn{display:grid}#gLyrBtn.on{background:var(--accent2);color:#04121a}
 #gallery.rw .gNow{transition:opacity 1.2s,transform 4s linear}
@@ -1444,7 +1444,6 @@ html:not(.remote) .askType{display:none}
 .rwBar.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#gallery.rwAsk .gLyric{opacity:0}
 .rwBar div{min-width:0;margin-right:8px}.rwBar b,.rwBar span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}.rwBar b{font-size:22px}.rwBar span{font-size:16px;color:rgba(255,240,220,.72)}
 .rwBar button{height:58px;padding:0 26px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font:700 19px/1 Outfit,sans-serif;white-space:nowrap;cursor:pointer}.rwBar button.pri{background:#f0b35a;border-color:#f0b35a;color:#231405}.rwBar button:disabled{opacity:.5}
-.rwFps{position:absolute;right:16px;bottom:10px;z-index:3;font:500 13px/1 Outfit,sans-serif;color:rgba(255,255,255,.38)}
 .fpWrap{background:#0b0604}
 #fpVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 60%}
 #mrVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%}
@@ -5400,7 +5399,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.66';
+const GT_VERSION='1.67';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -5550,7 +5549,7 @@ function openSettings(){
  </div>
  </div>
  <div class="sTab" data-st="screen"><h3 class="stH">Screen</h3>
- <div class="field"><span class="lab">Screensaver</span><div class="seg" id="fSaver"><button data-saver="art" class="${S.saver==='art'?'on':''}">Fine art gallery</button><button data-saver="np" class="${S.saver==='np'?'on':''}">Now playing</button><button data-saver="deck" class="${S.saver==='deck'?'on':''}">Turntable</button></div>
+ <div class="field"><span class="lab">Screensaver</span><div class="seg" id="fSaver"><button data-saver="art" class="${S.saver==='art'?'on':''}">Fine art</button><button data-saver="wall" class="${S.saver==='wall'?'on':''}">Record wall</button><button data-saver="np" class="${S.saver==='np'?'on':''}">Now playing</button><button data-saver="deck" class="${S.saver==='deck'?'on':''}">Turntable</button></div>
   <div class="field two" style="margin-bottom:0"><div><label for="fAttract">Start after (sec, 0 = off)</label><input type="number" id="fAttract" min="0" max="3600" value="${S.attractSecs}"></div><div><label for="fArtSecs">Seconds per painting</label><input type="number" id="fArtSecs" min="10" max="600" value="${S.artSecs}"></div></div>
   <label class="tg" style="margin-top:8px"><span>Show lyrics on the screensaver</span><input type="checkbox" id="fLyrSaver" ${S.lyricsSaver?'checked':''}><i></i></label>
   <label class="tg" style="margin-top:8px"><span>Decade video screensavers (80s and 90s stations)</span><input type="checkbox" id="fEiSaver" ${S.eiSaver!==false?'checked':''}><i></i></label>
@@ -5838,10 +5837,11 @@ async function artNext(){
  }
  return false;
 }
-/* ---------- Record wall (demo, Dec 2026) ----------
-   A record store wall hung with Josh's own albums (recordwall.js draws it). Only on when GriffTunes is opened with ?wall=1;
-   nothing links to it and no setting is saved. It sits under the same mini player and lyrics as the other screensavers. */
-const RW={on:!REMOTE&&/[?&]wall=1\b/.test(location.search),w:null,el:null,rec:null,t:null};
+/* ---------- Record wall screensaver (1.67) ----------
+   A record store wall hung with Josh's own albums (recordwall.js draws it). Settings → Screen → Record wall. It sits under
+   the same mini player and lyrics as the other gallery screensavers. Christmas, Yacht Mode and the decade videos come first. */
+const RW={bad:false,live:false,run:0,w:null,el:null,rec:null,t:null};
+const rwLook=()=>!REMOTE&&S.saver==='wall'&&!RW.bad;
 const rwPic=u=>/^https:\/\/i\.scdn\.co\/image\//.test(String(u||''))||/\/image\/ab67616d/.test(String(u||''));
 // Josh's saved albums (the My Albums tab), else the ones in the Josh DJ's profile, else this week's songs
 async function rwAlbums(){
@@ -5852,29 +5852,35 @@ async function rwAlbums(){
  return uniq(W.flatMap(j=>j.songs).map(x=>({name:x.album,artist:x.artist,img:x.img,track:x.id})));
 }
 async function rwStart(){
- const g=$('#gallery');g.classList.add('rw');$('#gNow').classList.remove('hide');rwLyrBtn();
+ const g=$('#gallery'),my=++RW.run;RW.live=true;clearInterval(ART.timer);g.classList.add('rw');$('#gNow').classList.remove('hide');rwLyrBtn();
  try{
-  if(!window.GTWall)await loadScript('recordwall.js?v='+GT_VERSION+'b');
-  if(!RW.el){const el=RW.el=document.createElement('div');el.className='gSlide rwWrap';el.innerHTML='<div class="rwBar"><div><b></b><span></span></div><button class="pri" data-rw="p">▶ Play album</button><button data-rw="q">＋ Add to queue</button></div><div class="rwFps"></div>';
+  if(!window.GTWall)await loadScript('recordwall.js?v='+GT_VERSION);
+  if(!RW.el){const el=RW.el=document.createElement('div');el.className='gSlide rwWrap';el.innerHTML='<div class="rwBar"><div><b></b><span></span></div><button class="pri" data-rw="p">▶ Play album</button><button data-rw="q">＋ Add to queue</button></div>';
    el.addEventListener('click',e=>{const b=e.target.closest('[data-rw]');if(b)rwAct(b.dataset.rw)});
    RW.w=GTWall.create({box:el,albums:rwAlbums,extra:()=>P.queue.concat(RADIO.buf||[]).filter(t=>t&&rwPic(t.img)).map(t=>({name:t.album||t.name,artist:t.artist,img:t.img,track:t.id})),
     current:()=>P.current?{id:P.current.id,name:P.current.name,artist:P.current.artist,album:P.current.album,img:rwPic(P.current.img)?P.current.img:''}:null,
-    onPull:(r,m)=>{RW.rec=r;if(m)rwBar(true)},onBack:()=>rwBar(false),onFail:rwFail,fps:(n,mv,w)=>{$('.rwFps').textContent=`demo · ${n} fps${mv?' moving':' resting'} · ${w}`}})}
+    onPull:(r,m)=>{RW.rec=r;if(m)rwBar(true)},onBack:()=>rwBar(false),onFail:rwFail})}
   if(RW.el.parentNode!==g)g.insertBefore(RW.el,$('#gNow'));
-  await RW.w.start();if(!attractOn||!galleryOn){RW.w.stop();return}
+  await RW.w.start();if(my!==RW.run)return;
   RW.el.classList.add('show');$$('.gSlide',g).forEach(o=>{if(o!==RW.el){o.classList.remove('show');setTimeout(()=>o.remove(),2800)}});
-  RW.tk=null;rwTint();clearInterval(RW.t);clearInterval(RW.ct);RW.ct=setInterval(rwTint,500);RW.t=setInterval(()=>{const t=Date.now()/1000;$('#gNow').style.transform=`translate(${(14*Math.sin(t/41)).toFixed(1)}px,${(9*Math.sin(t/29)).toFixed(1)}px)`},4000);
- }catch(e){rwFail(e)}
+  RW.tk=null;rwTint();clearInterval(RW.t);clearInterval(RW.ct);RW.ct=setInterval(rwTick,500);RW.t=setInterval(()=>{const t=Date.now()/1000;$('#gNow').style.transform=`translate(${(14*Math.sin(t/41)).toFixed(1)}px,${(9*Math.sin(t/29)).toFixed(1)}px)`},4000);
+ }catch(e){if(my===RW.run)rwFail(e)}
 }
 // anything wrong (no WebGL, no covers): back to the usual screensaver
-function rwFail(e){console.warn('[Record wall]',e);RW.on=false;rwStop();if(RW.el)RW.el.remove();toast("The record wall couldn't start: "+((e&&e.message)||e),'warn');if(attractOn&&galleryOn)showGallery()}
+function rwFail(e){console.warn('[Record wall]',e);RW.bad=true;rwStop();if(RW.el)RW.el.remove();toast("The record wall couldn't start: "+((e&&e.message)||e),'warn');if(attractOn&&galleryOn)showGallery()}
+function rwTick(){
+ // Christmas or Yacht Mode turned on while the wall is up: their own screensaver takes over
+ if(xmLook()||ymLook()){showGallery();return}
+ if(!RW.el.isConnected){$('#gallery').insertBefore(RW.el,$('#gNow'));requestAnimationFrame(()=>RW.el.classList.add('show'))}
+ rwTint();
+}
 // the shop's spotlights take the album cover's colors, the same ones the Hue lights use (warm white for a black-and-white cover)
 async function rwTint(){
  const c=P.current,k=c?c.id+'|'+(c.img||''):'';if(!RW.w||RW.tk===k)return;RW.tk=k;if(!c){RW.w.tint(null);return}
  let p;try{p=await artPalette(c)}catch(e){p={fail:true}}if(RW.tk!==k)return;
  RW.w.tint(p.fail||p.gray||!p.cols.length?null:lightPlan(p.cols,5).map(x=>x.rgb));
 }
-function rwStop(){clearInterval(RW.t);clearInterval(RW.ct);if(RW.w)RW.w.stop();rwBar(false);$('#gallery').classList.remove('rw');$('#gNow').style.transform=''}
+function rwStop(){RW.live=false;RW.run++;clearInterval(RW.t);clearInterval(RW.ct);if(RW.w)RW.w.stop();rwBar(false);$('#gallery').classList.remove('rw');$('#gNow').style.transform=''}
 function rwBar(on){if(!RW.el)return;const b=RW.el.querySelector('.rwBar'),r=RW.rec;$('#gallery').classList.toggle('rwAsk',on);b.classList.toggle('on',on);if(!on||!r)return;
  b.querySelector('b').textContent=r.name||'';b.querySelector('span').textContent=String(r.artist||'')+(S.freePlay?'':` · ${ALBUM_COST} credits`);b.querySelectorAll('button').forEach(x=>{x.disabled=false;x.style.display=r.id||r.track?'':'none'})}
 async function rwAct(k){
@@ -5891,14 +5897,14 @@ async function rwAct(k){
 function rwLyrBtn(){$('#gLyrBtn').classList.toggle('on',!!S.lyricsSaver)}
 $('#gLyrBtn').onclick=()=>{S.lyricsSaver=!S.lyricsSaver;saveS();rwLyrBtn();sfx('tick');LYR.cur=S.lyricsSaver?null:LYR.cur;if(S.lyricsSaver)lyrTrack();else lyrSaverLine()};
 // a tap on the wall: true when a record used it
-function rwTap(e){if(!RW.on||!RW.w||!galleryOn||e.type!=='pointerdown')return false;const b=RW.w.canvas.getBoundingClientRect();return RW.w.tap((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height)}
-if(RW.on)setTimeout(()=>{if(!attractOn)showAttract()},4500);
+function rwTap(e){if(!RW.live||!RW.w||!galleryOn||e.type!=='pointerdown')return false;const b=RW.w.canvas.getBoundingClientRect();return RW.w.tap((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height)}
 async function showGallery(){
  galleryOn=true;syncGalleryNow();$('#gallery').classList.add('on');
- if(RW.on){rwStart();return}
+ if(RW.live)rwStop();
  if(xmLook()){fireStart();return}
  if(ymLook()){marinaStart();return}
  if(eiLook()){eiStart();return}
+ if(rwLook()){rwStart();return}
  await artLoad();
  if(!attractOn||!galleryOn)return;
  if(!ART.list.length||!(await artNext())){
@@ -5907,8 +5913,8 @@ async function showGallery(){
  }
  clearInterval(ART.timer);ART.timer=setInterval(()=>{if(galleryOn)artNext()},Math.max(10,S.artSecs)*1000);
 }
-function showAttract(){if(twLook())return;attractOn=true;hueSaver(true);const ei=eiLook()||RW.on;if(!ei&&S.saver==='deck'){openDeck(true);return}if(ei||S.saver==='art'){showGallery();if(S.lyricsSaver&&P.current&&LYR.cur!==P.current.id)setTimeout(lyrTrack,50);return}syncAttract();$('#attract').classList.add('on')}
-function hideAttract(){if(RW.w)rwStop();fireStop();if(attractOn)hueSaver(false);if(DECK.saver)closeDeck();attractOn=false;galleryOn=false;clearInterval(ART.timer);$('#attract').classList.remove('on');$('#gallery').classList.remove('on')}
+function showAttract(){if(twLook())return;attractOn=true;hueSaver(true);const ei=eiLook();if(!ei&&S.saver==='deck'){openDeck(true);return}if(ei||S.saver==='art'||S.saver==='wall'){showGallery();if(S.lyricsSaver&&P.current&&LYR.cur!==P.current.id)setTimeout(lyrTrack,50);return}syncAttract();$('#attract').classList.add('on')}
+function hideAttract(){if(RW.live)rwStop();fireStop();if(attractOn)hueSaver(false);if(DECK.saver)closeDeck();attractOn=false;galleryOn=false;clearInterval(ART.timer);$('#attract').classList.remove('on');$('#gallery').classList.remove('on')}
 
 /* ---------- Wall display: full screen, wake lock, install ---------- */
 const isInstalledApp=()=>matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
@@ -5956,7 +5962,7 @@ addEventListener('click',e=>{
  if(attractOn&&rwTap(e)){e.stopPropagation();e.preventDefault();return}
  if(attractOn){hideAttract();swallowClick=true;setTimeout(()=>{swallowClick=false},700);e.stopPropagation();e.preventDefault()}
 },true));
-setInterval(()=>{if(!attractOn&&!LYR.open&&!EF.open&&!twLook()&&!(DECK.open&&!DECK.saver)&&S.attractSecs>0&&Date.now()-lastInput>(RW.on?20:S.attractSecs)*1000)showAttract()},1000);
+setInterval(()=>{if(!attractOn&&!LYR.open&&!EF.open&&!twLook()&&!(DECK.open&&!DECK.saver)&&S.attractSecs>0&&Date.now()-lastInput>S.attractSecs*1000)showAttract()},1000);
 
 /* ---------- Global events ---------- */
 document.addEventListener('click',e=>{
@@ -9337,16 +9343,16 @@ document.addEventListener('visibilitychange',()=>{const v=EI.vid;if(!v)return;if
 // The station can change while the screensaver is up (dial, voice, couch remote): switch screensavers without
 // touching the lights (hueSaver stays as it is)
 function eiSync(){
- if(REMOTE||!attractOn||RW.on)return;
+ if(REMOTE||!attractOn)return;
  const want=eiLook();if(want===EI.src)return;
  // one decade's video to another's: fade the new one in over the old
  if(want&&EI.vid){eiRelease();eiStart();return}
  if(want){
-  if(DECK.saver)closeDeck();$('#attract').classList.remove('on');clearInterval(ART.timer);
+  if(RW.live)rwStop();if(DECK.saver)closeDeck();$('#attract').classList.remove('on');clearInterval(ART.timer);
   if(!galleryOn){galleryOn=true;syncGalleryNow();$('#gallery').classList.add('on')}
   eiStart();return;
  }
- if(galleryOn&&(xmLook()||ymLook()||S.saver==='art')){eiRelease();clearInterval(ART.timer);showGallery();return}
+ if(galleryOn&&(xmLook()||ymLook()||S.saver==='art'||S.saver==='wall')){eiRelease();clearInterval(ART.timer);showGallery();return}
  eiStop();galleryOn=false;$('#gallery').classList.remove('on');
  if(S.saver==='deck'){openDeck(true);return}
  syncAttract();$('#attract').classList.add('on');
@@ -9472,7 +9478,7 @@ async function gtHome(){
  try{if(LYR.open)closeLyrics()}catch(e){}
  try{if(DECK.open)closeDeck()}catch(e){}
  try{if(ALP.open)alpClose()}catch(e){}
- S.saver='art';S.hueMode='auto';saveS();renderLightsBtn();
+ if(S.saver!=='wall')S.saver='art';S.hueMode='auto';saveS();renderLightsBtn();
  try{if(hueOn()){await hueLightsOn();hueGroup({effect:'none'});hueApply()}}catch(e){}
  try{loadTab(provider.tabs[0].id)}catch(e){}
  lastInput=Date.now();
