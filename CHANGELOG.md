@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.70 — December 21, 2026
+
+- **− and + volume buttons on every mini player:** the screensaver's mini player, the turntable's control bar and the Fitzgerald memorial's. Like the main player's: a tap moves the volume 2 points, holding keeps going.
+
 ## 1.69 — December 21, 2026
 
 - **Record wall: pick songs from a record.** Tapping a record on the wall now shows its songs in a list beside it (the record moves left to make room). Tap a song to add just that one to Up Next (1 credit, like anywhere else; a ✓ marks songs already lined up), or use **＋ Add whole album** / **▶ Play album** as before.
