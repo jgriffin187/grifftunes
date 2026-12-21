@@ -2,6 +2,11 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.69 — December 21, 2026
+
+- **Record wall: pick songs from a record.** Tapping a record on the wall now shows its songs in a list beside it (the record moves left to make room). Tap a song to add just that one to Up Next (1 credit, like anywhere else; a ✓ marks songs already lined up), or use **＋ Add whole album** / **▶ Play album** as before.
+- A tapped record stays out for 45 seconds, and longer while you scroll or tap the list. Tap the record again to put it back.
+
 ## 1.68.1 — December 21, 2026
 
 - **The orb covers the album art completely.** While DJ Griff (or the sponsor ad) talks, the cover behind the orb is now a solid dark color instead of see-through, so nothing on the artwork shows around the orb.

@@ -212,7 +212,7 @@ function create(opt){
  async function pull(s,rec,manual){
   let im=null;try{im=await load(s.rec.img,true)}catch(e){}
   if(!running||job)return false;
-  job={kind:'pull',s,rec:rec||s.rec,manual,label:label(rec||s.rec,im||document.createElement('canvas')),at:performance.now(),hold:manual?22000:15000,seed:Math.random()};out=s.i;dirty=true;spotOn=null;
+  job={kind:'pull',s,rec:rec||s.rec,manual,label:label(rec||s.rec,im||document.createElement('canvas')),at:performance.now(),hold:manual?45000:15000,seed:Math.random(),sd:0};out=s.i;dirty=true;spotOn=null;
   if(opt.onPull)opt.onPull(job.rec,!!manual);return true}
  function back(){if(job&&job.kind==='pull'&&!job.ret){const n=performance.now();job.ret=Math.max(n,job.at+3900);if(opt.onBack)opt.onBack()}}
  function finish(){const j=job;job=null;out=-1;dirty=true;
@@ -286,7 +286,8 @@ function create(opt){
     if(job.ret&&now>job.ret){const b=(now-job.ret)/1000;vin=1-seg(b,0,1.1);p=1-seg(b,.75,.75+RT);if(b>.8+RT){finish();compose();slotQuads();blurs()}}
     else{p=clamp(T/2.7);vin=seg(T,2.5,3.9)}
     if(job){
-     const lift=seg(p,0,.26),f=job.ret&&now>job.ret?p:seg(p,.14,1),D=.987,sway=T-2.7,hx=mix(.5,.401,seg(vin,0,1));
+     job.sd+=((job.manual&&!job.ret?1:0)-job.sd)*(1-Math.exp(-dt*2.2));   // a tapped record moves left, to make room for its track list
+     const lift=seg(p,0,.26),f=job.ret&&now>job.ret?p:seg(p,.14,1),D=.987,sway=T-2.7,hx=mix(.5,mix(.401,.272,ease(job.sd)),seg(vin,0,1));
      const tgt=at(mix(.5,hx,1),.445,D),qc=(()=>{const X=cam.x,Y=cam.z.map(v=>-v),Z=cam.y;return qMat([[X[0],Y[0],Z[0]],[X[1],Y[1],Z[1]],[X[2],Y[2],Z[2]]])})();
      const turn=-.62*Math.sin(PI*clamp(f*1.0))*(1-.2*f)+(.13*Math.sin(sway*.55)+.06)*f,tilt=.05*Math.sin(sway*.41+1)*f+.10*Math.sin(PI*f);
      const start=V.add(s.pos,[0,0,.045*lift]),arc=Math.sin(PI*f)*.05;
@@ -328,13 +329,15 @@ function create(opt){
  function tap(x,y){
   if(running!==true||lights)return false;
   if(job&&job.kind==='pull'){if(job.manual){back();return true}
-   if(!job.ret&&x>.2&&x<.8&&y>.12&&y<.8){job.manual=true;job.hold=performance.now()-job.at+22000;if(opt.onPull)opt.onPull(job.rec,true);return true}return false}
+   if(!job.ret&&x>.2&&x<.8&&y>.12&&y<.8){job.manual=true;job.hold=performance.now()-job.at+45000;if(opt.onPull)opt.onPull(job.rec,true);return true}return false}
   if(job||busyLoad)return true;
   const u=drift[0]+x/WIDE,v=drift[1]+y/WIDE,s=slots.find(s=>{let c=false;const q=s.q;for(let i=0,j=3;i<4;j=i++)if((q[i][1]>v)!==(q[j][1]>v)&&u<(q[j][0]-q[i][0])*(v-q[i][1])/(q[j][1]-q[i][1])+q[i][0])c=!c;return c});
   if(!s||!s.tex)return false;pull(s,null,true);return true}
  // the record that's out was just started from its Play button: keep it out as the song's own pull
- const playing=()=>{const n=performance.now();mine=n+15000;if(job&&job.kind==='pull'){job.manual=false;job.hold=n-job.at+15000}};
- return{start,stop,tap,back,playing,tint,canvas:cv,get job(){return job&&job.kind},get slots(){return slots},rest:()=>{nextRest=0},swapNow:()=>{nextSwap=0}};
+ // someone is using the track list: keep the record out a while longer
+const stay=()=>{if(job&&job.kind==='pull'&&job.manual&&!job.ret)job.hold=Math.max(job.hold,performance.now()-job.at+45000)};
+const playing=()=>{const n=performance.now();mine=n+15000;if(job&&job.kind==='pull'){job.manual=false;job.hold=n-job.at+15000}};
+ return{start,stop,tap,back,playing,stay,tint,canvas:cv,get job(){return job&&job.kind},get slots(){return slots},rest:()=>{nextRest=0},swapNow:()=>{nextSwap=0}};
 }
 window.GTWall={create};
 })();
