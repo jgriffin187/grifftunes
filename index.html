@@ -3579,7 +3579,8 @@ function vzFrame(now){
 function vzDraw(run,lv,T,alpha,corner){
  const c=VZ.cx,W=VZ.cv.width,H=VZ.cv.height,cap=!VZ.el.classList.contains('noCap');
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,W,H);c.globalAlpha=alpha;
- if(!corner){c.fillStyle='rgba(6,3,14,.66)';c.fillRect(0,0,W,H)}
+ // a solid backing over the album art, so nothing on the cover shows through while he talks (1.68.1)
+ if(!corner){c.fillStyle='#0b0716';c.fillRect(0,0,W,H)}
  const m=Math.min(W,H),cx=W/2,cy=H*(cap?.4:.5),R=m*(corner?.25:.23)*(1+lv*.2+Math.sin(T*1.7)*.015),[c1,c2,c3]=run.cols;
  const rgba=(k,a)=>`rgba(${k[0]},${k[1]},${k[2]},${a})`;
  // soft glow behind the orb, brighter when he's loud
@@ -5513,7 +5514,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.68';
+const GT_VERSION='1.68.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;

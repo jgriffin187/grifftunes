@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.68.1 — December 21, 2026
+
+- **The orb covers the album art completely.** While DJ Griff (or the sponsor ad) talks, the cover behind the orb is now a solid dark color instead of see-through, so nothing on the artwork shows around the orb.
+
 ## 1.68 — December 21, 2026
 
 - **A word from our sponsor:** the Blackrocks Brewery radio ad plays between songs, about every 10 songs (Settings → DJ Griff → Sponsor ad).
