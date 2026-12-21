@@ -390,6 +390,7 @@ html.remote #mbBtn{display:none!important}
 /* 1.53 This Week */
 .twList{grid-template-columns:minmax(0,1fr)}
 .twRow.now{background:color-mix(in srgb,var(--accent) 18%,transparent);border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+.twWeeks{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}.twWk{height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--stroke);background:rgba(255,255,255,.07);color:inherit;font:700 16px/1 Outfit,sans-serif;cursor:pointer}.twWk.on{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
 .twNew{font-style:normal;font-family:Bungee;font-size:10px;letter-spacing:.06em;color:#0b0820;background:var(--accent2);border-radius:5px;padding:1px 6px;margin-left:8px;vertical-align:2px}
 .twR{flex:none;width:52px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);font-size:22px;filter:grayscale(1);opacity:.75;transition:filter .15s,opacity .15s,background .15s}
 .twR.on{filter:none;opacity:1;background:color-mix(in srgb,var(--accent) 35%,transparent);border-color:var(--accent)}
@@ -3946,7 +3947,7 @@ async function togglePlay(){
  if(engine===DemoEngine){P.paused=engine.paused;renderPlayState()}
 }
 function markNow(){const id=P.current&&P.current.id;$$('.tRow').forEach(r=>{const t=REG.get(r.dataset.k);r.classList.toggle('now',!!t&&t.id===id)});
- const W=$$('#twPanel .twRow');if(W.length){const L=twSongs();W.forEach(r=>{const x=L[+r.dataset.wk];r.classList.toggle('now',!!x&&x.id===id)})}}
+ const W=$$('#twPanel .twRow');if(W.length){const L=twViewSongs();W.forEach(r=>{const x=L[+r.dataset.wk];r.classList.toggle('now',!!x&&x.id===id)})}}
 
 setInterval(()=>{
  if(!P.current)return;
@@ -5563,7 +5564,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.71.1';
+const GT_VERSION='1.72';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -7216,7 +7217,7 @@ async function djxCar(){if(!await djxProfile())return null;const p=await djxEffe
      the last rating, and Sunday afternoons. The passphrase is also in the scheduled task's own prompt; never in the repo.
    - GriffTunes Car rates with its own Spotify sign-in and hands its ratings to the jukebox at Copy from the jukebox. */
 const TW_ST={id:'weekly',name:'This Week',kind:'weekly',fm:'88.1'};
-const TWK={latest:null,at:0,push:null};
+const TWK={latest:null,at:0,push:null,ix:null,ixAt:0,wk:{},view:null};
 const twLive=()=>!!S.radio&&S.station==='weekly';
 const twScoped=()=>{const sc=(tok&&tok.scope||'').split(' ');return sc.includes('user-library-modify')&&sc.includes('playlist-modify-private')};
 const twRates=()=>store.get('wk_rate',{});
@@ -7225,7 +7226,23 @@ async function twLoad(force){
  try{const r=await fetch('weekly/latest.json?t='+Date.now(),{cache:'no-store',signal:tmo(15000)});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.songs)){TWK.latest=j;TWK.at=Date.now()}}}catch(e){}
  return TWK.latest;
 }
-const twSongs=()=>{const L=TWK.latest;return L?L.songs.filter(s=>s&&s.id).map(s=>Object.assign({uri:'spotify:track:'+s.id,duration:s.duration||0},s,{wk:L.week})):[]};
+const twList=L=>L?L.songs.filter(s=>s&&s.id).map(s=>Object.assign({uri:'spotify:track:'+s.id,duration:s.duration||0},s,{wk:L.week})):[];
+const twSongs=()=>twList(TWK.latest);
+// 1.72: the This Week tab can show an earlier week too (the station always plays the newest one)
+const twView=()=>TWK.view&&TWK.wk[TWK.view]||TWK.latest;
+const twPast=()=>{const v=twView();return!!v&&!!TWK.latest&&v.week!==TWK.latest.week};
+const twViewSongs=()=>twList(twView());
+async function twWeeks(){
+ if(!TWK.ix||Date.now()-TWK.ixAt>3*3600e3){try{const j=await fetchJSON('weekly/index.json?t='+Date.now());if(j&&Array.isArray(j.weeks)){TWK.ix=j.weeks;TWK.ixAt=Date.now()}}catch(e){}}
+ return TWK.ix||[];
+}
+async function twShowWeek(w){
+ const L=TWK.latest;if(!w||(L&&w===L.week)){TWK.view=null;twPaint();return}
+ if(!TWK.wk[w]){const x=(TWK.ix||[]).find(k=>k.week===w);if(!x)return;$('#twPanel .twList').style.opacity=.4;
+  try{const j=await fetchJSON(x.file+'?t='+Date.now());if(!j||!Array.isArray(j.songs))throw new Error('no songs');TWK.wk[w]=j}catch(e){toast("Couldn't open that week: "+e.message,'warn');twPaint();return}}
+ TWK.view=w;twPaint();
+}
+const twDay=w=>new Date(w+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
 // The week's private Spotify playlist (made once per week, when the sign-in allows)
 async function twBuild(){
  if(REMOTE||provider!==SPOTIFY||!tok||!twScoped())return;
@@ -7354,33 +7371,37 @@ if(!REMOTE){setTimeout(twTick,90e3);setInterval(twTick,30*60e3)}else setTimeout(
 // ---- the This Week tab ----
 async function openWeekly(){
  const el=$('#twPanel');el.innerHTML='<div class="shelfMsg">Loading this week…</div>';
- await twLoad(true);twPaint();
+ await Promise.all([twLoad(true),twWeeks()]);twPaint();
 }
 function twPaint(){
- const el=$('#twPanel');if(!el)return;const L=TWK.latest;
+ const el=$('#twPanel');if(!el)return;const L=twView(),past=twPast();
  if(!L){el.innerHTML=`<div class="cdHead"><div><h2>This Week</h2><p>Claude's picks of new songs for you, every Monday morning</p></div></div><div class="shelfMsg">No picks yet. The first week shows up here once Claude has made it.</div>`;return}
- const R=twRates(),songs=twSongs(),nNew=songs.filter(s=>s.newArtist).length,rated=songs.filter(s=>R[s.id]).length;
- el.innerHTML=`<div class="cdHead"><div><h2>This Week</h2><p>${esc(L.title||'')} · ${songs.length} songs, ${nNew} by artists new to you · ${rated} rated${L.note?` · ${esc(L.note)}`:''}</p></div>
-  <div class="twBtns"><button class="btn primary" id="twPlay">▶ Play this week</button></div></div>
+ const R=twRates(),songs=twViewSongs(),nNew=songs.filter(s=>s.newArtist).length,rated=songs.filter(s=>R[s.id]).length;
+ const W=(TWK.ix||[]).filter(w=>w&&w.week),cur=L.week,newest=TWK.latest&&TWK.latest.week;
+ const tabs=W.length>1?`<div class="twWeeks">${W.map(w=>`<button class="twWk${w.week===cur?' on':''}" data-wkw="${esc(w.week)}">${w.week===newest?'This week':esc(twDay(w.week))}</button>`).join('')}</div>`:'';
+ el.innerHTML=`<div class="cdHead"><div><h2>${past?`Week of ${esc(twDay(cur))}`:'This Week'}</h2><p>${esc(L.title||'')} · ${songs.length} songs, ${nNew} by artists new to you · ${rated} rated${L.note?` · ${esc(L.note)}`:''}</p></div>
+  <div class="twBtns"><button class="btn primary" id="twPlay">${past?`＋ Add all ${songs.length} to Up Next`:'▶ Play this week'}</button></div></div>${tabs}
   <div class="cdList twList">${songs.map((s,i)=>{const x=R[s.id];return`<div class="cdRow twRow${P.current&&P.current.id===s.id?' now':''}" data-wk="${i}">
    <div class="n">${i+1}</div><img class="cdArt${s.img?'':' none'}"${s.img?` src="${esc(s.img)}"`:''} data-wkart="${esc(s.id)}" alt="" loading="lazy">
    <div class="m"><b>${esc(s.name)}${s.newArtist?' <i class="twNew">NEW ARTIST</i>':''}</b><span>${esc(s.artist)}${s.why?` · ${esc(s.why)}`:''}</span></div>
    <button class="twR art${twArtOn(s.artist)?' on':''}" data-wka="1" aria-label="More from this artist" title="More from this artist">⭐</button><button class="twR up${x&&x.r>0?' on':''}" data-wkr="1" aria-label="Thumbs up">👍</button><button class="twR down${x&&x.r<0?' on':''}" data-wkr="-1" aria-label="Thumbs down">👎</button></div>`}).join('')}</div>
-  <div class="note" style="margin:10px 4px 0">👍 saves the song to your Liked Songs · 👎 that song never comes back (the artist still can) · ⭐ more from this artist, however you rate their songs</div>`;
- $('#twPlay').onclick=()=>{sfx('tick');weekStart(0)};
+  <div class="note" style="margin:10px 4px 0">${past?'An earlier week: tap a song to add it to Up Next. ':''}👍 saves the song to your Liked Songs · 👎 that song never comes back (the artist still can) · ⭐ more from this artist, however you rate their songs</div>`;
+ $('#twPlay').onclick=()=>{sfx('tick');if(!past){weekStart(0);return}
+  enqueueAlbum(songs.map(t=>Object.assign({},t,{ctx:false})),`Week of ${twDay(cur)}`,(songs.find(t=>t.img)||{}).img,null,'playlist',true)};
+ el.querySelectorAll('[data-wkw]').forEach(b=>b.onclick=()=>{sfx('tick');twShowWeek(b.dataset.wkw)});
  twArtFill();
 }
 // A week that came without covers: look them up one at a time (Spotify's public embed info, no quota) and keep them
 async function twArtFill(){
- if(REMOTE||TWK.arting||!TWK.latest)return;TWK.arting=true;
- try{for(const s of TWK.latest.songs){
+ if(REMOTE||TWK.arting||!twView())return;TWK.arting=true;
+ try{for(const s of twView().songs){
   if(!s||!s.id||s.img)continue;
   const got=store.get('wk_img',{});if(got[s.id])s.img=got[s.id];
   else{const t=await asCover({id:s.id});if(!t.img)continue;s.img=t.img;const g=store.get('wk_img',{});g[s.id]=t.img;store.set('wk_img',Object.fromEntries(Object.entries(g).slice(-100)))}
   $$(`img[data-wkart="${CSS.escape(s.id)}"]`).forEach(im=>{im.src=s.img;im.classList.remove('none')});
  }}finally{TWK.arting=false}
 }
-function twPaintRates(){const R=twRates(),songs=twSongs();$$('#twPanel .twRow').forEach(row=>{const s=songs[+row.dataset.wk];if(!s)return;const x=R[s.id];const ab=row.querySelector('.art');if(ab)ab.classList.toggle('on',twArtOn(s.artist));row.querySelector('.up').classList.toggle('on',!!x&&x.r>0);row.querySelector('.down').classList.toggle('on',!!x&&x.r<0)})}
+function twPaintRates(){const R=twRates(),songs=twViewSongs();$$('#twPanel .twRow').forEach(row=>{const s=songs[+row.dataset.wk];if(!s)return;const x=R[s.id];const ab=row.querySelector('.art');if(ab)ab.classList.toggle('on',twArtOn(s.artist));row.querySelector('.up').classList.toggle('on',!!x&&x.r>0);row.querySelector('.down').classList.toggle('on',!!x&&x.r<0)})}
 // Play the week from song i (a paid song that was playing goes back to the front of Up Next)
 async function weekStart(i){
  if(REMOTE){if(RM.owner)remoteCmd({t:'wk',a:'play',i});return}
@@ -7589,7 +7610,7 @@ async function toggleRadio(){
  dial.addEventListener('pointerup',end);dial.addEventListener('pointercancel',()=>{x0=null;dial.classList.remove('dragging');renderRadio()});
 })();
 $('#djBtn').onclick=()=>djxTap();
-$('#twPanel').addEventListener('click',e=>{const row=e.target.closest('.twRow');if(!row)return;const s=twSongs()[+row.dataset.wk];if(!s)return;const ab=e.target.closest('[data-wka]');if(ab){sfx('tick');twArt(s);return}const rb=e.target.closest('[data-wkr]');if(rb){sfx('tick');twRate(s,+rb.dataset.wkr);return}sfx('tick');weekStart(+row.dataset.wk)});
+$('#twPanel').addEventListener('click',e=>{const row=e.target.closest('.twRow');if(!row)return;const s=twViewSongs()[+row.dataset.wk];if(!s)return;const ab=e.target.closest('[data-wka]');if(ab){sfx('tick');twArt(s);return}const rb=e.target.closest('[data-wkr]');if(rb){sfx('tick');twRate(s,+rb.dataset.wkr);return}sfx('tick');if(twPast()){enqueue(Object.assign({},s,{ctx:false}),'q',null,true);return}weekStart(+row.dataset.wk)});
 $('#npRate').addEventListener('click',e=>{const a=e.target.closest('[data-npart]');if(a&&P.current){sfx('tick');twArt(P.current,null,'np');return}const b=e.target.closest('[data-nprate]');if(!b||!P.current)return;sfx('tick');twRate(P.current,+b.dataset.nprate,'np')});
 $('#radioBtn').onclick=()=>{if(alpOn()&&(!S.radio||djxLive())){alpOpen();return}if(alpOn()&&ALP.open)alpClose();toggleRadio()};
 buildDial();

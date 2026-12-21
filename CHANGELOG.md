@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.72 — December 21, 2026
+
+- **This Week: earlier weeks.** Buttons at the top of the This Week tab (This week · Dec 14 · Dec 7 …) open any earlier week's picks, with the same 👍 / 👎 / ⭐. Tap a song from an earlier week to add it to Up Next, or **＋ Add all 25 to Up Next**. They're free, like the This Week station. The station (88.1) still plays the newest week.
+
 ## 1.71.1 — December 21, 2026
 
 - **The jukebox's small Alpine screen shows the song.** It's a little taller, with the station on top and a full-width bottom line: the station's name for a few seconds, then the song and artist scroll across, like the full faceplate. This Week now shows its name (the line was blank before).
