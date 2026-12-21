@@ -734,14 +734,14 @@ html.efzOn #toasts{z-index:99}
 #alpRm .alpSrc button.on b,#alpRm .alpSrc button.on small{color:#111}
 #alpRm .alpNote{margin-top:12px}
 #alpRm{display:none}#alpRm .alpSrc{padding:10px 0 0}#alpRm .alpUp{padding:10px}#alpRm .upCtl{grid-template-columns:100px 1fr 1fr}#alpRm .upCtl .apKnob{width:88px;height:88px}
-#alpMini{display:none;margin:10px 0 6px;cursor:pointer;container-type:inline-size;position:relative;height:118px;border-radius:12px;padding:6px;background:#0b0b0b;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px #262626}
+#alpMini{display:none;margin:10px 0 6px;cursor:pointer;container-type:inline-size;position:relative;aspect-ratio:3.5;box-sizing:border-box;border-radius:12px;padding:6px;background:#0b0b0b;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px #262626}
 #alpMini .apLcd{position:absolute;inset:6px;border-radius:7px}
-#alpMini .apFreq{font-size:12cqw;right:27%;top:9%;bottom:auto}
+#alpMini .apFreq{font-size:10.5cqw;right:27%;top:8%;bottom:auto}
 #alpMini .apBand{font-size:4.3cqw;left:4%;top:13%}
-#alpMini .apName{font-size:4.6cqw;left:4%;right:auto;bottom:11%;width:74%;overflow:hidden}
-#alpMini .apMhz{right:19.5%;top:11%;font-size:3.4cqw}
+#alpMini .apName{font-size:5cqw;left:4%;right:auto;bottom:9%;width:74%;overflow:hidden}
+#alpMini .apMhz{right:20%;top:10%;font-size:3.4cqw}
 #alpMini .apInd{display:none}
-#alpMini .apTap{position:absolute;right:3%;top:50%;transform:translateY(-50%);width:16%;font:800 3.2cqw/1.1 'Outfit',sans-serif;color:#103218;text-align:center}
+#alpMini .apTap{position:absolute;right:3%;top:44%;transform:translateY(-50%);width:16%;font:800 3.2cqw/1.1 'Outfit',sans-serif;color:#103218;text-align:center}
 #alpMini .apTap b{display:block;font-size:6cqw}
 #snow{position:fixed;inset:0;z-index:92;pointer-events:none;display:none}
 /* Frosty screen */
@@ -5564,7 +5564,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.72';
+const GT_VERSION='1.72.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;

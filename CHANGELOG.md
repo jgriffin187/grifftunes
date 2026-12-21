@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.72.1 — December 21, 2026
+
+- Fixed: the small Alpine screen (1.71.1) came out nearly square, with tiny writing, where Now Playing is narrow ("Pick a song!" with nothing playing). Its height now follows its width, so it keeps the same shape at any size.
+
 ## GriffTunes Car 1.66 — December 21, 2026
 
 - **Earlier weeks of This Week:** under the Josh DJ and This Week buttons on the Radio tab, **Earlier weeks: Dec 14 · Dec 7 …** plays that week's picks (👍 / 👎 / ⭐ work as usual). The This Week button says which week is on. A week opened once is kept on the phone for drives with no signal.
