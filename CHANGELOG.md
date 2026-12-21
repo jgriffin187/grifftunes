@@ -2,6 +2,17 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.63 — December 21, 2026 (GriffTunes Car; the jukebox stays on 1.62)
+
+- **The Alpine is GriffTunes Car's radio.** The Radio tab's station tiles are replaced by the jukebox's Alpine 7280 faceplate, with all 18 stations on the same presets and bands (FM1–FM3).
+- **Upright:** the logo, a wide green LCD, six big presets, SEEK down/up, BAND and the knob, stacked for a thumb. **Sideways** (rotation lock off), on the Radio tab only: the full faceplate over the whole screen.
+- **The LCD** shows the band, frequency and station, then scrolls the song and artist. It goes dark ("PICK 1 TO 6") when the music isn't from the radio.
+- **SEEK and DN/UP** only roll through the frequencies; the station you stop on starts after 1.5 seconds, so passing five stations doesn't send Spotify five lists. Leaving the tab or locking the phone first cancels it. Tapping a preset tunes right away, and a second tap while the first is still loading wins.
+- **The knob** plays and pauses (an iPhone doesn't let GriffTunes set the volume). Sideways, ◀◀ / ▶▶ go back and skip, and ⏏ opens Now Playing.
+- **Josh DJ and This Week** are two lit buttons below the faceplate and show on the LCD (87.7 and 88.1).
+- Stations still hand Spotify 25 songs, so they keep playing with the phone locked. Guest phones and the couch remote keep the tuning dial.
+- Tested headless at 390×844, 375×667, 844×390 and 667×375 with a fake Spotify. Not yet tried on a real iPhone.
+
 ## 1.62 — December 19, 2026
 
 - **The Artists cover flow has every artist.** It used to show only the first 11 artists of the selected chip (so Pop 38 flipped through *NSYNC to Ed Sheeran and stopped). Now it holds all of them, in the same A–Z order as the grid below. Covers load only as they come within 7 of the center, so a long list (All) doesn't download every artist photo at once. Other tabs still show their first 11.

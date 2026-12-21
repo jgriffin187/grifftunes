@@ -74,6 +74,7 @@
 <li>The LCD shows the band, the frequency and the station, and every few seconds scrolls the song and artist like an RDS radio. MONO, LOUD and DX just light their indicators, for fun.</li>
 <li>Phones keep the tuning dial, which fits a phone screen.</li>
 </ul>
+<p><b>In GriffTunes Car</b> the Radio tab is the Alpine too, with the same stations on the same buttons. Held upright, its parts are stacked for a thumb; turn the phone sideways (rotation lock off) for the full faceplate. SEEK rolls through the frequencies and starts the station you stop on after a second and a half. The knob plays and pauses, since an iPhone doesn't let GriffTunes change the volume. Josh DJ and This Week are the two lit buttons below it.</p>
 </section>
 
 <section id="ab-thisweek">
@@ -98,7 +99,7 @@
 <li><b>Your Spotify history (1.56):</b> Spotify's “extended streaming history” export (every play since the account began), turned by Claude into <code>weekly/history.enc</code>, sealed with the This Week passphrase so the public repo only holds an unreadable file. The jukebox opens it with the passphrase in Settings → Connections → This Week and keeps it on the jukebox. With it the DJ: scores each of your songs by how often you really played or skipped it over the years (songs you almost always skip drop out unless you Liked them); brings back old favorites that aren't in your library any more (art comes from the song library, or is looked up when the song plays); knows every artist you've ever played a lot; plays <b>Flashback: 2015</b>-style sets of what you played most in a past year (“Hey DJ, play my 2015” or “flashback to 2016” asks for one); fills <b>Back in Rotation</b> with favorites you haven't played in months; and never calls a song “new to you” if you've ever played it through. Settings → My Music shows the span it knows. A new export can be packed the same way with <code>scripts/history_pack.py</code>.</li>
 <li><b>Never the same thing twice in a row:</b> a song that played in the last two days waits, the last 300 planned songs aren't planned again, and the same kind of set rarely comes back to back.</li>
 <li><b>Gentle on Spotify:</b> no Spotify search at all. The first time, a quick look (about 10 requests); then a full look once a day, one request every 2.5 seconds. 📻 opens the Alpine radio to switch back to a station; its knob turns the radio (and the DJ) off.</li>
-<li><b>In the car:</b> GriffTunes Car's Radio tab has a Josh DJ tile. It plans 8 sets (about 3½ hours) from the same profile, copied with <b>Copy from the jukebox</b>, and hands them to Spotify as one list, so it keeps going with the phone locked. Coming up shows each song's set. No DJ Griff voice in the car.</li>
+<li><b>In the car:</b> GriffTunes Car's Radio tab has a Josh DJ button under the Alpine radio. It plans 8 sets (about 3½ hours) from the same profile, copied with <b>Copy from the jukebox</b>, and hands them to Spotify as one list, so it keeps going with the phone locked. Coming up shows each song's set. No DJ Griff voice in the car.</li>
 </ul>
 </section>
 
