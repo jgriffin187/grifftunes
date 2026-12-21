@@ -5525,7 +5525,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.70.1';
+const GT_VERSION='1.70.2';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -7483,7 +7483,7 @@ function renderRadio(){
  const c=P.current,dialOn=!!S.radio&&(!c||!!c.radio||(RADIO.peek!=null&&RADIO.peek===c.id));
  np.classList.toggle('radioOn',dialOn);$('#radio').style.display=dialOn&&!alpOn()?'':'none';{const m=$('#alpMini');if(m)m.style.display=dialOn&&alpOn()?'block':'none'}
  try{twNpRate()}catch(e){}
- $('#radioBtn').classList.toggle('on',!!S.radio&&S.station!=='dj'&&S.station!=='weekly');{const b=$('#djBtn');if(b)b.classList.toggle('on',djxLive())}
+ $('#radioBtn').classList.toggle('on',!!S.radio);   // lit for every station, This Week and Josh DJ too (1.70.2), so it matches the dial{const b=$('#djBtn');if(b)b.classList.toggle('on',djxLive())}
  const cs=stationById(S.station),ix=STATIONS.indexOf(cs),i=Math.max(0,ix);
  $('#rName').textContent=cs.kind==='dj'&&c&&c.djSet?'Josh DJ · '+c.djSet.name:cs.name;$('#rFm').textContent='FM '+cs.fm;
  $$('#band .st').forEach((el,k)=>el.classList.toggle('on',k===ix));

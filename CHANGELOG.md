@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.70.2 — December 21, 2026
+
+- **The RADIO button lights for This Week (88.1) and Josh DJ (87.7) too,** so it always matches the radio display. Before, it stayed dark on those two stations while the dial showed them.
+
 ## 1.70.1 — December 21, 2026
 
 - **Couch Remote: ⭐ 👍 👎 show that they worked.** The ratings reached the jukebox, but the phone never lit the buttons or said anything, so it looked like nothing happened. The buttons now light up right away with a short note, and they show the jukebox's ratings for the song that's playing (also ones made on the touchscreen or by voice).
