@@ -1,42 +1,20 @@
 <!doctype html><html><body style="margin:0;background:#000">
-<svg id="s" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
-<defs>
- <pattern id="brick" width="96" height="48" patternUnits="userSpaceOnUse">
-  <rect width="96" height="48" fill="#3a2a35"/>
-  <rect x="3" y="3" width="90" height="20" rx="2" fill="#1a1219"/>
-  <rect x="-45" y="27" width="90" height="18" rx="2" fill="#1a1219"/>
-  <rect x="51" y="27" width="90" height="18" rx="2" fill="#1a1219"/>
- </pattern>
- <radialGradient id="dim" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".72"/></radialGradient>
- <radialGradient id="pg" cx="38%" cy="34%" r="40%"><stop offset="0" stop-color="#ff2bd6" stop-opacity=".28"/><stop offset="1" stop-color="#ff2bd6" stop-opacity="0"/></radialGradient>
- <radialGradient id="cg" cx="62%" cy="34%" r="38%"><stop offset="0" stop-color="#22e4ff" stop-opacity=".22"/><stop offset="1" stop-color="#22e4ff" stop-opacity="0"/></radialGradient>
- <radialGradient id="og" cx="50%" cy="76%" r="42%"><stop offset="0" stop-color="#ffb53a" stop-opacity=".3"/><stop offset="1" stop-color="#ffb53a" stop-opacity="0"/></radialGradient>
- <filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
-<rect width="512" height="512" fill="url(#brick)"/>
-<rect width="512" height="512" fill="url(#pg)"/><rect width="512" height="512" fill="url(#cg)"/><rect width="512" height="512" fill="url(#og)"/>
-<rect width="512" height="512" fill="url(#dim)"/>
-<!-- G: three concentric arcs -->
-<g filter="url(#glow)" fill="none" stroke="#ff5ad9" stroke-width="7" stroke-linecap="round">
- <path d="M 248 118 A 72 72 0 1 0 248 214 L 248 170 L 210 170"/>
- <path d="M 236 128 A 58 58 0 1 0 236 204 L 236 182"/>
- <path d="M 224 140 A 42 42 0 1 0 224 194"/>
-</g>
-<!-- T: three bars + three stems -->
-<g filter="url(#glow)" fill="none" stroke="#3debff" stroke-width="7" stroke-linecap="round">
- <path d="M 266 96 H 370"/><path d="M 266 112 H 370"/><path d="M 266 128 H 370"/>
- <path d="M 304 128 V 236"/><path d="M 318 128 V 236"/><path d="M 332 128 V 236"/>
-</g>
-<!-- car: 1990s kei truck (cab-over), side view, facing left like Josh's photo -->
-<g filter="url(#glow)" fill="none" stroke="#ffb53a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
- <path d="M 115 396 H 86 Q 80 396 80 390 L 80 336 Q 80 328 86 322 L 108 280 Q 112 272 122 272 L 202 272 Q 210 272 210 280 L 210 340 L 438 340 L 438 384 L 404 384 A 28 28 0 0 0 356 384 L 214 384 L 214 396 H 175 A 30 30 0 0 0 115 396"/>
- <path d="M 122 284 H 198 V 322 H 102 Z"/>
- <path d="M 222 340 V 266"/>
- <path d="M 210 352 H 438"/>
- <path d="M 290 340 V 352 M 364 340 V 352"/>
- <circle cx="145" cy="398" r="22"/><circle cx="380" cy="398" r="22"/>
-</g>
-<g filter="url(#glow)" fill="#fff6dc"><circle cx="145" cy="398" r="6"/><circle cx="380" cy="398" r="6"/><rect x="80" y="340" width="10" height="14" rx="3"/><rect x="186" y="336" width="12" height="5" rx="2"/></g>
-<!-- road -->
-<g filter="url(#glow)" stroke="#ff5ad9" stroke-width="5" stroke-linecap="round" stroke-dasharray="34 18"><path d="M 70 434 H 442"/></g>
-</svg></body></html>
+<!-- GriffTunes Car icon (1.65): an original low sports car in pink-to-cyan light, under the striped GT -->
+<svg xmlns="http://www.w3.org/2000/svg" id="s" width="1024" height="1024" viewBox="0 0 512 512"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23252a"/><stop offset=".5" stop-color="#0d0e11"/><stop offset="1" stop-color="#050506"/></linearGradient>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>
+<linearGradient id="lcd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#37cf6b"/><stop offset=".5" stop-color="#1fa850"/><stop offset="1" stop-color="#0c6e31"/></linearGradient>
+<radialGradient id="hot" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#c9ffd2" stop-opacity=".22"/><stop offset="1" stop-color="#c9ffd2" stop-opacity="0"/></radialGradient>
+<radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#00200c" stop-opacity="0"/><stop offset="1" stop-color="#00200c" stop-opacity=".62"/></radialGradient>
+<radialGradient id="flo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3debff" stop-opacity=".34"/><stop offset="1" stop-color="#3debff" stop-opacity="0"/></radialGradient>
+<linearGradient id="car" gradientUnits="userSpaceOnUse" x1="56" y1="0" x2="456" y2="0"><stop offset="0" stop-color="#ff4fd0"/><stop offset=".42" stop-color="#b9a0ff"/><stop offset="1" stop-color="#4deaff"/></linearGradient>
+<filter id="g8" filterUnits="userSpaceOnUse" x="-60" y="-60" width="640" height="640"><feGaussianBlur stdDeviation="9"/></filter>
+<filter id="g20" filterUnits="userSpaceOnUse" x="-60" y="-60" width="640" height="640"><feGaussianBlur stdDeviation="22"/></filter>
+<filter id="sh" filterUnits="userSpaceOnUse" x="-60" y="-60" width="640" height="640"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs><rect width="512" height="512" fill="url(#bg)"/><path d="M0 0H512V150C380 205 160 215 0 175Z" fill="url(#gloss)"/><ellipse cx="256" cy="412" rx="220" ry="22" fill="url(#flo)"/>
+<g transform="translate(143 84) scale(.7)" fill="none" stroke="#f4f6fa" stroke-width="12" stroke-linecap="round"><path d="M174.3 33.1A100 100 0 1 0 100 200H185.0Q193.0 200 193.0 192.0V100"/><path d="M158.7 47.1A79 79 0 1 0 100 179H164.0Q172.0 179 172.0 171.0V100"/><path d="M143.1 61.2A58 58 0 1 0 100 158H143.0Q151.0 158 151.0 150.0V100"/><path d="M205 0H323"/><path d="M205 21H323"/><path d="M205 42H323"/><path d="M243.0 42V200"/><path d="M264.0 42V200"/><path d="M285.0 42V200"/></g>
+<path d="M50 326C78 317 104 308 134 304C160 298 180 276 232 273C276 271 304 288 334 309C364 306 392 308 416 320C440 332 456 346 463 362C466 372 462 384 450 386H412A36 36 0 0 0 340 386H172A36 36 0 0 0 100 386H72C56 382 47 356 50 326Z" fill="#0a0b10"/>
+<g fill="none" stroke="url(#car)" stroke-linecap="round" stroke-linejoin="round"><g filter="url(#g8)" stroke-width="16"><path d="M50 326C78 317 104 308 134 304C160 298 180 276 232 273C276 271 304 288 334 309C364 306 392 308 416 320C440 332 456 346 463 362"/><circle cx="136" cy="380" r="26"/><circle cx="376" cy="380" r="26"/></g>
+<path d="M172 303C192 287 208 284 234 283C264 283 286 294 308 309C264 306 214 303 172 303Z" fill="url(#car)" fill-opacity=".32" stroke="none"/><path d="M96 344C190 330 300 330 398 346" stroke-width="4" opacity=".6"/><path d="M463 362C466 372 462 382 450 385H412M340 385H172M100 385H72C56 382 47 356 50 326" stroke-width="6"/><g stroke-width="8"><circle cx="136" cy="380" r="26"/><circle cx="376" cy="380" r="26"/></g><path d="M50 326C78 317 104 308 134 304C160 298 180 276 232 273C276 271 304 288 334 309C364 306 392 308 416 320C440 332 456 346 463 362" stroke-width="12"/></g>
+<path d="M50 326C78 317 104 308 134 304C160 298 180 276 232 273C276 271 304 288 334 309C364 306 392 308 416 320C440 332 456 346 463 362" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="4" stroke-linecap="round"/></svg>
+</body></html>

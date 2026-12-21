@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.65 — December 21, 2026 (GriffTunes Car; the jukebox stays on 1.62)
+
+- **New GriffTunes Car icon:** a low sports car drawn in pink-to-cyan light on glossy black, under the striped GT. It replaces the kei truck. An iPhone keeps the icon it saved, so add GriffTunes Car to the Home Screen again to get it.
+
 ## 1.64 — December 21, 2026 (GriffTunes Car; the jukebox stays on 1.62)
 
 - **"Open Spotify first" should come up less.** When Spotify's device list doesn't show this phone, GriffTunes Car now tries the phone it used last time and checks that the music really started before it asks. An iPhone doesn't let a web page start Spotify by itself, so the question still comes up when Spotify is fully closed.
