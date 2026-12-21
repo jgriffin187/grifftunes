@@ -1436,6 +1436,15 @@ html:not(.remote) .askType{display:none}
 #gallery.on{opacity:1;pointer-events:auto}
 .gSlide{position:absolute;inset:0;opacity:0;transition:opacity 2.6s ease}
 .gSlide.show{opacity:1}
+/* record wall (demo, ?wall=1) */
+.rwWrap{background:#050505}.rwCanvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100vw,177.78vh);height:max(100vh,56.25vw)}
+#gLyrBtn{display:none}#gallery.rw #gLyrBtn{display:grid}#gLyrBtn.on{background:var(--accent2);color:#04121a}
+#gallery.rw .gNow{transition:opacity 1.2s,transform 4s linear}
+.rwBar{position:absolute;left:50%;top:78vh;transform:translate(-50%,14px);z-index:4;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 26px;border-radius:999px;background:rgba(12,9,7,.84);border:1px solid rgba(255,225,180,.22);box-shadow:0 14px 40px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;max-width:86vw;cursor:default}
+.rwBar.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#gallery.rwAsk .gLyric{opacity:0}
+.rwBar div{min-width:0;margin-right:8px}.rwBar b,.rwBar span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}.rwBar b{font-size:22px}.rwBar span{font-size:16px;color:rgba(255,240,220,.72)}
+.rwBar button{height:58px;padding:0 26px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font:700 19px/1 Outfit,sans-serif;white-space:nowrap;cursor:pointer}.rwBar button.pri{background:#f0b35a;border-color:#f0b35a;color:#231405}.rwBar button:disabled{opacity:.5}
+.rwFps{position:absolute;right:16px;bottom:10px;z-index:3;font:500 13px/1 Outfit,sans-serif;color:rgba(255,255,255,.38)}
 .fpWrap{background:#0b0604}
 #fpVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 60%}
 #mrVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%}
@@ -1846,7 +1855,7 @@ html.remote .modesBtn{height:44px;padding:0 14px 0 10px;font-size:12px}
 
 <div id="gallery">
  <div class="gLyric" id="gLyric"></div>
- <div class="gNow" id="gNow"><img id="gNowImg" alt=""><div class="gMeta"><b id="gNowTitle"></b><span id="gNowArtist"></span></div><canvas id="gViz"></canvas><div class="gCtl"><button class="gBtn gPlay" id="gPlay" aria-label="Play or pause"></button><button class="gBtn" id="gSkip" aria-label="Next song" data-icon="skip"></button><label class="gVol"><span data-icon="vol"></span><input type="range" id="gVol" min="0" max="100" aria-label="Volume"></label></div><div class="npTicker gTicker" id="gTicker"><div class="tkBadge" id="gTkBadge"></div><div class="tkWin"><div class="tkTrack" id="gTkTrack"></div></div></div></div>
+ <div class="gNow" id="gNow"><img id="gNowImg" alt=""><div class="gMeta"><b id="gNowTitle"></b><span id="gNowArtist"></span></div><canvas id="gViz"></canvas><div class="gCtl"><button class="gBtn gPlay" id="gPlay" aria-label="Play or pause"></button><button class="gBtn" id="gSkip" aria-label="Next song" data-icon="skip"></button><button class="gBtn" id="gLyrBtn" aria-label="Show lyrics on the screensaver" data-icon="lyrics"></button><label class="gVol"><span data-icon="vol"></span><input type="range" id="gVol" min="0" max="100" aria-label="Volume"></label></div><div class="npTicker gTicker" id="gTicker"><div class="tkBadge" id="gTkBadge"></div><div class="tkWin"><div class="tkTrack" id="gTkTrack"></div></div></div></div>
 </div>
 
 <div id="efz" aria-label="Edmund Fitzgerald memorial">
@@ -5829,8 +5838,58 @@ async function artNext(){
  }
  return false;
 }
+/* ---------- Record wall (demo, Dec 2026) ----------
+   A record store wall hung with Josh's own albums (recordwall.js draws it). Only on when GriffTunes is opened with ?wall=1;
+   nothing links to it and no setting is saved. It sits under the same mini player and lyrics as the other screensavers. */
+const RW={on:!REMOTE&&/[?&]wall=1\b/.test(location.search),w:null,el:null,rec:null,t:null};
+const rwPic=u=>/^https:\/\/i\.scdn\.co\/image\//.test(String(u||''))||/\/image\/ab67616d/.test(String(u||''));
+// Josh's saved albums (the My Albums tab), else the ones in the Josh DJ's profile, else this week's songs
+async function rwAlbums(){
+ try{const L=(await tabItems('albums')).filter(x=>x&&x.type==='album'&&rwPic(x.img)).map(x=>({id:x.id,name:x.name,artist:x.sub,img:x.img}));if(L.length>=12)return L}catch(e){}
+ const uniq=L=>[...new Map(L.filter(x=>rwPic(x.img)).map(x=>[bigArt(x.img),x])).values()];
+ try{const p=await djxGet('profile'),L=uniq(((p&&p.t)||[]).filter(r=>r[9]&2).map(r=>({name:r[3],artist:r[2],img:r[4],track:r[0]})));if(L.length>=12)return L}catch(e){}
+ const ix=await fetchJSON('weekly/index.json'),W=await Promise.all(ix.weeks.map(w=>fetchJSON(w.file).catch(()=>({songs:[]}))));
+ return uniq(W.flatMap(j=>j.songs).map(x=>({name:x.album,artist:x.artist,img:x.img,track:x.id})));
+}
+async function rwStart(){
+ const g=$('#gallery');g.classList.add('rw');$('#gNow').classList.remove('hide');rwLyrBtn();
+ try{
+  if(!window.GTWall)await loadScript('recordwall.js?v='+GT_VERSION+'a');
+  if(!RW.el){const el=RW.el=document.createElement('div');el.className='gSlide rwWrap';el.innerHTML='<div class="rwBar"><div><b></b><span></span></div><button class="pri" data-rw="p">▶ Play album</button><button data-rw="q">＋ Add to queue</button></div><div class="rwFps"></div>';
+   el.addEventListener('click',e=>{const b=e.target.closest('[data-rw]');if(b)rwAct(b.dataset.rw)});
+   RW.w=GTWall.create({box:el,albums:rwAlbums,extra:()=>P.queue.concat(RADIO.buf||[]).filter(t=>t&&rwPic(t.img)).map(t=>({name:t.album||t.name,artist:t.artist,img:t.img,track:t.id})),
+    current:()=>P.current?{id:P.current.id,name:P.current.name,artist:P.current.artist,album:P.current.album,img:rwPic(P.current.img)?P.current.img:''}:null,
+    onPull:(r,m)=>{RW.rec=r;if(m)rwBar(true)},onBack:()=>rwBar(false),onFail:rwFail,fps:(n,mv,w)=>{$('.rwFps').textContent=`demo · ${n} fps${mv?' moving':' resting'} · ${w}`}})}
+  if(RW.el.parentNode!==g)g.insertBefore(RW.el,$('#gNow'));
+  await RW.w.start();if(!attractOn||!galleryOn){RW.w.stop();return}
+  RW.el.classList.add('show');$$('.gSlide',g).forEach(o=>{if(o!==RW.el){o.classList.remove('show');setTimeout(()=>o.remove(),2800)}});
+  clearInterval(RW.t);RW.t=setInterval(()=>{const t=Date.now()/1000;$('#gNow').style.transform=`translate(${(14*Math.sin(t/41)).toFixed(1)}px,${(9*Math.sin(t/29)).toFixed(1)}px)`},4000);
+ }catch(e){rwFail(e)}
+}
+// anything wrong (no WebGL, no covers): back to the usual screensaver
+function rwFail(e){console.warn('[Record wall]',e);RW.on=false;rwStop();if(RW.el)RW.el.remove();toast("The record wall couldn't start: "+((e&&e.message)||e),'warn');if(attractOn&&galleryOn)showGallery()}
+function rwStop(){clearInterval(RW.t);if(RW.w)RW.w.stop();rwBar(false);$('#gallery').classList.remove('rw');$('#gNow').style.transform=''}
+function rwBar(on){if(!RW.el)return;const b=RW.el.querySelector('.rwBar'),r=RW.rec;$('#gallery').classList.toggle('rwAsk',on);b.classList.toggle('on',on);if(!on||!r)return;
+ b.querySelector('b').textContent=r.name||'';b.querySelector('span').textContent=String(r.artist||'')+(S.freePlay?'':` · ${ALBUM_COST} credits`);b.querySelectorAll('button').forEach(x=>{x.disabled=false;x.style.display=r.id||r.track?'':'none'})}
+async function rwAct(k){
+ const r=RW.rec;if(!r)return;const btns=[...RW.el.querySelectorAll('.rwBar button')];btns.forEach(x=>x.disabled=true);sfx('tick');
+ try{
+  let it=r.id?{id:r.id,type:'album',name:r.name,sub:r.artist,img:r.img,uri:'spotify:album:'+r.id}:null;
+  if(!it){const t=await api('/tracks/'+r.track);it=spItem(t.album,'album')}
+  const all=(await itemTracks(it)||[]).filter(t=>!unplayable(t));if(!all.length)throw new Error('no playable songs');
+  if(k==='q'||!P.current||P.current.house||P.current.radio||P.current.cd){const was=P.current&&P.current.id;if(enqueueAlbum(all,it.name,it.img)&&(!P.current||P.current.id!==was))RW.w.playing()}
+  else{const L=all.map(slimT).filter(t=>t&&t.uri);if(!spend(ALBUM_COST))return;RW.w.playing();hueFlash('now');P.queue.unshift(...L.slice(1));saveQueue();renderQueue();startTrack(L[0]);toast(`${it.name} · playing now`,it.img)}
+  rwBar(false);if(k==='q')RW.w.back();
+ }catch(e){sfx('err');toast("Couldn't get that album: "+e.message,'warn')}finally{btns.forEach(x=>x.disabled=false)}
+}
+function rwLyrBtn(){$('#gLyrBtn').classList.toggle('on',!!S.lyricsSaver)}
+$('#gLyrBtn').onclick=()=>{S.lyricsSaver=!S.lyricsSaver;saveS();rwLyrBtn();sfx('tick');LYR.cur=S.lyricsSaver?null:LYR.cur;if(S.lyricsSaver)lyrTrack();else lyrSaverLine()};
+// a tap on the wall: true when a record used it
+function rwTap(e){if(!RW.on||!RW.w||!galleryOn||e.type!=='pointerdown')return false;const b=RW.w.canvas.getBoundingClientRect();return RW.w.tap((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height)}
+if(RW.on)setTimeout(()=>{if(!attractOn)showAttract()},4500);
 async function showGallery(){
  galleryOn=true;syncGalleryNow();$('#gallery').classList.add('on');
+ if(RW.on){rwStart();return}
  if(xmLook()){fireStart();return}
  if(ymLook()){marinaStart();return}
  if(eiLook()){eiStart();return}
@@ -5842,8 +5901,8 @@ async function showGallery(){
  }
  clearInterval(ART.timer);ART.timer=setInterval(()=>{if(galleryOn)artNext()},Math.max(10,S.artSecs)*1000);
 }
-function showAttract(){if(twLook())return;attractOn=true;hueSaver(true);const ei=eiLook();if(!ei&&S.saver==='deck'){openDeck(true);return}if(ei||S.saver==='art'){showGallery();if(S.lyricsSaver&&P.current&&LYR.cur!==P.current.id)setTimeout(lyrTrack,50);return}syncAttract();$('#attract').classList.add('on')}
-function hideAttract(){fireStop();if(attractOn)hueSaver(false);if(DECK.saver)closeDeck();attractOn=false;galleryOn=false;clearInterval(ART.timer);$('#attract').classList.remove('on');$('#gallery').classList.remove('on')}
+function showAttract(){if(twLook())return;attractOn=true;hueSaver(true);const ei=eiLook()||RW.on;if(!ei&&S.saver==='deck'){openDeck(true);return}if(ei||S.saver==='art'){showGallery();if(S.lyricsSaver&&P.current&&LYR.cur!==P.current.id)setTimeout(lyrTrack,50);return}syncAttract();$('#attract').classList.add('on')}
+function hideAttract(){if(RW.w)rwStop();fireStop();if(attractOn)hueSaver(false);if(DECK.saver)closeDeck();attractOn=false;galleryOn=false;clearInterval(ART.timer);$('#attract').classList.remove('on');$('#gallery').classList.remove('on')}
 
 /* ---------- Wall display: full screen, wake lock, install ---------- */
 const isInstalledApp=()=>matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
@@ -5887,10 +5946,11 @@ addEventListener('click',e=>{
  lastInput=Date.now();
  if(actx&&actx.state==='suspended')actx.resume();
  if(SpotifyEngine.player&&!SpotifyEngine.activated){SpotifyEngine.activated=true;try{SpotifyEngine.player.activateElement()}catch(err){}}
- if(attractOn&&galleryOn&&e.target.closest&&e.target.closest('.gCtl'))return;
+ if(attractOn&&galleryOn&&e.target.closest&&e.target.closest('.gCtl,.rwBar'))return;
+ if(attractOn&&rwTap(e)){e.stopPropagation();e.preventDefault();return}
  if(attractOn){hideAttract();swallowClick=true;setTimeout(()=>{swallowClick=false},700);e.stopPropagation();e.preventDefault()}
 },true));
-setInterval(()=>{if(!attractOn&&!LYR.open&&!EF.open&&!twLook()&&!(DECK.open&&!DECK.saver)&&S.attractSecs>0&&Date.now()-lastInput>S.attractSecs*1000)showAttract()},1000);
+setInterval(()=>{if(!attractOn&&!LYR.open&&!EF.open&&!twLook()&&!(DECK.open&&!DECK.saver)&&S.attractSecs>0&&Date.now()-lastInput>(RW.on?20:S.attractSecs)*1000)showAttract()},1000);
 
 /* ---------- Global events ---------- */
 document.addEventListener('click',e=>{
@@ -9271,7 +9331,7 @@ document.addEventListener('visibilitychange',()=>{const v=EI.vid;if(!v)return;if
 // The station can change while the screensaver is up (dial, voice, couch remote): switch screensavers without
 // touching the lights (hueSaver stays as it is)
 function eiSync(){
- if(REMOTE||!attractOn)return;
+ if(REMOTE||!attractOn||RW.on)return;
  const want=eiLook();if(want===EI.src)return;
  // one decade's video to another's: fade the new one in over the old
  if(want&&EI.vid){eiRelease();eiStart();return}

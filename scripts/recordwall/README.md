@@ -1,8 +1,8 @@
-# Record wall (test)
+# Record wall (demo)
 
-`record-wall-test.html` is a still picture of a record store wall with the jukebox's own albums. Nothing links to it yet.
+Open GriffTunes with `?wall=1` (or `record-wall-test.html`, which goes there). `recordwall.js` draws it; the hooks in `index.html` are the `RW` / `rw*` block above `showGallery()`. Nothing links to it and no setting is saved.
 
-1. `pip install bpy`, then `W=1920 SPP=110 python3 scene.py` renders the shop in Blender twice (paths are `/tmp/wall`): `A.exr` with black sleeves, `B.exr` with 80% white ones, plus `quads.json`, the sleeve corners on screen. About 11 minutes per picture on 2 cores.
-2. `enc.py` saves them as `room.webp` (A) and `light.webp` (B − A), as light^(1/2.6), full scale 1.5. (Its card patch step needs `A1/B1/A2/B2.exr`; drop that loop after a fresh render.)
+1. `pip install bpy`, then in `/tmp/wall`: `W=2112 SPP=72 P=ABE Q=quads2.json python3 scene.py`. Blender renders the shop three times: `wA.exr` black sleeves, `wB.exr` 80% white sleeves, `wE.exr` empty shelves (E must come last: it hides the sleeves). About 9 minutes each on 2 cores. The picture is 10% wider than the screen so the view can drift. `quads2.json` has the camera and every sleeve's place in 3D.
+2. `python3 enc.py w` writes `recordwall/room2.webp` (A), `light2.webp` (B − A), `empty2.webp` (E) as light^(1/2.6), full scale 1.5, and `wall.json`.
 3. `wear.py` makes `wear.webp`: scuffed edges (red), ring wear and scratches (green), spine crease (blue), four variants.
-4. The page draws `room + cover × light` in WebGL, then the film look and grain.
+4. A cover is drawn as `room + cover × light`, so it gets the shop's own shadows and glare. A pulled record is real 3D with the render's camera; it starts with its shelf light and moves to its own.

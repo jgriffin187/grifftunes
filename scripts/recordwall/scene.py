@@ -69,7 +69,7 @@ x=-2.6
 while x<2.6:
     w=.118;box('board',(x+w/2,.008,1.1),(w-.0035,.016,2.6),pt,.003);x+=w
 box('back',(0,.03,1.1),(5.4,.01,2.8),metal,0)
-R=.315;PITCHX=.349;rows=[1.345,.925,.505];recs=[]
+R=.315;PITCHX=.349;rows=[1.345,.925,.505];recs=[];sleeves=[]
 for r,z in enumerate(rows):
     box('shelf',(0,-.052,z-.010),(5.0,.104,.020),oak,.002);box('lip',(0,-.107,z+.004),(5.0,.013,.046),oak,.0025)
     for k in range(-6,7):
@@ -85,6 +85,7 @@ for r,z in enumerate(rows):
                 for p in o.data.polygons:
                     p.material_index=1 if p.normal.y<-.9 else 0
                 recs.append((r,k,o))
+            sleeves.append(o)
 # shelf-talker cards
 def card(txt,x,z,w=.108,h=.062,rot=0,col=(.80,.74,.60)):
     c=box('card',(x,-.1155,z),(w,.0008,h),simple('c',col,.8),0,(math.radians(-4),math.radians(rot),0))
@@ -125,7 +126,7 @@ for i in range(7):   # bulbs strung across the shop behind the viewer: small gli
     b=m.node_tree.nodes['Principled BSDF'];b.inputs['Emission Color'].default_value=(1,.62,.3,1);b.inputs['Emission Strength'].default_value=38;o.data.materials.append(m)
 w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.012,.011,.012,1)
 cd=bpy.data.cameras.new('c');cam=bpy.data.objects.new('c',cd);S.collection.objects.link(cam);S.camera=cam
-cam.location=(-.46,-2.92,1.19);cam.rotation_euler=(Vector((.02,0,1.06))-cam.location).to_track_quat('-Z','Y').to_euler();cd.lens=37.6
+cam.location=(-.46,-2.92,1.19);cam.rotation_euler=(Vector((.02,0,1.06))-cam.location).to_track_quat('-Z','Y').to_euler();cd.lens=37.6/1.1   # 10% wider than the screen, so the view can drift
 cd.dof.use_dof=True;cd.dof.focus_distance=2.93;cd.dof.aperture_fstop=5.6
 S.render.resolution_x=W;S.render.resolution_y=H;S.render.engine='CYCLES';C=S.cycles;C.samples=SPP;C.use_denoising=True;C.denoiser='OPENIMAGEDENOISE';C.max_bounces=6;C.sample_clamp_indirect=6;C.use_adaptive_sampling=True
 S.render.image_settings.file_format='OPEN_EXR';S.render.image_settings.color_depth='16';S.render.threads_mode='AUTO'
@@ -135,8 +136,10 @@ for r,k,o in recs:
     for a,b in((-1,1),(1,1),(1,-1),(-1,-1)):
         p=world_to_camera_view(S,cam,o.matrix_world@Vector((a*R/2,-.0016,b*R/2)));q.append([round(p.x,6),round(1-p.y,6)])
     xs=[p[0] for p in q]
-    if max(xs)>0 and min(xs)<1:out.append(dict(r=r,k=k,q=q))
-json.dump(out,open('quads.json','w'));print('quads',len(out))
+    if max(xs)>0 and min(xs)<1:out.append(dict(r=r,k=k,q=q,m=[[round(v,6) for v in row] for row in o.matrix_world][:3]))
+json.dump(dict(cam=[[round(v,7) for v in row] for row in cam.matrix_world],lens=cd.lens/36,quads=out),open(os.environ.get('Q','quads.json'),'w'));print('quads',len(out))
 for p in PASSES:
+    if p=='E':
+        for o in sleeves:o.hide_render=True
     FB.inputs['Base Color'].default_value=(.8,.8,.8,1) if p=='B' else (0,0,0,1)
-    S.render.filepath=f'/tmp/wall/{p}.exr';bpy.ops.render.render(write_still=True)
+    S.render.filepath=f'/tmp/wall/w{p}.exr';bpy.ops.render.render(write_still=True)
