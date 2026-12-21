@@ -5525,7 +5525,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.70';
+const GT_VERSION='1.70.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -6284,7 +6284,9 @@ function cdShare(){return{active:!!CD.active,chart:CD.active?(CD.grad?'grad':CD.
 function sendTo(c,m){try{if(c.open)c.send(m)}catch(e){}}
 let syncT=null;
 // owner (couch remote) connections also get the speaker in use
-function hostState(c,base){const own=!!(c&&c.owner);return Object.assign({},base||hostBase(),{owner:own,spk:own&&engine.target?{id:engine.target,name:engine.targetName}:null,screen:own?{deck:DECK.open&&!DECK.saver,lyr:!!(S.dkLyr||S.lyricsSaver),spk:spkReady()?SPK.on:null,lights:hueOn()?S.hueMode!=='off':null,mb:mbReady()?MB.on===true:null,sp:spShare()}:null})}
+function hostState(c,base){const own=!!(c&&c.owner);return Object.assign({},base||hostBase(),{owner:own,spk:own&&engine.target?{id:engine.target,name:engine.targetName}:null,screen:own?{deck:DECK.open&&!DECK.saver,lyr:!!(S.dkLyr||S.lyricsSaver),spk:spkReady()?SPK.on:null,lights:hueOn()?S.hueMode!=='off':null,mb:mbReady()?MB.on===true:null,sp:spShare()}:null,wkr:own?twNowRate():null})}
+// the playing song's 👍/👎 and ⭐ for the couch remote's Now Playing buttons (1.70.1)
+function twNowRate(){const c=P.current;if(!c||!c.id)return null;const x=twRates()[c.id];return{id:c.id,r:x?x.r:0,art:twArtOn(c.artist)}}
 // what the couch remote shows about Spotify: search blocked or working, and any general slow-down countdown
 function spShare(){if(provider!==SPOTIFY)return null;return{srch:SPSRCH.state,since:SPSRCH.since,checked:SPSRCH.checked,busy:Math.max(0,SPBLOCK.until-Date.now()),now:Date.now()}}
 // One real search, to see whether Spotify still blocks it (from the couch remote, or by itself every 2 hours while blocked)
@@ -6629,7 +6631,7 @@ function applyHostState(m){
  rmVersionCheck(m.gv);
  RM.owner=!!m.owner;document.documentElement.classList.toggle('owner',RM.owner);
  RemoteEngine.target=m.spk?m.spk.id:null;RemoteEngine.targetName=m.spk?m.spk.name:null;renderDevChip();
- RM.screen=m.screen||null;RM.spAt=Date.now();if(RM.screen){$('#deckBtn').classList.toggle('on',!!RM.screen.deck);$('#lyrBtn').classList.toggle('on',!!RM.screen.lyr);powRender()}
+ RM.screen=m.screen||null;RM.spAt=Date.now();RM.wkr=m.wkr||null;try{twNpRate()}catch(e){}if(RM.screen){$('#deckBtn').classList.toggle('on',!!RM.screen.deck);$('#lyrBtn').classList.toggle('on',!!RM.screen.lyr);powRender()}
  if(RM.owner&&$('#modeBadge').textContent==='Connected')setBadge('spotify','Couch remote');
  applyRemoteVol(m.vol,m.volOk||RM.owner);
  document.documentElement.classList.toggle('noPhoneCoins',!m.coinsOk);if(m.coinCredits)S.coinCredits=m.coinCredits;
@@ -7224,7 +7226,7 @@ async function twFlush(){
 // 👍 (r=1) or 👎 (r=-1) on a song
 function twRate(t,r,src){
  if(!t||!t.id)return false;
- if(REMOTE){if(RM.owner)remoteCmd({t:'wk',a:'rate',song:slimT(t),r});return true}
+ if(REMOTE){if(!RM.owner)return false;rmWk(t,{r});toast(r>0?`👍 ${t.name}`:`👎 ${t.name} · you won't get it again`,t.img);remoteCmd({t:'wk',a:'rate',song:slimT(t),r});return true}
  const R=twRates(),old=R[t.id];
  R[t.id]=Object.assign({},old||{},{r,at:Date.now(),name:t.name||'',artist:t.artist||'',album:t.album||'',week:t.wk||(old&&old.week)||'',src:src||'jukebox'});
  store.set('wk_rate',R);
@@ -7232,7 +7234,7 @@ function twRate(t,r,src){
  if(r<0){djxNote(t,Math.max(0,2-h[1]))}else if(h[1]){h[1]=0;H[t.id]=h;store.setSoon('dj_hist',H,2000)}
  toast(r>0?`👍 ${t.name}${twScoped()?' · saved to your Liked Songs':''}`:`👎 ${t.name} · you won't get it again`,t.img);
  if(!twScoped()&&!TWK.scopeWarned){TWK.scopeWarned=true;setTimeout(()=>toast('To save ratings in Spotify too, sign in to Spotify again once (Settings → Connections: Disconnect, then Connect Spotify). They\'re kept until then.','warn'),2500)}
- twFlush();twPushSoon();
+ twFlush();twPushSoon();try{hostSync()}catch(e){}
  if(r<0){RADIO.buf=RADIO.buf.filter(x=>x.id!==t.id);if(P.current&&P.current.id===t.id&&src!=='car')advance()}
  try{twPaintRates();twNpRate()}catch(e){}
  return true;
@@ -7242,14 +7244,16 @@ const twArts=()=>store.get('wk_art',{});
 const twArtKey=a=>String(a||'').split(', ')[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^the\s+/,'').replace(/[^a-z0-9]/g,'');
 const twArtName=a=>String(a||'').split(', ')[0].trim();
 const twArtOn=a=>{const x=twArts()[twArtKey(a)];return!!(x&&x.on)};
+// couch remote: show a tap at once (the jukebox's next state update confirms it)
+function rmWk(t,ch){const w=RM.wkr&&RM.wkr.id===t.id?RM.wkr:{id:t.id,r:0,art:false};RM.wkr=Object.assign({},w,ch);try{twNpRate()}catch(e){}}
 function twArt(t,on,src){
  if(!t||!t.artist)return false;
- if(REMOTE){if(RM.owner)remoteCmd({t:'wk',a:'art',song:slimT(t),on});return true}
+ if(REMOTE){if(!RM.owner)return false;if(on==null)on=!(RM.wkr&&RM.wkr.id===t.id&&RM.wkr.art);rmWk(t,{art:!!on});toast(on?`⭐ More from ${twArtName(t.artist)}`:`⭐ ${twArtName(t.artist)} is back to normal`,t.img);remoteCmd({t:'wk',a:'art',song:slimT(t),on});return true}
  const A=twArts(),k=twArtKey(t.artist);if(!k)return false;
  if(on==null)on=!(A[k]&&A[k].on);
  A[k]={name:twArtName(t.artist),on:!!on,at:Date.now(),src:src||'jukebox'};store.set('wk_art',A);
  toast(on?`⭐ More from ${A[k].name}: they'll keep coming up, whatever you rate their songs`:`⭐ ${A[k].name} is back to normal`,t.img);
- twPushSoon();try{twPaintRates();twNpRate()}catch(e){}
+ twPushSoon();try{twPaintRates();twNpRate();hostSync()}catch(e){}
  return true;
 }
 function twMergeArts(arts){
@@ -7367,8 +7371,9 @@ async function twStationTracks(){
 // Now Playing: 👍 / 👎 under the title for any song (shown for This Week songs; any song by voice)
 function twNpRate(){
  const b=$('#npRate');if(!b)return;const c=P.current,show=!!c&&!!c.id&&(c.wk||twLive())&&(!REMOTE||RM.owner);
- b.style.display=show?'':'none';{const l=b.closest('.npLabel');if(l)l.classList.toggle('rating',show)}if(!show)return;const x=twRates()[c.id];
- b.querySelector('.up').classList.toggle('on',!!x&&x.r>0);b.querySelector('.down').classList.toggle('on',!!x&&x.r<0);b.querySelector('.art').classList.toggle('on',twArtOn(c.artist));
+ b.style.display=show?'':'none';{const l=b.closest('.npLabel');if(l)l.classList.toggle('rating',show)}if(!show)return;
+ const w=REMOTE?(RM.wkr&&RM.wkr.id===c.id?RM.wkr:{r:0,art:false}):null,x=REMOTE?{r:w.r}:twRates()[c.id];
+ b.querySelector('.up').classList.toggle('on',!!x&&x.r>0);b.querySelector('.down').classList.toggle('on',!!x&&x.r<0);b.querySelector('.art').classList.toggle('on',REMOTE?!!w.art:twArtOn(c.artist));
 }
 const YR=new Date().getFullYear();
 const STATIONS=[

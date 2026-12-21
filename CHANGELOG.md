@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.70.1 — December 21, 2026
+
+- **Couch Remote: ⭐ 👍 👎 show that they worked.** The ratings reached the jukebox, but the phone never lit the buttons or said anything, so it looked like nothing happened. The buttons now light up right away with a short note, and they show the jukebox's ratings for the song that's playing (also ones made on the touchscreen or by voice).
+
 ## 1.70 — December 21, 2026
 
 - **− and + volume buttons on every mini player:** the screensaver's mini player, the turntable's control bar and the Fitzgerald memorial's. Like the main player's: a tap moves the volume 2 points, holding keeps going.
