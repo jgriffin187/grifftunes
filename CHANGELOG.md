@@ -2,6 +2,11 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.66 — December 21, 2026
+
+- **This Week has its album covers back.** The Dec 21 week was published without cover links, so every row showed a broken picture. All 25 covers are filled in, for the jukebox and GriffTunes Car.
+- If a week ever arrives without covers again, the jukebox looks them up itself (Spotify's public embed info, no search), and shows a plain tile until then. The weekly job's instructions now include a check for missing covers.
+
 ## 1.65 — December 21, 2026 (GriffTunes Car; the jukebox stays on 1.62)
 
 - **New GriffTunes Car icon:** a low sports car drawn in pink-to-cyan light on glossy black, under the striped GT. It replaces the kei truck. An iPhone keeps the icon it saved, so add GriffTunes Car to the Home Screen again to get it.

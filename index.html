@@ -5391,7 +5391,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.62';
+const GT_VERSION='1.66';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -7084,11 +7084,22 @@ function twPaint(){
  el.innerHTML=`<div class="cdHead"><div><h2>This Week</h2><p>${esc(L.title||'')} · ${songs.length} songs, ${nNew} by artists new to you · ${rated} rated${L.note?` · ${esc(L.note)}`:''}</p></div>
   <div class="twBtns"><button class="btn primary" id="twPlay">▶ Play this week</button></div></div>
   <div class="cdList twList">${songs.map((s,i)=>{const x=R[s.id];return`<div class="cdRow twRow${P.current&&P.current.id===s.id?' now':''}" data-wk="${i}">
-   <div class="n">${i+1}</div><img class="cdArt${s.img?'':' none'}" src="${esc(s.img||'')}" alt="" loading="lazy">
+   <div class="n">${i+1}</div><img class="cdArt${s.img?'':' none'}"${s.img?` src="${esc(s.img)}"`:''} data-wkart="${esc(s.id)}" alt="" loading="lazy">
    <div class="m"><b>${esc(s.name)}${s.newArtist?' <i class="twNew">NEW ARTIST</i>':''}</b><span>${esc(s.artist)}${s.why?` · ${esc(s.why)}`:''}</span></div>
    <button class="twR art${twArtOn(s.artist)?' on':''}" data-wka="1" aria-label="More from this artist" title="More from this artist">⭐</button><button class="twR up${x&&x.r>0?' on':''}" data-wkr="1" aria-label="Thumbs up">👍</button><button class="twR down${x&&x.r<0?' on':''}" data-wkr="-1" aria-label="Thumbs down">👎</button></div>`}).join('')}</div>
   <div class="note" style="margin:10px 4px 0">👍 saves the song to your Liked Songs · 👎 that song never comes back (the artist still can) · ⭐ more from this artist, however you rate their songs</div>`;
  $('#twPlay').onclick=()=>{sfx('tick');weekStart(0)};
+ twArtFill();
+}
+// A week that came without covers: look them up one at a time (Spotify's public embed info, no quota) and keep them
+async function twArtFill(){
+ if(REMOTE||TWK.arting||!TWK.latest)return;TWK.arting=true;
+ try{for(const s of TWK.latest.songs){
+  if(!s||!s.id||s.img)continue;
+  const got=store.get('wk_img',{});if(got[s.id])s.img=got[s.id];
+  else{const t=await asCover({id:s.id});if(!t.img)continue;s.img=t.img;const g=store.get('wk_img',{});g[s.id]=t.img;store.set('wk_img',Object.fromEntries(Object.entries(g).slice(-100)))}
+  $$(`img[data-wkart="${CSS.escape(s.id)}"]`).forEach(im=>{im.src=s.img;im.classList.remove('none')});
+ }}finally{TWK.arting=false}
 }
 function twPaintRates(){const R=twRates(),songs=twSongs();$$('#twPanel .twRow').forEach(row=>{const s=songs[+row.dataset.wk];if(!s)return;const x=R[s.id];const ab=row.querySelector('.art');if(ab)ab.classList.toggle('on',twArtOn(s.artist));row.querySelector('.up').classList.toggle('on',!!x&&x.r>0);row.querySelector('.down').classList.toggle('on',!!x&&x.r<0)})}
 // Play the week from song i (a paid song that was playing goes back to the front of Up Next)

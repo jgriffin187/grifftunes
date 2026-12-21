@@ -69,7 +69,11 @@ the week is already made (say so in your reply) and change nothing.** Write `wee
            "why":"<under 110 characters, about the music: era, sound, who it's like>"}]}
 ```
 
-- `img` is the LARGE cover url from the search result. `duration` is `duration_ms`.
+- `img` is the LARGE cover url from the search result (`display.covers`). `duration` is `duration_ms`.
+- **Every song needs an `img`.** If any are blank, fetch those tracks from the Spotify connector by uri (`get_entity`, up to 20 per call;
+  these aren't searches) and copy the LARGE cover. Before committing, run
+  `python3 -c "import json;print([s['name'] for s in json.load(open('weekly/latest.json'))['songs'] if not s.get('img')])"`: it must print `[]`.
+  (The Dec 21 week went out with no covers at all.)
 - **Never write anything about Josh himself** in this public repo: no play counts, no "you listened to X 40 times", no ratings,
   nothing from `history.enc`. The whys are about the music only. (The private email may give the reason in personal terms, e.g. "a
   deep cut from the album behind a song you played all the time in <year>".)
