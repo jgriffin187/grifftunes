@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.71.1 — December 21, 2026
+
+- **The jukebox's small Alpine screen shows the song.** It's a little taller, with the station on top and a full-width bottom line: the station's name for a few seconds, then the song and artist scroll across, like the full faceplate. This Week now shows its name (the line was blank before).
+
 ## 1.71 — December 21, 2026
 
 - **Couch Remote: the Alpine radio.** The old tuning dial in Now Playing is replaced by the same upright Alpine as GriffTunes Car: the green display with the station and the song scrolling by, presets 1–6, SEEK < > (it rolls through the stations and starts the one you stop on after a moment), BAND for the next six, the knob for play/pause, and Josh DJ / This Week buttons. Every change plays on the jukebox.

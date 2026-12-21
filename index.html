@@ -733,12 +733,12 @@ html.efzOn #toasts{z-index:99}
 #alpRm .alpSrc button.on b,#alpRm .alpSrc button.on small{color:#111}
 #alpRm .alpNote{margin-top:12px}
 #alpRm{display:none}#alpRm .alpSrc{padding:10px 0 0}#alpRm .alpUp{padding:10px}#alpRm .upCtl{grid-template-columns:100px 1fr 1fr}#alpRm .upCtl .apKnob{width:88px;height:88px}
-#alpMini{display:none;margin:10px 0 6px;cursor:pointer;container-type:inline-size;position:relative;height:84px;border-radius:12px;padding:6px;background:#0b0b0b;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px #262626}
+#alpMini{display:none;margin:10px 0 6px;cursor:pointer;container-type:inline-size;position:relative;height:118px;border-radius:12px;padding:6px;background:#0b0b0b;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px #262626}
 #alpMini .apLcd{position:absolute;inset:6px;border-radius:7px}
-#alpMini .apFreq{font-size:13.5cqw;right:28%;top:auto;bottom:16%}
-#alpMini .apBand{font-size:4.3cqw;left:4%;top:12%}
-#alpMini .apName{font-size:5.2cqw;left:4%;right:auto;bottom:14%;width:38%}
-#alpMini .apMhz{right:21%;top:12%;font-size:3.4cqw}
+#alpMini .apFreq{font-size:12cqw;right:27%;top:9%;bottom:auto}
+#alpMini .apBand{font-size:4.3cqw;left:4%;top:13%}
+#alpMini .apName{font-size:4.6cqw;left:4%;right:auto;bottom:11%;width:74%;overflow:hidden}
+#alpMini .apMhz{right:19.5%;top:11%;font-size:3.4cqw}
 #alpMini .apInd{display:none}
 #alpMini .apTap{position:absolute;right:3%;top:50%;transform:translateY(-50%);width:16%;font:800 3.2cqw/1.1 'Outfit',sans-serif;color:#103218;text-align:center}
 #alpMini .apTap b{display:block;font-size:6cqw}
@@ -5563,7 +5563,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.71';
+const GT_VERSION='1.71.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -7601,7 +7601,8 @@ buildDial();
    and name and, like an RDS radio, scrolls the song now playing. Jukebox only; phones keep the dial. */
 const ALP_LOGO='M 956 131 C 912 132, 911 133, 909 157 C 907 175, 907 234, 908 303 C 909 340, 909 384, 909 401 C 909 417, 910 431, 910 432 C 911 432, 911 443, 912 454 C 914 491, 916 495, 941 496 C 968 497, 977 493, 982 481 L 984 476 985 435 C 985 413, 986 393, 987 392 C 991 375, 1008 369, 1052 369 C 1082 369, 1183 367, 1190 366 C 1199 365, 1221 360, 1223 359 C 1226 357, 1241 344, 1245 340 C 1247 337, 1251 333, 1254 331 C 1263 322, 1263 320, 1272 290 C 1275 279, 1275 266, 1273 249 C 1272 241, 1271 227, 1271 220 C 1270 198, 1266 188, 1255 173 C 1241 155, 1237 151, 1211 138 C 1199 132, 1184 131, 1083 131 C 1038 131, 997 131, 993 131 C 988 130, 971 131, 956 131 M 1932 131 C 1917 131, 1893 131, 1879 131 C 1851 131, 1845 131, 1837 136 C 1829 139, 1829 141, 1827 158 C 1825 182, 1826 389, 1828 401 C 1830 409, 1830 424, 1829 437 C 1828 443, 1828 449, 1829 458 C 1830 464, 1831 473, 1831 477 C 1832 487, 1834 492, 1839 494 L 1843 496 1869 497 C 1923 499, 2147 499, 2163 497 C 2183 496, 2186 493, 2186 468 L 2186 454 2183 448 C 2179 438, 2176 438, 2144 436 C 2116 434, 2109 434, 2009 434 C 1932 433, 1928 433, 1918 428 C 1906 423, 1904 419, 1903 395 C 1902 362, 1905 353, 1919 347 L 1924 345 1987 344 C 2022 344, 2065 344, 2082 344 C 2128 344, 2135 342, 2142 331 C 2148 318, 2148 298, 2141 290 C 2135 283, 2122 282, 2061 281 C 2001 281, 1959 279, 1951 278 C 1946 277, 1941 277, 1935 278 C 1919 280, 1906 274, 1903 262 C 1900 256, 1900 215, 1902 208 C 1907 193, 1923 189, 1975 189 C 2015 189, 2110 187, 2123 186 C 2133 185, 2138 185, 2146 186 C 2158 187, 2163 186, 2171 179 L 2176 173 2177 166 C 2178 153, 2172 142, 2163 137 C 2158 135, 2156 135, 2141 134 C 2131 133, 2122 133, 2120 132 C 2117 132, 2093 132, 2066 131 C 2039 131, 2004 131, 1988 131 C 1972 131, 1947 131, 1932 131 M 1317 133 C 1302 135, 1300 138, 1299 161 C 1299 169, 1298 182, 1297 189 C 1295 201, 1295 205, 1296 213 C 1297 220, 1297 226, 1296 237 C 1295 248, 1295 254, 1296 261 C 1296 266, 1297 278, 1297 289 C 1297 299, 1298 318, 1298 331 C 1299 343, 1299 379, 1300 410 C 1300 470, 1301 478, 1304 485 C 1309 494, 1315 496, 1339 496 C 1367 496, 1374 491, 1378 469 C 1379 458, 1379 333, 1377 301 C 1376 289, 1376 262, 1376 241 L 1375 202 1374 198 C 1372 194, 1372 190, 1371 174 C 1370 146, 1367 138, 1357 133 C 1352 131, 1327 131, 1317 133 M 1430 132 C 1417 133, 1409 136, 1407 141 C 1405 145, 1404 164, 1403 217 C 1402 271, 1404 389, 1406 416 C 1406 424, 1406 435, 1406 445 C 1404 473, 1408 489, 1419 494 L 1424 497 1441 497 C 1466 497, 1473 495, 1478 484 L 1479 480 1479 408 C 1478 245, 1478 247, 1484 240 C 1488 234, 1495 235, 1501 243 C 1502 245, 1506 249, 1509 253 C 1511 256, 1516 262, 1518 265 C 1520 269, 1524 274, 1527 277 C 1531 281, 1535 285, 1536 288 C 1538 290, 1542 295, 1545 299 C 1556 311, 1571 330, 1583 349 C 1586 353, 1592 360, 1595 364 C 1598 367, 1602 371, 1603 374 C 1607 381, 1626 404, 1638 418 C 1642 422, 1647 428, 1650 433 C 1653 437, 1658 444, 1661 447 C 1663 450, 1667 455, 1669 458 C 1674 467, 1694 488, 1699 491 C 1711 496, 1727 498, 1758 496 L 1776 495 1782 492 C 1793 487, 1797 475, 1797 451 C 1797 442, 1797 414, 1797 388 C 1798 353, 1798 340, 1797 333 C 1796 328, 1796 312, 1796 292 C 1795 243, 1794 214, 1792 202 C 1791 195, 1789 183, 1788 175 C 1788 166, 1787 155, 1786 150 C 1785 140, 1784 137, 1777 134 C 1770 130, 1738 132, 1729 136 C 1722 140, 1723 134, 1722 250 C 1722 358, 1722 353, 1718 374 C 1715 386, 1708 389, 1703 380 C 1701 377, 1696 371, 1692 367 C 1689 363, 1684 358, 1683 356 C 1681 353, 1674 346, 1668 339 C 1662 332, 1654 323, 1652 319 C 1649 316, 1645 309, 1641 305 C 1638 302, 1634 296, 1632 293 C 1625 282, 1611 264, 1603 255 C 1598 250, 1591 241, 1586 235 C 1581 229, 1576 221, 1573 219 C 1571 217, 1568 212, 1566 209 C 1564 206, 1559 200, 1556 196 C 1552 192, 1549 188, 1549 188 C 1549 187, 1546 184, 1543 180 C 1539 176, 1534 170, 1531 165 C 1528 160, 1523 155, 1520 152 C 1518 150, 1513 146, 1510 143 C 1503 138, 1496 134, 1486 133 C 1475 132, 1442 131, 1430 132 M 466 133 C 465 134, 461 134, 457 135 C 444 137, 443 138, 417 163 C 405 175, 389 190, 383 196 C 376 202, 369 209, 366 213 C 363 217, 355 226, 347 234 C 331 249, 248 333, 235 347 C 230 352, 217 366, 205 377 C 194 389, 182 401, 180 405 C 178 408, 174 412, 172 414 C 169 417, 166 421, 163 424 C 161 427, 152 437, 144 445 C 105 484, 101 493, 116 497 C 122 498, 182 497, 187 495 C 196 492, 205 486, 209 480 C 212 477, 217 471, 221 466 C 225 462, 232 454, 237 449 C 242 443, 252 432, 260 424 C 269 416, 277 408, 278 406 C 280 403, 291 391, 303 379 C 328 352, 338 341, 344 334 C 346 332, 350 327, 353 324 C 357 320, 363 314, 367 309 C 372 303, 377 298, 381 295 C 386 292, 390 289, 392 285 C 394 282, 398 278, 400 276 C 403 274, 409 268, 413 264 C 430 243, 467 209, 473 207 C 484 205, 485 212, 485 286 C 485 288, 485 304, 485 321 C 484 341, 485 355, 486 363 C 486 369, 487 383, 487 395 C 487 406, 488 424, 488 435 C 489 447, 490 459, 489 464 C 488 485, 498 495, 521 496 C 547 497, 559 490, 562 473 C 563 466, 563 337, 561 265 C 560 237, 558 207, 558 206 C 557 206, 558 201, 558 196 C 560 183, 559 169, 553 155 C 546 136, 544 135, 513 135 C 500 134, 485 134, 479 134 C 472 133, 467 133, 466 133 M 598 137 C 596 138, 593 140, 592 141 C 588 149, 584 229, 586 277 C 587 304, 587 310, 587 322 C 587 331, 588 371, 590 385 C 590 390, 591 398, 590 404 C 590 410, 590 422, 591 433 C 592 442, 593 456, 594 464 C 596 489, 600 495, 613 496 C 629 498, 862 497, 870 495 C 880 493, 882 488, 885 462 C 887 452, 882 439, 876 436 C 870 432, 866 432, 776 431 L 689 430 684 429 C 674 425, 671 420, 667 406 C 665 398, 666 402, 665 303 C 664 277, 663 245, 663 232 C 662 218, 660 195, 660 180 C 657 135, 658 136, 622 135 L 603 135 598 137 M 1093 189 C 1077 190, 1063 190, 1062 190 C 1061 191, 1048 191, 1034 192 C 982 194, 980 196, 982 260 C 983 305, 983 306, 1026 306 C 1038 306, 1064 306, 1084 307 C 1103 307, 1130 307, 1144 307 L 1168 308 1175 305 C 1188 301, 1197 296, 1199 292 C 1209 278, 1209 225, 1200 207 C 1195 196, 1180 191, 1152 190 C 1141 190, 1130 189, 1127 189 C 1123 188, 1108 189, 1093 189';
 const ALP_BANDS=[['60s','70s','80s','90s','00s','now'],['country','classic','yacht','rock','pop','hiphop'],['rnb','alt','dance','christian','lib','art']];
-const ALP_NAMES={dj:'JOSH DJ',lib:'MY LIBRARY',art:'MY ARTISTS','60s':'60S','70s':'70S','80s':'80S','90s':'90S','00s':'2000S',now:'TODAY',country:'COUNTRY',classic:'CLASSIC ROCK',yacht:'YACHT ROCK',rock:'ROCK',pop:'POP',hiphop:'HIP-HOP',rnb:'R&B',alt:'ALTERNATIVE',dance:'DANCE',christian:'CHRISTIAN'};
+const ALP_NAMES={weekly:'THIS WEEK',dj:'JOSH DJ',lib:'MY LIBRARY',art:'MY ARTISTS','60s':'60S','70s':'70S','80s':'80S','90s':'90S','00s':'2000S',now:'TODAY',country:'COUNTRY',classic:'CLASSIC ROCK',yacht:'YACHT ROCK',rock:'ROCK',pop:'POP',hiphop:'HIP-HOP',rnb:'R&B',alt:'ALTERNATIVE',dance:'DANCE',christian:'CHRISTIAN'};
+const ALP_MNW=15;   // characters on the small screen's name line
 const ALP_SHORT={dj:'JOSH DJ',lib:'MY LIB',art:'ARTISTS',alt:'ALT',classic:'CLASSIC',yacht:'YACHT',christian:'CHRSTN'};
 const ALP_NW=12;   // characters on the name line
 const ALP={open:false,band:0,shown:null,roll:null,msg:null,msgT:null,rds:0,rdsAt:0,closeT:null,mono:false,loud:false,dx:true};
@@ -7650,18 +7651,17 @@ function alpLcdHTML(){return`<div class="apSeg apBand"></div><div class="apSeg a
 function alpPaint(){
  const st=stationById(S.station),on=!!S.radio,freq=ALP.roll!=null?ALP.roll:st.fm;
  const band=ALP.open?ALP.band:alpBandOf(st.id);
- let name=ALP.msg||ALP_NAMES[st.id]||alpTxt(st.name);
  const c=P.current;
- if(!ALP.msg&&on&&c&&c.radio&&ALP.roll==null){
-  // every 8 seconds: show the station name for 4 s, then scroll "SONG - ARTIST" across once
-  const txt=alpTxt(`${c.name} - ${String(c.artist||'').split(',')[0]}`),pad=' '.repeat(ALP_NW),full=pad+txt+pad,steps=full.length-ALP_NW;
-  const t=(Date.now()-ALP.rdsAt)/1000,cyc=4+steps/4.5;
-  const k=t%cyc;if(k>4)name=full.slice(Math.floor((k-4)*4.5),Math.floor((k-4)*4.5)+ALP_NW);
- }
+ // the station name for 4 s, then "SONG - ARTIST" scrolls across once (the small screen too, 1.71.1)
+ const nameFor=nw=>{let name=ALP.msg||ALP_NAMES[st.id]||alpTxt(st.name);
+  if(!ALP.msg&&on&&c&&c.radio&&ALP.roll==null){
+   const txt=alpTxt(`${c.name} - ${String(c.artist||'').split(',')[0]}`),pad=' '.repeat(nw),full=pad+txt+pad,steps=full.length-nw;
+   const k=((Date.now()-ALP.rdsAt)/1000)%(4+steps/4.5);if(k>4)name=full.slice(Math.floor((k-4)*4.5),Math.floor((k-4)*4.5)+nw);
+  }return name};
  for(const box of [$('#apLcd'),$('#alpMini .apLcd')]){
   if(!box)continue;
-  const mini=box.parentElement&&box.parentElement.id==='alpMini',nw=mini?7:ALP_NW;
-  const nm=!mini?name:ALP.msg?ALP.msg.replace(/^VOL!+/,'VOL!').slice(0,nw):(ALP_SHORT[st.id]||ALP_NAMES[st.id]||'').slice(0,nw);
+  const mini=box.parentElement&&box.parentElement.id==='alpMini',nw=mini?ALP_MNW:ALP_NW;
+  const nm=nameFor(nw).slice(0,nw);
   alpSeg(box.querySelector('.apFreq'),on||ALP.roll!=null?alpFm(freq):'!!!!!',`888.8`);
   alpSeg(box.querySelector('.apName'),on||ALP.msg?alpPad(nm,nw):'!'.repeat(nw),'~'.repeat(nw));
   alpSeg(box.querySelector('.apBand'),`FM${band+1}`,'~~~');
