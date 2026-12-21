@@ -96,7 +96,11 @@ html.remote .updBtn{display:none!important}
 .tabs::-webkit-scrollbar{display:none}
 .tabs.fitting .tab{transition:none}
 .tab{flex:none;height:48px;padding:0 var(--tabPad,24px);border-radius:999px;font-weight:700;font-size:var(--tabFs,17px);letter-spacing:.03em;background:rgba(255,255,255,.06);border:1px solid var(--stroke);color:var(--muted);white-space:nowrap;transition:.25s}
-.tab.on{color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;box-shadow:0 0 24px color-mix(in srgb,var(--accent) 55%,transparent)}
+.tab.on{color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;box-shadow:0 0 24px color-mix(in srgb,var(--accent) 55%,transparent);text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 10px rgba(0,0,0,.35)}
+.newBurst{display:inline-block;width:3.35em;height:2.58em;margin:-1em .4em -1em -.55em;vertical-align:middle;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));transform:rotate(-9deg);animation:newPop 7s ease-in-out infinite}
+.newBurst text{font:400 31px Bungee,'Arial Black',sans-serif;letter-spacing:0;fill:#fff}
+@keyframes newPop{0%,86%,100%{transform:rotate(-9deg)}89%{transform:rotate(7deg) scale(1.16)}92%{transform:rotate(-14deg) scale(1.12)}95%{transform:rotate(-5deg) scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.newBurst{animation:none}}
 
 .flow{position:relative;flex:none;height:clamp(230px,41vh,460px);perspective:1400px;touch-action:pan-y;overflow:hidden}
 .flowStage{position:absolute;inset:0;transform-style:preserve-3d}
@@ -3804,7 +3808,9 @@ const row=(t,i)=>{const k=reg(t);
  return`<div class="tRow${P.current&&P.current.id===t.id?' now':''}" data-k="${k}"><div class="tNum">${i+1}</div><img class="tArt" src="${esc(t.img||PLACEHOLDER)}" alt="" loading="lazy"><div class="tMeta"><b>${esc(t.name)}</b><span>${esc(t.artist)}</span></div><div class="tDur">${fmt(t.duration)}</div><button class="act q" data-act="q" data-k="${k}"><span class="lg">+ Queue</span><span class="sh">Queue</span>${cost(1)}</button><button class="act n" data-act="n" data-k="${k}"><span class="lg">Play next</span><span class="sh">Next</span>${cost(2)}</button><button class="act w" data-act="w" data-k="${k}"><span class="lg">Play now</span><span class="sh">Now</span>${cost(3)}</button></div>`};
 
 let tabId=null;
-function buildTabs(){XM_TAB=!!S.xmas;$('#tabs').innerHTML=provider.tabs.concat(REMOTE&&!RM.tabsLoaded?[]:(provider===SPOTIFY||REMOTE?[{id:'weekly',name:'🆕 This Week'}]:[]).concat([{id:'countdown',name:'Countdown'},{id:'gradyear',name:'Grad Year'}]).concat(S.xmas?[{id:'christmas',name:'🎄 Christmas'}]:[])).map(t=>`<button class="tab" data-tab="${t.id}">${esc(t.name)}</button>`).join('');if(!tabsRO)try{tabsRO=new ResizeObserver(()=>fitTabs());tabsRO.observe($('#tabs'))}catch(e){}fitTabs()}
+// the NEW sticker on This Week: a shop-window starburst, drawn so it reads on any album color
+const NEW_BADGE=`<svg class="newBurst" viewBox="0 0 104 80" role="img" aria-label="New"><path d="M52.0 4.0L60.3 10.8L71.5 7.1L75.4 15.8L87.7 15.9L86.5 25.1L97.7 28.9L91.6 36.9L99.7 43.8L89.9 49.2L93.6 58.0L81.6 60.0L80.2 69.1L68.2 67.3L62.0 75.2L52.0 69.9L42.0 75.2L35.8 67.3L23.8 69.1L22.4 60.0L10.4 58.0L14.1 49.2L4.3 43.8L12.4 36.9L6.3 28.9L17.5 25.1L16.3 15.9L28.6 15.8L32.5 7.1L43.7 10.8Z" fill="#e8112d" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><text x="52" y="51" text-anchor="middle">NEW</text></svg>`;
+function buildTabs(){XM_TAB=!!S.xmas;$('#tabs').innerHTML=provider.tabs.concat(REMOTE&&!RM.tabsLoaded?[]:(provider===SPOTIFY||REMOTE?[{id:'weekly',name:'This Week',badge:NEW_BADGE}]:[]).concat([{id:'countdown',name:'Countdown'},{id:'gradyear',name:'Grad Year'}]).concat(S.xmas?[{id:'christmas',name:'🎄 Christmas'}]:[])).map(t=>`<button class="tab" data-tab="${t.id}">${t.badge||''}${esc(t.name)}</button>`).join('');if(!tabsRO)try{tabsRO=new ResizeObserver(()=>fitTabs());tabsRO.observe($('#tabs'))}catch(e){}fitTabs()}
 // Shrink the tab pills just enough that every tab fits on smaller screens (laptops); big screens keep full size.
 function fitTabs(){const el=$('#tabs');if(!el||!el.clientWidth)return;
  const steps=[[24,17,10],[18,16,8],[14,15,7],[11,14,6],[8,13,5]];
@@ -5400,7 +5406,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.67.1';
+const GT_VERSION='1.67.2';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;

@@ -2,6 +2,11 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.67.2 — December 21, 2026
+
+- **A proper NEW sticker on the This Week tab:** a red starburst with a white edge in place of the small blue emoji. It's bigger, reads on any album color and gives a little wiggle every few seconds.
+- The selected tab's name has a soft dark shadow, so it stays readable on pale album colors.
+
 ## 1.67.1 — December 21, 2026
 
 - **This Week: Skip goes to the next song.** The place in the list was only kept in memory, so after GriffTunes reloaded (as it does for every update) the song kept playing but the next one was #1 again. The place is now saved: a reload, a queued song or a trip to another station picks up where the list left off.
