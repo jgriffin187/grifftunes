@@ -1421,6 +1421,9 @@ html:not(.remote) .askType{display:none}
 #djOrb.corner .vzCap{bottom:-2.6em;font-size:15px}
 #djOrb.noCap .vzCap{display:none}
 #djOrb .vzCap span{display:none}#djOrb .vzCap span.on{display:inline;animation:vzIn .35s ease-out}
+#adLogo{position:fixed;display:none;align-items:center;justify-content:center;background:#fff;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.55),0 0 34px rgba(245,130,32,.45);pointer-events:none;box-sizing:border-box;padding:10px;opacity:0;transition:opacity .5s}
+#adLogo.on{opacity:1}
+#adLogo img{display:block;max-width:100%;max-height:100%}
 @keyframes vzIn{from{opacity:0}to{opacity:1}}
 #toasts{position:fixed;top:104px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
 .toast{display:flex;align-items:center;gap:14px;padding:10px 24px 10px 10px;border-radius:999px;background:rgba(20,10,40,.9);border:1px solid var(--stroke);box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 34px color-mix(in srgb,var(--accent) 35%,transparent);font-size:18px;font-weight:600;animation:toastIn .45s cubic-bezier(.2,.8,.2,1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -3447,20 +3450,21 @@ function djForget(link,ms){if(!link)return;setTimeout(()=>{fetch(link.replace(/\
 // a clip made ahead of time that never got used: free its memory
 function djDrop(prep){if(prep&&prep.p)prep.p.then(c=>{if(c&&c.url)URL.revokeObjectURL(c.url)}).catch(()=>{})}
 function djLen(url){return new Promise(res=>{const a=new Audio();let d=false;const f=v=>{if(!d){d=true;res(v)}};a.preload='metadata';a.onloadedmetadata=()=>f(isFinite(a.duration)?a.duration:8);a.onerror=()=>f(8);setTimeout(()=>f(8),4000);a.src=url})}
-async function djPlayWiim(url,known){
+// o (the sponsor ad): boost = louder than the music, onStart(clock) / onStop() around the part that's heard
+async function djPlayWiim(url,known,o={}){
  const t0a=Date.now(),secs=known||await djLen(url),link=await djUpload(url);
  if(!await djWiimReach())throw new Error(`can't reach the WiiM at ${S.djWiim}. Tap Trust the WiiM in Settings → Connections`);
  // a stuck skip was given up on while the clip was getting ready: don't cut into the song that's playing now
  if((DJ.abortAt||0)>t0a){djForget(link,1000);return}
  // DJ Griff a little louder than the music (Settings → DJ Griff → Louder than the music), put back before the music returns.
  // Meanwhile the speaker's volume isn't copied back into GriffTunes' volume slider.
- const boost=djBoost(),base=Math.max(0,Math.min(100,Math.round(S.volume))),loud=Math.min(100,base+boost);
+ const boost=o.boost==null?djBoost():o.boost,base=Math.max(0,Math.min(100,Math.round(S.volume))),loud=Math.min(100,base+boost);
  if(loud>base){DUCK.guard=Infinity;await djWiimCmd('setPlayerCmd:vol:'+loud).catch(()=>{})}
  await djWiimCmd('setPlayerCmd:play:'+link);
- const p0=performance.now(),orb=vzStart(url,()=>(performance.now()-p0)/1000-vzDelay());
+ const p0=performance.now(),clock=()=>(performance.now()-p0)/1000-vzDelay(),orb=vzStart(url,clock);if(o.onStart)o.onStart(clock);
  const wait=Math.min(45,secs+DJ_PAD)*1000,t0=Date.now();
  try{DJ.wiimWait=true;while(DJ.wiimWait&&Date.now()-t0<wait)await sleep(250);DJ.wiimWait=false}
- finally{vzStop(orb);if(loud>base)await djWiimCmd('setPlayerCmd:vol:'+Math.round(S.volume)).catch(()=>{})}
+ finally{vzStop(orb);if(o.onStop)o.onStop();if(loud>base)await djWiimCmd('setPlayerCmd:vol:'+Math.round(S.volume)).catch(()=>{})}
  djForget(link);
  DJ.wiimAt=Date.now();await djWiimBack();
  if(loud>base){engine.setVolume(S.volume);DUCK.guard=Date.now()+5000}
@@ -3475,11 +3479,11 @@ async function djWiimBack(){
   await sleep(1500);
  }
 }
-function djPlay(url){
+function djPlay(url,o={}){
  return new Promise(res=>{
   const a=new Audio(url);DJ.audio=a;let done=false,orb=null;
-  const fin=()=>{if(done)return;done=true;vzStop(orb);if(DJ.audio===a)DJ.audio=null;clearTimeout(to);res()};
-  a.onplaying=()=>{if(!orb)orb=vzStart(url,()=>a.currentTime)};
+  const fin=()=>{if(done)return;done=true;vzStop(orb);if(o.onStop)o.onStop();if(DJ.audio===a)DJ.audio=null;clearTimeout(to);res()};
+  let begun=false;a.onplaying=()=>{if(begun)return;begun=true;orb=vzStart(url,()=>a.currentTime);if(o.onStart)o.onStart(()=>a.currentTime)};
   const to=setTimeout(fin,80000);a.onended=fin;a.onerror=fin;a.onpause=fin;
   a.play().catch(fin);
  });
@@ -3517,11 +3521,11 @@ function vzKeep(url,text,u,secs){
 function vzStart(url,clock){
  if(!vzOn())return null;
  const m=VZ.meta.get(url)||{},lead=S.djLead==null?1.5:+S.djLead;
- const run={url,clock,text:m.text||'',env:null,end:0,born:performance.now()};
+ const run={url,clock,text:m.text||'',at:m.at||null,env:null,end:0,born:performance.now()};
  (m.env||Promise.resolve(null)).then(e=>{run.env=e||vzFake(m.secs,lead);vzWords(run)});
  vzBuild();VZ.cur=run;VZ.k=-1;VZ.cap.innerHTML=run.text.split(/\s+/).filter(Boolean).map(w=>`<span>${esc(w)} </span>`).join('');
  const st=getComputedStyle(document.documentElement),h=document.documentElement.classList;
- run.cols=h.contains('xmas')?[[255,40,60],[30,210,90],[255,210,120]]:h.contains('yacht')?[[255,165,70],[40,190,210],[255,225,160]]
+ run.cols=m.cols?m.cols:h.contains('xmas')?[[255,40,60],[30,210,90],[255,210,120]]:h.contains('yacht')?[[255,165,70],[40,190,210],[255,225,160]]
   :(()=>{let a,b;try{a=cssRgb(st.getPropertyValue('--accent').trim()||'#ff2bd6');b=cssRgb(st.getPropertyValue('--accent2').trim()||'#22e4ff')}catch(e){a=[255,43,214];b=[34,228,255]}return[a,b,a.map((v,i)=>Math.round((v+b[i])/2*.8+255*.2))]})();
  VZ.el.classList.add('on');
  if(!VZ.raf)VZ.raf=requestAnimationFrame(vzFrame);
@@ -3530,6 +3534,7 @@ function vzStart(url,clock){
 function vzStop(run){if(run&&!run.end)run.end=performance.now()}
 // when each word of the caption appears: spread over the part of the clip where he's actually talking
 function vzWords(run){
+ if(run.at)return;   // the sponsor ad comes with its own word times
  const e=run.env,lv=e.lv;let a=lv.findIndex(v=>v>.25),b=lv.length-1;while(b>0&&lv[b]<=.25)b--;
  if(a<0){a=0;b=lv.length-1}
  const words=run.text.split(/\s+/).filter(Boolean),tot=words.reduce((s,w)=>s+w.length+1,0)||1;let c=0;
@@ -3600,6 +3605,105 @@ function vzDraw(run,lv,T,alpha,corner){
  g=c.createRadialGradient(cx-R*.25,cy-R*.3,0,cx,cy,R*.95);g.addColorStop(0,`rgba(255,255,255,${.12+.3*lv})`);g.addColorStop(.5,`rgba(255,255,255,${.03+.08*lv})`);g.addColorStop(1,'rgba(255,255,255,0)');
  c.fillStyle=g;c.beginPath();c.arc(cx-R*.12,cy-R*.15,R*.75,0,Math.PI*2);c.fill();
  c.globalCompositeOperation='source-over';c.globalAlpha=1;
+}
+/* ---------- Sponsor ad (1.68): the Blackrocks Brewery radio spot, about every 10 songs ---------- */
+// Plays in the pause between songs, the same way DJ Griff's clips do (WiiM or this jukebox). While it's heard, the orb is orange and
+// white, the brewery's logo shows and the Hue lights trade orange and white, then dim for the last line. DJ Griff sits that gap out.
+// Never in Christmas Mode, Yacht Mode, All Too Well or the Fitz memorial. (A new recording needs a new file name: sw.js keeps these.)
+const AD_DIR='blackrocks/',AD_DIM=28.9;   // seconds into the recording: just before "Open 'till empty"
+const AD_WORDS=[['Coming',0],['to',.34],['you',.45],['LIVE',.57],['from',1.16],['the',1.4],['basement!',1.5],["It's",2.4],['the',2.62],['most',2.73],['TOTALLY',3.08],['AWESOME',3.58],['jukebox',4],['on',4.6],['the',4.76],['PLANET!',4.88],['GRIFFTUNES!',5.85],['The',7.31],["'80s!",7.52],['The',8.13],["'90s!",8.35],['Hair',9.25],['bands!',9.54],['Boy',10.06],['bands!',10.5],['All',11.04],['the',11.51],['hits,',11.63],['one',12.04],['touchscreen,',12.54],['and',13.21],['ZERO',13.58],['quarters!',14.16],['So',15.09],['grab',15.25],['your',15.62],['friends,',15.73],['crank',16.24],['it',16.8],['up,',16.93],['and',17.33],['party',17.51],['like',17.91],['you',18.13],["don't",18.29],['have',18.65],['work',18.84],['tomorrow!',19.09],['Must',20.05],['be',20.2],['present',20.28],['to',20.57],['boogie.',20.63],['Air',20.98],['guitars',21.13],['not',21.44],['included.',21.59],['Be',22.12],['kind,',22.25],['rewind.',22.76],['Sponsored',23.66],['by',24.05],['Blackrocks',24.17],['Brewery',24.69],['of',25.05],['Marquette,',25.13],['Michigan.',25.54],['We',26.32],['like',26.46],['beer.',26.7],['You',27.28],['like',27.44],['beer.',27.69],["Let's",28.27],['get',28.42],['together.',28.56],['Open',29.43],["'till",29.75],['empty.',30.01]];
+const AD={on:false,lit:false,manual:false,raw:null,el:null,tick:null,n:null,lead:0,clock:null,lights:[],phase:0,nextAt:0,dimmed:false,seq:0};
+const adEvery=()=>Math.max(1,Math.min(50,+S.adEvery||10));
+const adOn=()=>S.ad!==false&&!REMOTE&&provider===SPOTIFY;
+const adBlocked=()=>xmLook()||XM.active||YM.on||ymLook()||twLook()||EF.open;
+const adCount=()=>AD.n==null?(AD.n=+store.get('ad_n',0)||0):AD.n;
+function adSetCount(n){AD.n=n;store.set('ad_n',n)}
+// something is coming after this song (an ad into silence would be odd)
+const adNext=()=>!!(P.queue.length||CD.active||SM.on||P.ctx||S.radio||S.house||(P.current&&P.current.house));
+function adDue(){if(!adOn())return false;adSetCount(adCount()+1);return AD.n>=adEvery()&&!adBlocked()&&djRoute()!=='none'&&adNext()}
+async function adClip(manual){
+ if(!AD.raw){const r=await fetch(AD_DIR+'blackrocks-ad.mp3',{signal:tmo(15000)});if(!r.ok)throw new Error('the ad file: HTTP '+r.status);AD.raw=new Uint8Array(await r.arrayBuffer())}
+ const want=S.djLead==null?1.5:+S.djLead,m=mp3Lead(AD.raw,want),lead=want>0?m.secs-mp3Lead(AD.raw,0).secs:0,url=URL.createObjectURL(new Blob([m.u],{type:'audio/mpeg'}));
+ vzKeep(url,AD_WORDS.map(w=>w[0]).join(' '),m.u,m.secs);
+ Object.assign(VZ.meta.get(url),{at:AD_WORDS.map(w=>w[1]+lead),cols:[[255,104,0],[255,138,28],[255,236,214]]});
+ return{url,secs:m.secs,ad:true,o:{boost:0,onStart:c=>adStart(c,lead,manual),onStop:adEnd}};
+}
+function adStart(clock,lead,manual){
+ Object.assign(AD,{on:true,manual:!!manual,clock,lead,dimmed:false,lights:[],phase:0,nextAt:0,seq:START_SEQ});
+ if(!AD.el){const el=document.createElement('div');el.id='adLogo';el.innerHTML=`<img alt="Blackrocks Brewery" src="${AD_DIR}blackrocks-logo.png">`;document.body.appendChild(el);AD.el=el}
+ AD.el.style.display='flex';adPlace();requestAnimationFrame(()=>{if(AD.on)AD.el.classList.add('on')});
+ adHue();adBall();clearInterval(AD.tick);AD.tick=setInterval(adTick,250);
+}
+function adStop(){DJ.wiimWait=false;if(DJ.audio){try{DJ.audio.pause()}catch(e){}}}
+function adTick(){
+ if(!AD.on)return;
+ if(EF.open||(!AD.manual&&adBlocked())){adStop();return}   // a mode was turned on in the middle of it
+ advAt=Date.now();adPlace();
+ if(!AD.lit||S.hueMode==='off'||!hueOn())return;
+ const t=AD.clock()-AD.lead;
+ if(t>=AD_DIM){if(!AD.dimmed){AD.dimmed=true;HUE.q=HUE.q.filter(c=>!c.ad);hueGroup({bri:Math.max(8,Math.round(hueB()*.15)),transitiontime:8})}return}
+ if(Date.now()>=AD.nextAt&&t<AD_DIM-3.5)adSwap();
+}
+// the logo sits next to the orb: over the record beside the album art, or under the orb when that's in the corner
+function adPlace(){
+ const st=AD.el.style,a=$('#npArt'),s=a&&a.parentNode,saver=attractOn||galleryOn||DECK.open||EF.open||!!document.querySelector('.modal.open');let r=null;
+ if(!saver&&a){const b=a.getBoundingClientRect(),q=s.getBoundingClientRect(),w=q.right-b.right-14;if(b.width>60&&b.bottom>0&&b.top<innerHeight&&w>=90){const h=Math.min(b.height,w*.72+16);r=[b.right+14,b.top+(b.height-h)/2,w,h,46]}}
+ if(!r){const w=Math.round(Math.max(170,Math.min(280,innerWidth*.2)));r=[innerWidth-w-Math.round(innerWidth*.04),Math.round(innerHeight*.13)+(S.djOrb===false?0:w+64),w,Math.round(w*.72),EF.open?98:document.querySelector('.modal.open')?60:89]}
+ st.left=Math.round(r[0])+'px';st.top=Math.round(r[1])+'px';st.width=Math.round(r[2])+'px';st.height=Math.round(r[3])+'px';st.zIndex=r[4];
+}
+// the mirrorball spins for the ad only. One that was already on is left alone, and it stays on if a party mode has started.
+async function adBall(){
+ if(!mbReady())return;
+ await mbState();if(!AD.on||MB.on!==false)return;
+ AD.ball=true;store.set('ad_ball',1);await mbSet(true);
+}
+function adBallOff(){
+ AD.ball=false;store.del('ad_ball');
+ if(!Object.values(mbModes()).some(Boolean))mbSet(false);
+}
+// GriffTunes reloaded in the middle of the ad: finish switching the mirrorball off
+if(!REMOTE)setTimeout(()=>{if(store.get('ad_ball',0)&&!AD.on&&mbReady())adBallOff()},8000);
+async function adHue(){
+ if(!hueOn()||S.hueMode==='off')return;
+ AD.lit=true;HUE.q=HUE.q.filter(c=>!c.mood);clearTimeout(HUE.flashT);
+ const on=await hueOnLights();if(!AD.on)return;
+ AD.lights=HUE.lights.filter(L=>on.has(L.id));adSwap();
+}
+// every other light orange, the rest white; each call trades them over about 3 seconds
+function adSwap(){
+ if(!AD.lights.length)return;
+ const k=AD.phase++,tt=k?30:8;AD.nextAt=Date.now()+Math.max(5500,AD.lights.length*150+3500);
+ HUE.q=HUE.q.filter(c=>!c.ad);let i=0;
+ AD.lights.forEach(L=>{
+  const body=L.kind==='color'?((i++ +k)%2?{effect:'none',ct:250}:{effect:'none',xy:rgbToXy(255,112,8)}):L.kind==='ct'?{ct:250}:{};
+  HUE.q.push({path:`/lights/${L.id}/state`,body:Object.assign(body,{bri:hueB(),transitiontime:tt}),gap:120,ad:true});
+ });
+ huePump();
+}
+function adEnd(){
+ if(!AD.on)return;AD.on=false;clearInterval(AD.tick);if(AD.ball)adBallOff();
+ AD.el.classList.remove('on');setTimeout(()=>{if(!AD.on)AD.el.style.display='none'},600);
+ if(!AD.lit)return;AD.lit=false;HUE.q=HUE.q.filter(c=>!c.ad);
+ // the next song colors the lights itself, so they stay low until it starts; anything else puts them back right away
+ if(!AD.manual&&S.hueMode==='auto'&&START_SEQ===AD.seq&&!EF.open){const seq=AD.seq;setTimeout(()=>{if(START_SEQ===seq&&!AD.on)hueApply()},20000)}
+ else hueApply();
+}
+// between songs, from advance(): true when the ad was heard (or tried)
+async function adBreak(){
+ let c=null;const keep=setInterval(()=>{advAt=Date.now()},5000),stop=setTimeout(()=>clearInterval(keep),80000);
+ try{
+  c=await adClip(false);
+  if(djRoute()==='local')await djPlay(c.url,c.o);else await djPlayWiim(c.url,c.secs,c.o);
+  adSetCount(0);
+ }catch(e){console.warn('[GriffTunes] sponsor ad',e);adSetCount(Math.max(0,adEvery()-3));if(/reach the WiiM/.test(e&&e.message))wiimWarn('The sponsor ad had no sound')}
+ finally{clearInterval(keep);clearTimeout(stop);adEnd();if(c)setTimeout(()=>URL.revokeObjectURL(c.url),60000)}
+}
+// Settings → DJ Griff → Play the ad now: pauses the song, plays the ad, then picks the song back up
+async function adNow(){
+ if(AD.on){adStop();return}
+ const no=provider!==SPOTIFY?'The ad needs Spotify (not the demo)':EF.open?'Not during the Fitz memorial':advancing||AS.talking||DJ.audio||DJ.wiimWait?'Something is about to play. Try again in a moment':djRoute()==='none'?`The ad can only play on the WiiM, and the music is on ${spkLabel(engine.targetName)}`:'';
+ if(no){toast(no,'warn');return}
+ try{const c=await adClip(true);await asSay(null,null,c);adSetCount(0)}catch(e){toast("Couldn't play the ad: "+e.message,'warn')}finally{adEnd()}
 }
 // called between songs that ended on their own: is it time for a break, and is a clip ready? (null = no break)
 async function djClip(t,how){
@@ -3697,13 +3801,13 @@ async function advance(ended=false){
  }
  if(ended===true&&efzHoldEnd())return;
  const gen=++ADV,stale=()=>gen!==ADV;
- advancing=true;advAt=Date.now();
+ advancing=true;advAt=Date.now();let adRan=false;
  // DJ Griff may talk before the next song when the last one ended on its own; if anything else starts a song meanwhile, that wins
  const go=async(t,how,house=false,radio=null,cd=null)=>{
   // DJ Griff talks when a song ends on its own; a Josh DJ set gets its intro however it starts (skipping into it too)
   const setStart=!!(t.djSet&&t.djSet.i===0);
-  if(setStart&&!djSetOn())djxQuietNote(t);
-  if((ended===true&&djOn()&&!t.djSet)||(setStart&&djSetOn())){
+  if(setStart&&!djSetOn()&&!adRan)djxQuietNote(t);
+  if(!adRan&&((ended===true&&djOn()&&!t.djSet)||(setStart&&djSetOn()))){
    const seq=START_SEQ,route=djRoute(),clip=await djClip(Object.assign({},t,{cd:cd||t.cd,radio:radio||t.radio}),how);
    if(!clip&&t.djSet&&t.djSet.i===0)djxQuietNote(t,route!=='none'&&DJ.lastErr&&Date.now()-DJ.lastErrAt<60e3?DJ.lastErr:null);
    if(clip&&START_SEQ===seq&&!stale()){
@@ -3716,6 +3820,8 @@ async function advance(ended=false){
   await startTrack(t,house,radio,cd);return true;
  };
  try{
+  // the sponsor ad, before the next song is picked, so a paid song just keeps its place in line
+  if(ended===true&&adDue()){const seq=START_SEQ;adRan=true;await adBreak();if(START_SEQ!==seq||stale())return;advAt=Date.now()}
   const next=P.queue.shift();saveQueue();renderQueue();
   if(next){await go(next,'queue');return}
   if(CD.active){const e=await cdNext();if(e){if(await go(e.track,'cd',false,null,e.cd)){cdCard(e);renderCdRows()}return}}
@@ -5114,23 +5220,24 @@ async function asHandle(text,alts,src,pre){
 }
 /* ---------- DJ Griff says it out loud ---------- */
 const asCanSpeak=()=>!REMOTE&&S.asSpeak!==false&&!!djKey()&&provider===SPOTIFY&&djRoute()!=='none';
-async function asSay(text,start){
+// clip: something already recorded (the sponsor ad) instead of words for DJ Griff
+async function asSay(text,start,clip){
  // he has something to say but no speaker to say it on: tell the room why it's quiet
  if(text&&!REMOTE&&S.asSpeak!==false&&djKey()&&provider===SPOTIFY&&djRoute()==='none'&&Date.now()-(DJ.noneAt||0)>10*60e3){
   DJ.noneAt=Date.now();
   toast(`DJ Griff only talks when the music is on the WiiM${S.djWiim&&S.djBucket?'':' (and the WiiM is set up in Settings → Connections)'}. Right now it's playing on ${spkLabel(engine.targetName)}.`,'warn');
  }
  const go=async()=>{if(!start)return;if(P.current&&P.current.id===start.id)return;await startTrack(start,false,null,start.cd||null);if(start.cd&&start.cd.chart==='xmas')xmasPlayed(start);toast('Now playing · '+start.name,start.img)};
- if(!text||!asCanSpeak()||AS.talking||advancing||(DJ.audio&&!start)){await go();return}
- AS.talking=true;let sp=null;
+ if((clip?djRoute()==='none':!text||!asCanSpeak())||AS.talking||advancing||(DJ.audio&&!start)){await go();return}
+ AS.talking=true;let sp=clip||null;
  try{
-  sp=await Promise.race([djSpeech(text),sleep(8000).then(()=>null)]);
+  if(!sp)sp=await Promise.race([djSpeech(text),sleep(8000).then(()=>null)]);
   if(!sp){toast('DJ Griff lost his voice (Text-to-Speech took too long). Try again in a moment','warn');await go();return}
   if(djRoute()==='local'){
    // this jukebox (Bluetooth speaker): the music dips while he talks, then comes back up
    const pl=engine.player,playing=P.current&&!P.paused;let vol=null;
    try{if(pl&&playing){vol=await pl.getVolume();await pl.setVolume(Math.max(.04,vol*.25))}}catch(e){}
-   await djPlay(sp.url);
+   await djPlay(sp.url,sp.o);
    try{if(pl&&vol!=null){const from=Math.max(.04,vol*.25);for(let i=1;i<=8;i++){await sleep(140);await pl.setVolume(from+(vol-from)*i/8)}}}catch(e){}
    await go();return;
   }
@@ -5139,7 +5246,7 @@ async function asSay(text,start){
   engine.stopPoll();
   try{
    if(dev&&P.current&&!P.paused){try{await api(`/me/player/pause?device_id=${dev}`,{method:'PUT'})}catch(e){}await sleep(400)}
-   await djPlayWiim(sp.url,sp.secs);
+   await djPlayWiim(sp.url,sp.secs,sp.o);
    // until Spotify reports our song again, don't read the speaker's state as "the song ended" or "someone else is playing"
    if(wasOn&&cur){engine.expect=cur.id;engine.expectUntil=Date.now()+10000;engine.st=null}
   }finally{if(engine.target)engine.startPoll()}
@@ -5150,7 +5257,7 @@ async function asSay(text,start){
    try{await api(`/me/player/play?device_id=${engine.target}`,{method:'PUT',body:{uris:[cur.uri],position_ms:at}});engine.playAt=Date.now()}
    catch(e){try{await api('/me/player',{method:'PUT',body:{device_ids:[engine.target],play:true}})}catch(e2){toast("The music didn't come back after DJ Griff. Tap Play",'warn')}}
   }
- }catch(e){console.warn('[GriffTunes] Assistant voice',e);if(/reach the WiiM/.test(e&&e.message))wiimWarn('DJ Griff had no sound');else toast(`🎙 DJ Griff couldn't get on the air · ${String(e&&e.message||e).slice(0,90)}`,'warn');try{await go()}catch(x){}}
+ }catch(e){console.warn('[GriffTunes] Assistant voice',e);if(/reach the WiiM/.test(e&&e.message))wiimWarn(clip?'The sponsor ad had no sound':'DJ Griff had no sound');else toast(`🎙 ${clip?'The ad':'DJ Griff'} couldn't get on the air · ${String(e&&e.message||e).slice(0,90)}`,'warn');try{await go()}catch(x){}}
  finally{AS.talking=false;if(sp)setTimeout(()=>URL.revokeObjectURL(sp.url),60000)}
 }
 /* ---------- The Ask DJ Griff window (same on the touchscreen and phones) ---------- */
@@ -5406,7 +5513,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.67.2';
+const GT_VERSION='1.68';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -5488,6 +5595,13 @@ function openSettings(){
   ${hint('He introduces the next song, sometimes with a fun fact.','He talks through the WiiM in a short pause between songs, or over the start of the next song on this jukebox’s own speaker. On any other speaker he stays quiet. Keys and the WiiM are in the Connections tab.')}
   <div class="btnRow"><button class="btn primary" id="djPrev">▶ Preview DJ Griff</button></div>
   <div class="note" id="djStat" style="min-height:0"></div>
+ </div>
+ <div class="field"><span class="lab">🍺 Sponsor ad</span>
+  ${tg('fAd','Play the Blackrocks Brewery ad between songs',S.ad!==false)}
+  <label class="slab" for="fAdEvery">How often</label>
+  <select id="fAdEvery">${[3,5,10,15,20,30].map(v=>`<option value="${v}" ${v===adEvery()?'selected':''}>About every ${v} songs</option>`).join('')}</select>
+  ${hint('31 seconds, with orange and white lights, the mirrorball and the orb.','It waits for a song to end on its own, and Skip ends it. DJ Griff stays quiet in that gap. It never plays by itself in Christmas Mode, Yacht Mode, All Too Well or the Fitzgerald memorial. Works with DJ Griff off too.')}
+  <div class="btnRow"><button class="btn" id="adPlay">▶ Play the ad now</button></div>
  </div>
  <div class="field"><span class="lab">Personality</span>
   <select id="fDjTone">${DJ_TONES.map(([v,n,d])=>`<option value="${v}" ${v===djTone()?'selected':''}>${n} · ${d}</option>`).join('')}</select>
@@ -5691,6 +5805,9 @@ function openSettings(){
  djxProfile().then(djxShow);djxHotNote();
  $('#fDjTone').onchange=e=>{S.djTone=e.target.value;saveS();djDrop(DJ.prep);DJ.prep=null;DJ.lines=[]};
  $('#djPrev').onclick=()=>djPreview();
+ $('#fAd').onchange=e=>{S.ad=e.target.checked;saveS()};
+ $('#fAdEvery').onchange=e=>{S.adEvery=+e.target.value;saveS()};
+ $('#adPlay').onclick=()=>adNow();
  $('#fAsst').onchange=e=>{S.asst=e.target.checked;saveS();asBtnSync();hostSync()};
  $('#fAsSpeak').onchange=e=>{S.asSpeak=e.target.checked;saveS()};
  $('#fHey').onchange=e=>{S.hey=e.target.checked;saveS();if(S.hey)wakeStart();else wakeStop();wakeRender()};
@@ -7641,6 +7758,7 @@ async function hueOnLights(){
  catch(e){hueErr(e);return new Set()}
 }
 async function hueMood(){
+ if(AD.lit)return;   // the sponsor ad has the lights
  const t=P.current||(xmLook()?{id:'xmas-tab',name:'Christmas'}:null),real=P.current;
  if(!t){hueGroup({effect:'none',ct:370,bri:Math.round(hueB()*.6),transitiontime:20});return}
  const st=t.radio&&S.radio&&STATIONS.find(x=>x.name===t.radio);
@@ -7648,7 +7766,7 @@ async function hueMood(){
  if(pal.fail||(!pal.gray&&!pal.cols.length))pal={cols:['#ff2bd6','#22e4ff'].map(c=>({rgb:cssRgb(c),w:1})),fallback:true};
  if(real!==P.current)return;
  const onIds=await hueOnLights();
- if(real!==P.current)return;
+ if(real!==P.current||AD.lit)return;
  const lights=HUE.lights.filter(L=>onIds.has(L.id));
  HUE.last={song:t.name,gray:!!pal.gray,fallback:!!pal.fallback,colors:(pal.cols||[]).map(c=>({rgb:c.rgb,share:c.w})),lights:[]};
  renderLightSwatch();
@@ -7680,7 +7798,7 @@ function renderLightSwatch(){
  el.innerHTML=`<span>${L.gray?'Black-and-white cover, so warm white':L.fallback?"Couldn't read the album art, so GriffTunes colors":'Now on the lights'}<small>${esc(L.song||'')}</small></span><div class="swBar">${sw}</div>`;
 }
 function hueApply(){
- if(!hueOn()||S.hueMode==='off')return;
+ if(!hueOn()||S.hueMode==='off'||AD.lit)return;
  if(EF.open){efzHue(true);return}   // the memorial keeps its storm blue until it closes
  const B=HUE.dim?Math.max(10,Math.round(hueB()*.22)):hueB();
  if(S.hueMode==='party')hueGroup({effect:'colorloop',sat:254,bri:B,transitiontime:10});
@@ -7701,14 +7819,14 @@ async function lightsAuto(){
 }
 function hueTrack(){if(hueOn()&&S.hueMode==='auto'&&!EF.open)hueMood()}
 function hueFlash(kind){
- if(!hueOn()||!S.hueFx||S.hueMode==='off')return;
+ if(!hueOn()||!S.hueFx||S.hueMode==='off'||AD.lit)return;
  HUE.q=HUE.q.filter(c=>!c.mood);
  hueGroup(kind==='now'?{effect:'none',bri:254,transitiontime:1}:{effect:'none',xy:rgbToXy(255,196,40),bri:254,transitiontime:1});
  clearTimeout(HUE.flashT);HUE.flashT=setTimeout(hueApply,kind==='now'?800:1100);
 }
 function hueSaver(on){
  if(!hueOn()||!S.hueSaver||S.hueMode==='off')return;
- HUE.dim=on;
+ HUE.dim=on;if(AD.lit)return;
  if(on)hueGroup({bri:Math.max(10,Math.round(hueB()*.22)),transitiontime:40});else hueApply();
 }
 const isPlug=L=>!!L&&(/plug/i.test(L.type||'')||/plug/i.test(L.productname||'')||/plug/i.test(L.archetype||'')||((L.config||{}).archetype==='plug'));
@@ -7770,7 +7888,7 @@ $('#lsettings').onclick=()=>{closeModal($('#lightsModal'));openSettings();setTab
 /* ---------- 🪩 Mirrorball (a Hue smart plug) ----------
    Found by name ("Mirrorball" / "Mirror ball" / "Disco ball"), or picked in Settings → Lights. The 🪩 button in the top bar
    and on the couch remote switch it. Christmas Mode, the Edmund Fitzgerald memorial and Yacht Mode turn it on; when the
-   last of them ends it goes off (even if it was switched on by hand before). Nothing else turns it off. */
+   last of them ends it goes off (even if it was switched on by hand before). The sponsor ad borrows it for its 31 seconds. Nothing else turns it off. */
 const MB={on:null,party:null};
 const mbReady=()=>hueOn()&&!!S.mbPlug;
 function mbFind(ls){

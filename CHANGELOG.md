@@ -2,6 +2,15 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.68 — December 21, 2026
+
+- **A word from our sponsor:** the Blackrocks Brewery radio ad plays between songs, about every 10 songs (Settings → DJ Griff → Sponsor ad).
+  - **When:** it waits for a song to end on its own. Paid songs keep their place in line, Skip ends the ad, and DJ Griff stays quiet in that gap. It never plays by itself in Christmas Mode, Yacht Mode, All Too Well or the Fitzgerald memorial.
+  - **On screen:** the glowing orb in orange and white, moving with the ad's voice, the words as they're said, and the Blackrocks logo beside it (under it on the screensaver).
+  - **Lights:** the Hue lights trade orange and white, dim for "Open 'till empty," then go back to the music. Lights that are off stay off.
+  - **Mirrorball:** on for the ad, then off. If it was already on, it stays on.
+  - **Settings:** on/off, how often, and ▶ Play the ad now (it pauses the song and picks it back up).
+
 ## 1.67.2 — December 21, 2026
 
 - **A proper NEW sticker on the This Week tab:** a red starburst with a white edge in place of the small blue emoji. It's bigger, reads on any album color and gives a little wiggle every few seconds.

@@ -66,7 +66,7 @@ If the repo name or account changes, the address changes too, and the Spotify Re
 - API keys stay on the jukebox only, never in the repo.
 - No personal yearbook photos in the public repo.
 - The Couch Remote QR code and owner link stay private.
-- GriffTunes never turns the Hue lights off automatically. The one exception: the mirrorball turns off when a party mode ends.
+- GriffTunes never turns the Hue lights off automatically. The exceptions: the mirrorball turns off when a party mode ends, and after the sponsor ad if the ad turned it on.
 
 ## Monthly backups (Mac mini)
 
