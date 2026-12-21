@@ -341,7 +341,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.63';
+const CAR_VERSION='1.64';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -556,23 +556,41 @@ async function phoneDevice(){
  const saved=st.get('devName','');
  return d.find(x=>x.type==='Smartphone'&&x.is_active)||d.find(x=>x.name===saved&&x.type==='Smartphone')||d.find(x=>x.type==='Smartphone')||null;
 }
+// Spotify drops a sleeping phone from its device list, but sometimes still reaches it. So before asking Josh to open Spotify,
+// send the music straight to the phone used last time and check that it really started (1.64).
+const WAKE={back:false};
+async function wakeSaved(list,i,ctx){
+ const id=st.get('devId','');if(!id)return null;
+ try{
+  const cur=await api('/me/player',{now:true});if(cur&&cur.is_playing)return null;   // playing somewhere else: leave that to the usual question
+  await api(`/me/player/shuffle?state=false&device_id=${id}`,{method:'PUT',now:true}).catch(()=>{});
+  await api(`/me/player/play?device_id=${id}`,{method:'PUT',now:true,body:ctx?{context_uri:ctx,offset:{uri:list[i].uri}}:{uris:list.slice(i,i+200).map(t=>t.uri),offset:{position:0}}});
+  for(let k=0;k<2;k++){await sleep(900);const p=await api('/me/player',{now:true});if(p&&p.is_playing&&p.device&&p.device.id===id)return{id,name:p.device.name,type:p.device.type,started:true}}
+ }catch(e){}
+ return null;
+}
 // list: tracks to play in order, starting at index i. from: what's playing, for the Now Playing screen.
 async function playList(list,i,from,skipCheck,ctx){
  list=list.filter(t=>t&&t.uri&&!t.np);if(!list.length){toast('Nothing playable there','warn');return false}
  i=Math.max(0,Math.min(i||0,list.length-1));
- let dev;try{dev=await phoneDevice()}catch(e){toast(e.message,'warn');return false}
+ let dev;try{dev=await phoneDevice();
+  // just back from the Spotify app: it can take a few seconds to show up, so keep looking before asking again
+  if(!dev&&WAKE.back){toast('Waiting for Spotify…');for(let k=0;k<6&&!dev;k++){await sleep(1000);dev=await phoneDevice()}}
+ }catch(e){toast(e.message,'warn');return false}finally{WAKE.back=false}
+ if(!dev)dev=await wakeSaved(list,i,ctx);
  if(!dev){
   NOW.pending=()=>playList(list,i,from,skipCheck,ctx);
   const a=await ask('Open Spotify first','GriffTunes plays your music through the Spotify app on this phone. Open Spotify, then come back here and the music will start.',[{t:'Open Spotify',href:'spotify://'},{t:'Not now'}]);
   if(a!==0)NOW.pending=null;return false;
  }
- NOW.pending=null;st.set('devName',dev.name);
- if(!skipCheck){try{const cur=await api('/me/player');
+ NOW.pending=null;st.set('devName',dev.name);st.set('devId',dev.id);
+ if(!skipCheck&&!dev.started){try{const cur=await api('/me/player');
   if(cur&&cur.is_playing&&cur.device&&cur.device.id!==dev.id){const a=await ask('Music is playing somewhere else',`Spotify is playing on ${cur.device.name}${cur.item?` (${cur.item.name})`:''}. Starting here stops it there.`,[{t:'Play in the car'},{t:'Cancel'}]);if(a!==0)return false}}catch(e){}}
  try{
+  if(!dev.started){
   await api(`/me/player/shuffle?state=false&device_id=${dev.id}`,{method:'PUT',now:true}).catch(()=>{});
   // a playlist plays as itself (any length); everything else is handed over as a list of up to 200 songs
-  await api(`/me/player/play?device_id=${dev.id}`,{method:'PUT',now:true,body:ctx?{context_uri:ctx,offset:{uri:list[i].uri}}:{uris:list.slice(i,i+200).map(t=>t.uri),offset:{position:0}}});
+  await api(`/me/player/play?device_id=${dev.id}`,{method:'PUT',now:true,body:ctx?{context_uri:ctx,offset:{uri:list[i].uri}}:{uris:list.slice(i,i+200).map(t=>t.uri),offset:{position:0}}});}
   api(`/me/player/repeat?state=off&device_id=${dev.id}`,{method:'PUT',now:true}).catch(()=>{});
  }catch(e){
   if(e.status===404){NOW.pending=()=>playList(list,i,from,true,ctx);const a=await ask('Spotify is asleep','Open the Spotify app on this phone for a moment, then come back here.',[{t:'Open Spotify',href:'spotify://'},{t:'Not now'}]);if(a!==0)NOW.pending=null;return false}
@@ -583,7 +601,7 @@ async function playList(list,i,from,skipCheck,ctx){
  return true;
 }
 // coming back from the Spotify app: start what was waiting
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(NOW.pending){const f=NOW.pending;NOW.pending=null;setTimeout(f,700)}pollSoon(300)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(NOW.pending){const f=NOW.pending;NOW.pending=null;WAKE.back=true;setTimeout(f,700)}pollSoon(300)});
 let pollT=null;
 function pollSoon(ms){clearTimeout(pollT);pollT=setTimeout(poll,ms)}
 async function poll(){

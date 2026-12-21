@@ -2,6 +2,12 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.64 — December 21, 2026 (GriffTunes Car; the jukebox stays on 1.62)
+
+- **"Open Spotify first" should come up less.** When Spotify's device list doesn't show this phone, GriffTunes Car now tries the phone it used last time and checks that the music really started before it asks. An iPhone doesn't let a web page start Spotify by itself, so the question still comes up when Spotify is fully closed.
+- **No second "Open Spotify first" after opening Spotify.** Coming back, it keeps looking for the phone for about 6 seconds instead of asking again right away.
+- Tested headless with a fake Spotify. Whether a sleeping Spotify answers has to be seen on the real phone.
+
 ## 1.63 — December 21, 2026 (GriffTunes Car; the jukebox stays on 1.62)
 
 - **The Alpine is GriffTunes Car's radio.** The Radio tab's station tiles are replaced by the jukebox's Alpine 7280 faceplate, with all 18 stations on the same presets and bands (FM1–FM3).
