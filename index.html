@@ -695,6 +695,44 @@ html.efzOn #toasts{z-index:99}
 .apStrip{display:flex;gap:2.1cqw;align-items:center;font:600 1.3cqw/1 'Arial Narrow','Outfit',sans-serif;color:#cfcfcf;letter-spacing:-.01em;white-space:nowrap}
 .apDolby{border:.1cqw solid #cfcfcf;padding:.12cqw .35cqw;font-size:.75cqw;letter-spacing:.06em}
 /* compact radio in the Now Playing card */
+/* the couch remote: the car's upright Alpine in Now Playing (1.71) */
+/* upright: the same parts, stacked for a thumb */
+#alpRm .alpUp{margin:10px 0 4px!important;width:auto;margin:2px 10px 0;aspect-ratio:auto;border-radius:16px;padding:12px;overflow:hidden}
+#alpRm .alpUp .upIn{position:relative;display:grid;gap:10px}
+#alpRm .upHead{display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+#alpRm .upHead .apLogo{width:116px;height:21px}
+#alpRm .upHead .apStrip{gap:12px;font-size:12px}#alpRm .upHead .apDolby{font-size:9px;padding:2px 5px;border-width:1px}
+#alpRm .alpUp .apLcdF{padding:6px;border-radius:9px}
+#alpRm .alpUp .apLcd{position:relative;height:33cqw;max-height:150px;border-radius:6px}
+#alpRm .alpUp .apFreq{font-size:min(15cqw,64px);top:19%}#alpRm .alpUp .apName{font-size:min(6.9cqw,30px);bottom:9%}#alpRm .alpUp .apBand{font-size:min(5.4cqw,24px);top:32%}
+#alpRm .alpUp .apInd,#alpRm .alpUp .apMhz{font-size:12px}
+#alpRm .upPre{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#alpRm .alpUp .apPre{position:relative;height:66px;border-radius:7px;padding:0}
+#alpRm .alpUp .apPre .n{right:9px;top:7px;font-size:17px}
+#alpRm .alpUp .apPre .s{left:9px;right:6px;bottom:8px;font-size:17px}#alpRm .alpUp .apPre .s.long{font-size:15px}#alpRm .alpUp .apPre .s.two{font-size:15px}
+#alpRm .alpUp .apPre .f{display:none}
+#alpRm .alpUp .apPre.on::after{left:9px;top:9px;width:9px;height:9px}
+#alpRm .upCtl{display:grid;grid-template-columns:112px 1fr 1fr;grid-template-rows:54px 54px;gap:9px}
+#alpRm .upKnob{grid-row:1/3;display:flex;flex-direction:column;align-items:center;justify-content:space-between}#alpRm .upKnob small{font:700 12px/1 'Outfit',sans-serif;color:#8dff9e}
+#alpRm .upCtl .apKnob{position:relative;width:98px;height:98px}
+#alpRm .upCtl .apKnob::after{inset:7px}#alpRm .upCtl .apKnob i{inset:19px}#alpRm .upCtl .apKnob i::after{width:4px;height:20px;margin-left:-2px}
+#alpRm .upCtl .apBtn{position:relative;border-radius:7px;font-size:16px;gap:2px;flex-direction:row;gap:9px}
+#alpRm .upCtl .apBtn em{font:300 27px/1 'Outfit',sans-serif;font-style:normal}
+#alpRm .upCtl [data-alp=band]{grid-column:2/4}
+#alpRm .apPre.pend{animation:apBlink2 .5s steps(2) infinite}@keyframes apBlink2{50%{filter:brightness(1.35)}}
+#alpRm .apKnob{cursor:pointer;touch-action:manipulation;--v:100}#alpRm .apKnob i{transform:none}#alpRm .apKnob:active{filter:brightness(1.25)}
+#alpRm .alpUnit:not(.play) .apKnob{background:rgba(53,255,96,.22);box-shadow:none}
+#alpRm .alpUnit.off .apName .l{opacity:.75}
+/* Josh DJ and This Week: two lit buttons below the faceplate */
+#alpRm .alpSrc{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 10px 0}
+#alpRm .alpSrc button{position:relative;min-height:58px;padding:8px 12px;border-radius:10px;text-align:left;background:linear-gradient(180deg,#2b2b2b,#111 60%,#0b0b0b);box-shadow:0 2px 4px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px var(--c),0 0 14px var(--g);min-width:0}
+#alpRm .alpSrc button[data-dj]{--c:rgba(79,209,255,.6);--g:rgba(79,209,255,.22);--t:#7fdcff}#alpRm .alpSrc button[data-cw]{--c:rgba(255,190,70,.6);--g:rgba(255,190,70,.22);--t:#ffcf6b}
+#alpRm .alpSrc b{display:block;font:800 17px/1.15 Outfit,system-ui,sans-serif;color:var(--t)}
+#alpRm .alpSrc small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#alpRm .alpSrc button.on{background:linear-gradient(180deg,#fff,var(--t));box-shadow:0 0 0 1px #fff,0 0 22px var(--c)}
+#alpRm .alpSrc button.on b,#alpRm .alpSrc button.on small{color:#111}
+#alpRm .alpNote{margin-top:12px}
+#alpRm{display:none}#alpRm .alpSrc{padding:10px 0 0}#alpRm .alpUp{padding:10px}#alpRm .upCtl{grid-template-columns:100px 1fr 1fr}#alpRm .upCtl .apKnob{width:88px;height:88px}
 #alpMini{display:none;margin:10px 0 6px;cursor:pointer;container-type:inline-size;position:relative;height:84px;border-radius:12px;padding:6px;background:#0b0b0b;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px #262626}
 #alpMini .apLcd{position:absolute;inset:6px;border-radius:7px}
 #alpMini .apFreq{font-size:13.5cqw;right:28%;top:auto;bottom:16%}
@@ -1776,7 +1814,7 @@ html.remote .modesBtn{height:44px;padding:0 14px 0 10px;font-size:12px}
      <div class="rTop"><span class="onAir" id="onAir">ON AIR</span><span class="rName" id="rName"></span><span class="rFm" id="rFm"></span></div>
      <div class="dial" id="dial"><div class="band" id="band"></div><div class="needle"></div><div class="glass"></div></div>
     </div>
-    <div id="alpMini" role="button" aria-label="Change the radio station"></div>
+    <div id="alpMini" role="button" aria-label="Change the radio station"></div><div id="alpRm"></div>
     <div class="prog"><i id="progFill"></i></div>
     <div class="times"><span id="tCur">0:00</span><button class="devChip" id="devChip" style="display:none"></button><span id="tDur">0:00</span></div>
     <div class="ctrls">
@@ -5525,7 +5563,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.70.2';
+const GT_VERSION='1.71';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -7481,9 +7519,9 @@ function renderRadio(){
  // The dial shows only while the radio is what's playing (or nothing is). During a picked song it hides; the lit
  // radio button means the station comes back after the picks, and tapping it brings the dial back to switch now.
  const c=P.current,dialOn=!!S.radio&&(!c||!!c.radio||(RADIO.peek!=null&&RADIO.peek===c.id));
- np.classList.toggle('radioOn',dialOn);$('#radio').style.display=dialOn&&!alpOn()?'':'none';{const m=$('#alpMini');if(m)m.style.display=dialOn&&alpOn()?'block':'none'}
+ np.classList.toggle('radioOn',dialOn);$('#radio').style.display=dialOn&&!alpOn()&&!REMOTE?'':'none';if(REMOTE){const u=$('#alpRm');if(u){u.style.display=dialOn?'block':'none';if(dialOn)rmAlpPaint()}}{const m=$('#alpMini');if(m)m.style.display=dialOn&&alpOn()?'block':'none'}
  try{twNpRate()}catch(e){}
- $('#radioBtn').classList.toggle('on',!!S.radio);   // lit for every station, This Week and Josh DJ too (1.70.2), so it matches the dial{const b=$('#djBtn');if(b)b.classList.toggle('on',djxLive())}
+ $('#radioBtn').classList.toggle('on',!!S.radio);{const b=$('#djBtn');if(b)b.classList.toggle('on',djxLive())}   // RADIO is lit for every station, This Week and Josh DJ too (1.70.2)
  const cs=stationById(S.station),ix=STATIONS.indexOf(cs),i=Math.max(0,ix);
  $('#rName').textContent=cs.kind==='dj'&&c&&c.djSet?'Josh DJ · '+c.djSet.name:cs.name;$('#rFm').textContent='FM '+cs.fm;
  $$('#band .st').forEach((el,k)=>el.classList.toggle('on',k===ix));
@@ -7666,6 +7704,76 @@ async function alpTune(id){
  if(!S.radio){S.radio=true;saveS();renderQueue();toast(`Radio on · ${st.name} · FM ${st.fm}`)}
  alpPresets();
  await tune(idx);
+}
+/* ---------- Couch remote: the Alpine, upright, like GriffTunes Car (1.71) ----------
+   Same LCD, presets and SEEK / BAND as the car's Radio tab, but every station change goes to the jukebox. SEEK rolls through
+   the frequencies and the station you stop on starts after ALP_LAND, so tapping through several doesn't restart the radio each time. */
+const RA={band:null,seen:'',pend:null,roll:null,landT:null,seq:0,msg:null,msgT:null,rdsAt:0,built:false};
+const RA_LAND=1500;
+function rmAlpBuild(){
+ const u=$('#alpRm');if(!u||RA.built)return;RA.built=true;
+ u.innerHTML=`<div class="alpUnit alpUp"><div class="upIn">
+  <div class="upHead"><svg class="apLogo" viewBox="100 125 2094 380" preserveAspectRatio="xMinYMid meet" aria-label="Alpine"><path d="${ALP_LOGO}"/></svg><div class="apStrip"><span>BI-LEVEL</span><span class="apDolby">DOLBY SYSTEM</span><span>7280</span></div></div>
+  <div class="apLcdF"><div class="apLcd">${alpLcdHTML()}</div></div>
+  <div class="upPre">${[0,1,2,3,4,5].map(i=>`<button class="apPre" data-pre="${i}"><span class="n">${i+1}</span><span class="s"></span></button>`).join('')}</div>
+  <div class="upCtl"><div class="upKnob"><button class="apKnob" data-alp="knob" aria-label="Play or pause"><i></i></button><small>Play / pause</small></div><button class="apBtn edge" data-alp="dn" aria-label="Seek down"><em>&lt;</em>SEEK</button><button class="apBtn edge" data-alp="up" aria-label="Seek up">SEEK<em>&gt;</em></button><button class="apBtn edge" data-alp="band" aria-label="Show the next six stations">BAND</button></div>
+ </div></div><div class="alpSrc"><button data-dj><b>Josh DJ</b><small></small></button><button data-cw><b>This Week</b><small></small></button></div>`;
+ u.addEventListener('click',rmAlpClick);
+ setInterval(()=>{if(u.style.display==='block'&&!document.hidden&&!RA.msg&&RA.roll==null)rmAlpPaint()},220);
+}
+function rmAlpPaint(){
+ const u=$('#alpRm');if(!u)return;rmAlpBuild();
+ const on=!!S.radio,cur=on?stationById(S.station):null,stn=RA.pend,c=P.current;
+ const key=stn||(cur?cur.id:'off');
+ if(RA.band==null||RA.seen!==key){RA.seen=key;const id=stn||(cur&&ALP_BANDS.some(b=>b.includes(cur.id))?cur.id:null);if(id||RA.band==null)RA.band=alpBandOf(id||'60s')}
+ const show=stn?stationById(stn):cur;
+ let name=RA.msg||(show?(ALP_NAMES[show.id]||alpTxt(show.name)):'PICK 1 TO 6');
+ if(!RA.msg&&!stn&&on&&c&&c.radio){
+  const t=alpTxt(`${c.name} - ${String(c.artist||'').split(',')[0]}`),sp=' '.repeat(ALP_NW),full=sp+t+sp,steps=full.length-ALP_NW;
+  const k=((Date.now()-RA.rdsAt)/1000)%(4+steps/4.5);if(k>4){const o=Math.floor((k-4)*4.5);name=full.slice(o,o+ALP_NW)}
+ }
+ const freq=RA.roll!=null?RA.roll:show?show.fm:null,lit=!!show;
+ const U=u.querySelector('.alpUnit');U.classList.toggle('off',!lit);U.classList.toggle('play',!!c&&!P.paused);
+ alpSeg(U.querySelector('.apFreq'),freq!=null?alpFm(freq):'!!!!!','888.8');
+ alpSeg(U.querySelector('.apName'),alpPad(name,ALP_NW),'~'.repeat(ALP_NW));
+ alpSeg(U.querySelector('.apBand'),'FM'+(RA.band+1),'~~~');
+ const ind={seek:!!stn||RA.roll!=null,st:lit,dx:true,mono:false,loud:false};
+ U.querySelectorAll('.apInd').forEach(el=>{const k=el.dataset.ind;el.classList.toggle('on',!!ind[k]);el.classList.toggle('blink',k==='seek')});
+ U.querySelectorAll('.apPre').forEach((b,i)=>{const id=ALP_BANDS[RA.band][i],x=stationById(id);
+  if(b.dataset.id!==id){b.dataset.id=id;const e=b.querySelector('.s');e.textContent=x.name;const two=/ /.test(x.name)&&x.name.length>8;e.classList.toggle('two',two);e.classList.toggle('long',!two&&x.name.length>8);b.setAttribute('aria-label',`Play ${x.name} (FM ${x.fm})`)}
+  b.classList.toggle('on',stn?stn===id:on&&S.station===id);b.classList.toggle('pend',stn===id)});
+ const d=u.querySelector('[data-dj]'),w=u.querySelector('[data-cw]'),dOn=!stn&&on&&S.station==='dj',wOn=!stn&&on&&S.station==='weekly';
+ d.classList.toggle('on',dOn);w.classList.toggle('on',wOn);
+ const ds=dOn?'Playing now':'Your music in sets',ws=wOn?'Playing now':'New songs every Monday';
+ if(d.lastChild.textContent!==ds)d.lastChild.textContent=ds;if(w.lastChild.textContent!==ws)w.lastChild.textContent=ws;
+}
+function rmAlpMsg(m,ms=1400){RA.msg=m;clearTimeout(RA.msgT);RA.msgT=setTimeout(()=>{RA.msg=null;rmAlpPaint()},ms);rmAlpPaint()}
+async function rmAlpRoll(to,n){
+ const q=++RA.seq,from=+(RA.roll!=null?RA.roll:S.radio?stationById(S.station).fm:88.1),end=+stationById(to).fm;
+ for(let k=1;k<=n;k++){RA.roll=(from+(end-from)*k/n).toFixed(1);rmAlpPaint();await sleep(38);if(q!==RA.seq)return false}
+ RA.roll=null;return true;
+}
+async function rmAlpTune(id){
+ clearTimeout(RA.landT);const rolled=RA.pend===id&&RA.roll==null;RA.pend=null;
+ if(!rolled)await rmAlpRoll(id,12);
+ RA.rdsAt=Date.now();await tune(STATIONS.indexOf(stationById(id)));rmAlpPaint();
+}
+function rmAlpSeek(d){
+ clearTimeout(RA.landT);
+ const cur=RA.pend||(S.radio&&STATIONS.some(x=>x.id===S.station)?S.station:null);
+ const i=cur?STATIONS.indexOf(stationById(cur)):d>0?-1:0,st=STATIONS[(i+d+STATIONS.length)%STATIONS.length];
+ RA.pend=st.id;rmAlpRoll(st.id,8);RA.landT=setTimeout(()=>rmAlpTune(st.id),RA_LAND);
+}
+function rmAlpClick(e){
+ const own=()=>{if(RM.owner)return true;rmAlpMsg('ASK THE OWNER');return false};
+ if(e.target.closest('[data-dj]')){if(!own())return;clearTimeout(RA.landT);RA.pend=null;djxTap();rmAlpMsg('JOSH DJ');return}
+ if(e.target.closest('[data-cw]')){if(!own())return;clearTimeout(RA.landT);RA.pend=null;if(S.radio&&S.station==='weekly'){rmAlpMsg('THIS WEEK');return}sfx('tick');weekStart(0);rmAlpMsg('THIS WEEK');return}
+ const p=e.target.closest('.apPre');if(p){rmAlpTune(p.dataset.id);return}
+ const b=e.target.closest('[data-alp]');if(!b)return;const a=b.dataset.alp;
+ if(a==='band'){RA.band=(RA.band+1)%ALP_BANDS.length;sfx('tick');rmAlpPaint()}
+ else if(a==='up')rmAlpSeek(1);
+ else if(a==='dn')rmAlpSeek(-1);
+ else if(a==='knob'){if(!P.current){rmAlpMsg('PICK 1 TO 6');return}if(!own())return;const was=!P.paused;togglePlay();rmAlpMsg(was?'PAUSE':'PLAY')}
 }
 function alpStep(d){const i=STATIONS.indexOf(stationById(S.station));alpTune(STATIONS[(i+d+STATIONS.length)%STATIONS.length].id)}
 function alpPowerOff(){
