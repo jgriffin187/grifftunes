@@ -1,0 +1,259 @@
+{
+ "week": "2026-12-21",
+ "title": "GriffTunes Weekly · Dec 21",
+ "made": "2026-12-21T03:41:04+00:00",
+ "by": "Claude",
+ "note": "Barroom and Texas country, late-90s New York rap, turn-of-the-2000s guitar pop and a couple of big 80s choruses.",
+ "songs": [
+  {
+   "id": "767hNt8JatQqBsJYdZWjAO",
+   "name": "Sounds Like Something I’d Do",
+   "artist": "Drake Milligan",
+   "album": "Dallas/Fort Worth",
+   "duration": 146778,
+   "img": "",
+   "newArtist": true,
+   "why": "Fast 2022 Texas honky-tonk with fiddle, twang and a big two-step beat, in Jon Pardi territory"
+  },
+  {
+   "id": "53z0hOqr2yeSj3ZqCdiYNg",
+   "name": "Crazy for This Girl",
+   "artist": "Evan And Jaron",
+   "album": "evan and jaron",
+   "duration": 202026,
+   "img": "",
+   "newArtist": true,
+   "why": "Twin brothers' bright 2000 acoustic pop-rock hit, from the same shelf as Ryan Cabrera and Howie Day"
+  },
+  {
+   "id": "2H19qMpy1nq08fqC6saMsg",
+   "name": "Renee",
+   "artist": "Lost Boyz",
+   "album": "Legal Drug Money",
+   "duration": 293189,
+   "img": "",
+   "newArtist": true,
+   "why": "A 1996 Queens rap love story over a mellow beat: storytelling hip hop at its most heartfelt"
+  },
+  {
+   "id": "4TYXJkKmsDJRQeN2FfWjYK",
+   "name": "My, Oh My",
+   "artist": "The Wreckers",
+   "album": "Stand Still, Look Pretty",
+   "duration": 210933,
+   "img": "",
+   "newArtist": true,
+   "why": "Michelle Branch and Jessica Harp's 2006 country duo: tight harmonies and a stomping chorus"
+  },
+  {
+   "id": "2Ltm1hcqVSFt0Nh4dD7Z5R",
+   "name": "And We Danced",
+   "artist": "The Hooters",
+   "album": "Nervous Night",
+   "duration": 228106,
+   "img": "",
+   "newArtist": true,
+   "why": "Philadelphia's 1985 rock anthem: mandolin intro, then a huge singalong chorus"
+  },
+  {
+   "id": "2FaZoB6xQohJKWmq8KlYke",
+   "name": "Superthug",
+   "artist": "Noreaga",
+   "album": "N.O.R.E",
+   "duration": 300360,
+   "img": "",
+   "newArtist": true,
+   "why": "A 1998 New York club record built on one of the Neptunes' first big beats"
+  },
+  {
+   "id": "1oJvv6D3TYxJDlVTrtJU7b",
+   "name": "So Help Me Girl",
+   "artist": "Joe Diffie",
+   "album": "Greatest Hits",
+   "duration": 212093,
+   "img": "",
+   "newArtist": false,
+   "why": "Joe Diffie's 1995 love ballad: smooth, sincere and sung with that huge country tenor"
+  },
+  {
+   "id": "6xw8ld1ztoCKifwTN6uGDq",
+   "name": "Black Hole",
+   "artist": "Griff",
+   "album": "Black Hole",
+   "duration": 200523,
+   "img": "",
+   "newArtist": true,
+   "why": "A 2021 British breakup song with a sharp, dramatic pop hook"
+  },
+  {
+   "id": "2R0Yxd6TeRXwEnEgez1ZJZ",
+   "name": "Queen of Memphis",
+   "artist": "Confederate Railroad",
+   "album": "Greatest Hits",
+   "duration": 199693,
+   "img": "",
+   "newArtist": true,
+   "why": "A rowdy 1992 country-rock story song with a riverboat swagger"
+  },
+  {
+   "id": "7zrWPRYubwn8k8Id80LDCv",
+   "name": "Wishing I Was There",
+   "artist": "Natalie Imbruglia",
+   "album": "Left Of The Middle",
+   "duration": 232560,
+   "img": "",
+   "newArtist": false,
+   "why": "The follow-up single to 'Torn': loose, groovy late-90s guitar pop"
+  },
+  {
+   "id": "6sWZn6kTuTrBkbOEQFoB3a",
+   "name": "Watch Out Now",
+   "artist": "The Beatnuts",
+   "album": "A Musical Massacre",
+   "duration": 174800,
+   "img": "",
+   "newArtist": true,
+   "why": "A 1999 Queens party record with the flute loop later echoed on 'Jenny from the Block'"
+  },
+  {
+   "id": "2enprHJA0siL33w7TaN7VH",
+   "name": "Pour Me",
+   "artist": "Trick Pony",
+   "album": "Trick Pony",
+   "duration": 172000,
+   "img": "",
+   "newArtist": true,
+   "why": "A sassy turn-of-the-2000s barroom country debut with a wink in the title"
+  },
+  {
+   "id": "5h6D2ZVKRgwP7n4DpMJlTh",
+   "name": "Now Comes the Night",
+   "artist": "Rob Thomas",
+   "album": "Something to Be",
+   "duration": 293600,
+   "img": "",
+   "newArtist": false,
+   "why": "The hushed piano ballad that closes Rob Thomas's 2005 solo debut"
+  },
+  {
+   "id": "09huOVRryZNV2deKFZLJDC",
+   "name": "Waiting for a Star to Fall",
+   "artist": "Boy Meets Girl",
+   "album": "Reel Life (Expanded Edition)",
+   "duration": 270720,
+   "img": "",
+   "newArtist": true,
+   "why": "A soaring 1988 pop hit from the duo who wrote Whitney Houston's 'How Will I Know'"
+  },
+  {
+   "id": "5stZnlPMYz3Ba8Hbo3ajlP",
+   "name": "X",
+   "artist": "Xzibit",
+   "album": "Restless",
+   "duration": 255640,
+   "img": "",
+   "newArtist": true,
+   "why": "A hard-knocking 2000 West Coast single co-produced by Dr. Dre"
+  },
+  {
+   "id": "1Hy3tvcg6l5o4codLnOC8f",
+   "name": "A Lot of Things Different",
+   "artist": "Kenny Chesney",
+   "album": "No Shoes, No Shirt, No Problems",
+   "duration": 283866,
+   "img": "",
+   "newArtist": false,
+   "why": "A slow, reflective 2002 ballad about regrets, co-written by Bill Anderson and Dean Dillon"
+  },
+  {
+   "id": "6twjuBZfRJIZnoHrghzWLk",
+   "name": "Blame Brett",
+   "artist": "The Beaches",
+   "album": "Blame My Ex",
+   "duration": 177003,
+   "img": "",
+   "newArtist": true,
+   "why": "A funny, fired-up 2023 breakup anthem from a Toronto rock band"
+  },
+  {
+   "id": "15il7VPhzd8mljbzQLbZkr",
+   "name": "Jukebox Junkie",
+   "artist": "Ken Mellons",
+   "album": "Ken Mellons",
+   "duration": 163626,
+   "img": "",
+   "newArtist": true,
+   "why": "A 1994 honky-tonk shuffle about a man who can't leave the jukebox alone"
+  },
+  {
+   "id": "2dwhMQsFeHr2S787WxqAqW",
+   "name": "You Sang To Me",
+   "artist": "Marc Anthony",
+   "album": "Marc Anthony",
+   "duration": 347106,
+   "img": "",
+   "newArtist": true,
+   "why": "A sweeping Latin-pop love song from the turn of the millennium"
+  },
+  {
+   "id": "6dEvc3jPfF0Xt6g2IeVaCo",
+   "name": "Rebecca Lynn",
+   "artist": "Bryan White",
+   "album": "Bryan White",
+   "duration": 238200,
+   "img": "",
+   "newArtist": false,
+   "why": "A sweet mid-90s number one that follows a childhood romance all the way to the altar"
+  },
+  {
+   "id": "09WxJCWFMWAxTHBLLelpDS",
+   "name": "Woo Hah!! Got You All in Check",
+   "artist": "Busta Rhymes",
+   "album": "The Coming",
+   "duration": 271973,
+   "img": "",
+   "newArtist": false,
+   "why": "Busta's wild 1996 solo debut single: pure energy over a stripped-down New York beat"
+  },
+  {
+   "id": "6GVi77kaRElpQKo81WwhdW",
+   "name": "Tuesday Morning",
+   "artist": "Michelle Branch",
+   "album": "Hotel Paper",
+   "duration": 282733,
+   "img": "",
+   "newArtist": false,
+   "why": "A slow-building song from Michelle Branch's 2003 album: moody guitars and a big finish"
+  },
+  {
+   "id": "1ml4KeOvEgQFazOfZqrlSU",
+   "name": "Sober",
+   "artist": "Hudson Westbrook",
+   "album": "Texas Forever",
+   "duration": 211016,
+   "img": "",
+   "newArtist": true,
+   "why": "A 2025 heartbreak song from a young Texas singer: modern polish with steel guitar underneath"
+  },
+  {
+   "id": "6GskIhdM6TN6EkPgeSjVfW",
+   "name": "Fidelity",
+   "artist": "Regina Spektor",
+   "album": "Begin to Hope (Special Edition)",
+   "duration": 226680,
+   "img": "",
+   "newArtist": true,
+   "why": "A quirky 2006 piano-pop gem with a playful, hiccuping vocal hook"
+  },
+  {
+   "id": "4f41Ez1rlDU0gZ4rhxqL1N",
+   "name": "Tonight and the Rest of My Life",
+   "artist": "Nina Gordon",
+   "album": "Tonight And The Rest Of My Life",
+   "duration": 314533,
+   "img": "",
+   "newArtist": true,
+   "why": "Dreamy, slow-blooming 2000 pop from the former Veruca Salt singer"
+  }
+ ]
+}

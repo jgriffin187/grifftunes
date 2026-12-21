@@ -1,6 +1,12 @@
 {
  "weeks": [
   {
+   "week": "2026-12-21",
+   "title": "GriffTunes Weekly · Dec 21",
+   "file": "weekly/2026-12-21.json",
+   "songs": 25
+  },
+  {
    "week": "2026-12-14",
    "title": "GriffTunes Weekly · Dec 14 (Take 2)",
    "file": "weekly/2026-12-14.json",
