@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
+<title>Record wall (still test)</title>
+<style>html,body{margin:0;height:100%;background:#060606;overflow:hidden;font-family:Outfit,system-ui,sans-serif}
+#c{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100vw,177.778vh);height:max(100vh,56.25vw);opacity:0;transition:opacity 1.6s;cursor:pointer}
+#c.on{opacity:1}@media(max-aspect-ratio:1/1){#c{width:100vw;height:56.25vw}}
+#n{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);padding:10px 20px;border-radius:99px;background:rgba(0,0,0,.72);color:#eee;font-size:17px;white-space:nowrap;transition:opacity 1s;pointer-events:none}</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas><div id="n">Hanging the records…</div>
+<script>
+'use strict';
+/* Record wall, step 1: one still picture. The shop is a 3D render saved twice, as light rather than as a photo:
+     room.webp  = everything with black sleeves (wood, wall, plastic glare)
+     light.webp = the light that falls on the sleeves
+   so a cover drawn as  room + cover × light  gets the same shadows, spotlights and plastic glare as the rest of the shop.
+   Albums come from what the jukebox already keeps in this browser. Nothing is sent anywhere and Spotify's API isn't used. */
+const QUADS=[{"r":0,"k":-4,"q":[[-0.112668,0.088639],[0.019696,0.096129],[0.015933,0.310024],[-0.118218,0.306614]]},{"r":0,"k":-3,"q":[[0.032122,0.097912],[0.158872,0.102866],[0.157897,0.311123],[0.02927,0.310107]]},{"r":0,"k":-2,"q":[[0.175132,0.102953],[0.296879,0.108817],[0.297271,0.313934],[0.173998,0.311847]]},{"r":0,"k":-1,"q":[[0.307366,0.109054],[0.424426,0.114573],[0.426395,0.315929],[0.30797,0.314051]]},{"r":0,"k":0,"q":[[0.438362,0.116626],[0.550608,0.1214],[0.554693,0.317702],[0.440994,0.31641]]},{"r":0,"k":1,"q":[[0.564859,0.121475],[0.672951,0.126224],[0.677896,0.31976],[0.568635,0.31838]]},{"r":0,"k":2,"q":[[0.682467,0.127492],[0.786436,0.133162],[0.792723,0.32215],[0.687485,0.319671]]},{"r":0,"k":3,"q":[[0.798596,0.133359],[0.898749,0.137085],[0.906846,0.323074],[0.805628,0.322479]]},{"r":0,"k":4,"q":[[0.908468,0.138572],[1.005019,0.142557],[1.014268,0.325001],[0.916688,0.32402]]},{"r":1,"k":-4,"q":[[-0.099665,0.386059],[0.031173,0.386841],[0.027653,0.602006],[-0.105182,0.605394]]},{"r":1,"k":-3,"q":[[0.042586,0.387526],[0.168137,0.387005],[0.167312,0.597601],[0.039888,0.602156]]},{"r":1,"k":-2,"q":[[0.181006,0.386482],[0.301723,0.388252],[0.301526,0.595184],[0.179222,0.597234]]},{"r":1,"k":-1,"q":[[0.314454,0.388155],[0.430452,0.387718],[0.433099,0.590541],[0.315703,0.594702]]},{"r":1,"k":0,"q":[[0.442725,0.388201],[0.554282,0.388766],[0.557778,0.587713],[0.444923,0.590704]]},{"r":1,"k":1,"q":[[0.565557,0.388953],[0.672746,0.390307],[0.677717,0.584893],[0.569134,0.586925]]},{"r":1,"k":2,"q":[[0.686371,0.389205],[0.789695,0.390009],[0.795619,0.581467],[0.691183,0.583946]]},{"r":1,"k":3,"q":[[0.7999,0.389976],[0.899369,0.391136],[0.90696,0.578658],[0.806338,0.580643]]},{"r":1,"k":4,"q":[[0.910016,0.391138],[1.005888,0.390911],[1.015293,0.575052],[0.918389,0.578344]]},{"r":2,"k":-4,"q":[[-0.101369,0.677141],[0.028705,0.673185],[0.02473,0.891201],[-0.107341,0.899416]]},{"r":2,"k":-3,"q":[[0.038996,0.672323],[0.164076,0.667611],[0.162831,0.881189],[0.036074,0.890007]]},{"r":2,"k":-2,"q":[[0.177151,0.667751],[0.297134,0.662228],[0.298147,0.871319],[0.176506,0.88081]]},{"r":2,"k":-1,"q":[[0.309849,0.662754],[0.425087,0.657594],[0.427758,0.862452],[0.310926,0.871419]]},{"r":2,"k":0,"q":[[0.44118,0.657252],[0.551947,0.653401],[0.555577,0.854206],[0.443372,0.861679]]},{"r":2,"k":1,"q":[[0.561926,0.653326],[0.668666,0.648399],[0.67413,0.845398],[0.566168,0.853837]]},{"r":2,"k":2,"q":[[0.681808,0.647957],[0.784687,0.644897],[0.790146,0.838264],[0.686186,0.844661]]},{"r":2,"k":3,"q":[[0.792451,0.644752],[0.891623,0.640044],[0.899239,0.829816],[0.799072,0.837779]]},{"r":2,"k":4,"q":[[0.903335,0.640611],[0.99878,0.636244],[1.008372,0.822362],[0.911873,0.829865]]}];
+const $=s=>document.querySelector(s),cv=$('#c'),note=$('#n'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:true});
+const say=(t,ms)=>{note.textContent=t;note.style.opacity=1;clearTimeout(say.t);if(ms)say.t=setTimeout(()=>note.style.opacity=0,ms)};
+const load=(u,x)=>new Promise((res,rej)=>{const i=new Image();if(x)i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>rej(new Error(u));i.src=u});
+const mix=a=>{for(let i=a.length-1;i>0;i--){const k=Math.random()*(i+1)|0;[a[i],a[k]]=[a[k],a[i]]}return a};
+const big=u=>String(u||'').replace(/ab67616d0000(1e02|4851)/,'ab67616d0000b273');
+function uniq(rows){const m=new Map();for(const r of rows){if(!r.img||!/^https:\/\/i\.scdn\.co\/image\//.test(big(r.img)))continue;const k=big(r.img);if(!m.has(k))m.set(k,{img:k,name:r.name||'',artist:r.artist||''})}return[...m.values()]}
+async function djProfile(){
+ const dbs=indexedDB.databases?await indexedDB.databases():[];if(!dbs.some(d=>d.name==='grifftunes-dj'))return null;
+ const d=await new Promise((res,rej)=>{const r=indexedDB.open('grifftunes-dj');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+ try{return await new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get('profile');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}finally{d.close()}
+}
+async function albums(){
+ try{let p=await djProfile();if(p&&p.p)p=p.p;if(p&&Array.isArray(p.t)){const a=uniq(p.t.filter(r=>r[9]&2).map(r=>({name:r[3],artist:r[2],img:r[4]})));if(a.length>=QUADS.length)return{a,from:'your saved albums'}}}catch(e){}
+ try{const c=JSON.parse(localStorage.getItem('car.albums')||'null');if(c&&c.list){const a=uniq(c.list);if(a.length>=QUADS.length)return{a,from:'your saved albums'}}}catch(e){}
+ const ix=await fetch('weekly/index.json').then(r=>r.json()),L=await Promise.all(ix.weeks.map(w=>fetch(w.file).then(r=>r.json()).catch(()=>({songs:[]}))));
+ return{a:uniq(L.flatMap(j=>j.songs).map(s=>({name:s.album,artist:s.artist,img:s.img}))),from:'songs from This Week (your saved albums show on the jukebox)'};
+}
+const VS=`#version 300 es
+in vec2 p;in vec3 t;out vec3 v;out vec2 s;void main(){v=t;s=p;gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0,1);}`;
+const FS=`#version 300 es
+precision highp float;in vec3 v;in vec2 s;out vec4 o;uniform sampler2D room,light,cover,wear;uniform int mode;uniform vec4 w;uniform float seed;
+vec3 L(sampler2D q,vec2 u){return pow(texture(q,u).rgb,vec3(2.6))*1.5;}
+float h(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
+void main(){
+ vec3 A=L(room,s),D=L(light,s)/.8,c;
+ if(mode==0)c=A+D*.22;
+ else{
+  vec2 u=clamp(v.xy/v.z,0.,1.);
+  vec3 k=texture(cover,u,-.6).rgb;k=mix(k/12.92,pow((k+.055)/1.055,vec3(2.4)),step(.04045,k));
+  float g=dot(k,vec3(.2126,.7152,.0722));k=mix(vec3(g),k,.93)*vec3(1.,.985,.95);          // ink that has aged a little
+  k=.022+k*.80;                                                                          // printed black is never quite black
+  vec2 q=u;if(w.z>.5)q.y=1.-q.y;if(w.w>.5)q=q.yx;
+  vec3 e=texture(wear,(q*.996+.002)*.5+w.xy*.5).rgb;
+  k=mix(k,vec3(.60,.55,.46),e.r*.8);k=mix(k,k*.8+.11,e.g*.8);k*=1.-e.b*.30;
+  c=A*.9+D*k;
+ }
+ c*=1.12;vec2 z=s-.5;c*=1.-.42*smoothstep(.32,.80,length(z*vec2(1.,.82)));
+ c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);
+ c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
+ float n=h(gl_FragCoord.xy+seed)+h(gl_FragCoord.xy+seed+71.7)-1.;c+=n*(.006+.012*(1.-c.g));
+ o=vec4(c,1);}`;
+function prog(){const P=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));gl.attachShader(P,x)}gl.linkProgram(P);gl.useProgram(P);return P}
+function tex(img,mip){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+ for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+ if(mip){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(gl.TEXTURE_2D,x.TEXTURE_MAX_ANISOTROPY_EXT,4)}else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);return t}
+// four corners → vertices with perspective-correct texture coordinates, pushed out about a pixel (the light picture trims the edge)
+function quad(q){
+ const[a,b,c,d]=q,X=(p1,p2,p3,p4)=>{const x=(p1[0]-p2[0])*(p3[1]-p4[1])-(p1[1]-p2[1])*(p3[0]-p4[0]),m=p1[0]*p2[1]-p1[1]*p2[0],n=p3[0]*p4[1]-p3[1]*p4[0];return[(m*(p3[0]-p4[0])-(p1[0]-p2[0])*n)/x,(m*(p3[1]-p4[1])-(p1[1]-p2[1])*n)/x]};
+ const Q=q.map(p=>[p[0]*16,p[1]*9]),O=X(Q[0],Q[2],Q[1],Q[3]),r=Q.map(p=>Math.hypot(p[0]-O[0],p[1]-O[1])),W=[0,1,2,3].map(i=>(r[i]+r[(i+2)%4])/r[(i+2)%4]);
+ const uv=[[0,0],[1,0],[1,1],[0,1]],g=.007,V=q.map((p,i)=>{const u=uv[i];return[p[0]+(p[0]-O[0]/16)*g,p[1]+(p[1]-O[1]/9)*g,(u[0]+(u[0]-.5)*g)*W[i],(u[1]+(u[1]-.5)*g)*W[i],W[i]]});
+ return[0,1,2,0,2,3].flatMap(i=>V[i]);
+}
+let P,T={},pool=[],from='',busy=false;
+function draw(items){
+ gl.viewport(0,0,cv.width,cv.height);const U=n=>gl.getUniformLocation(P,n);
+ const put=v=>{gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,v.length/5)};
+ [['room',0],['light',1],['wear',2]].forEach(([n,i])=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,T[n]);gl.uniform1i(U(n),i)});gl.uniform1i(U('cover'),3);gl.uniform1f(U('seed'),Math.random()*50);
+ gl.uniform1i(U('mode'),0);put([0,0,0,0,1, 1,0,1,0,1, 1,1,1,1,1, 0,0,0,0,1, 1,1,1,1,1, 0,1,0,1,1]);
+ gl.uniform1i(U('mode'),1);gl.activeTexture(gl.TEXTURE3);
+ items.forEach((im,i)=>{if(!im)return;const t=tex(im,true),k=(i*7+3)%16;gl.uniform4f(U('w'),k&1,k>>1&1,k>>2&1,k>>3&1);put(quad(QUADS[i].q));gl.deleteTexture(t)});
+}
+async function hang(){
+ if(busy)return;busy=true;
+ try{const list=mix(pool.slice()),out=[];
+  // take covers until the wall is full; one that won't load is skipped
+  while(out.length<QUADS.length&&list.length){const got=await Promise.all(list.splice(0,QUADS.length-out.length).map(a=>load(a.img,true).catch(()=>null)));out.push(...got.filter(Boolean))}
+  draw(out);cv.classList.add('on');say(out.length?`Showing ${from}. Tap for different records.`:"The album covers couldn't load",out.length?6000:0);
+ }finally{busy=false}
+}
+(async()=>{
+ if(!gl){say("This browser can't draw the wall (no WebGL 2)");return}
+ P=prog();gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());for(const[n,s,o]of[['p',2,0],['t',3,8]]){const l=gl.getAttribLocation(P,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,20,o)}
+ const[r,l,w,al]=await Promise.all([load('recordwall/room.webp?v=1'),load('recordwall/light.webp?v=1'),load('recordwall/wear.webp?v=1'),albums()]);
+ T={room:tex(r),light:tex(l),wear:tex(w,true)};pool=al.a;from=al.from;await hang();cv.onclick=hang;
+})().catch(e=>{console.error(e);say("Couldn't build the wall: "+e.message)});
+</script></body></html>
