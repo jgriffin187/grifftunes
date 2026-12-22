@@ -2272,13 +2272,13 @@ async function handleRedirect(){
  try{await tokenReq({grant_type:'authorization_code',code,redirect_uri:REDIRECT,client_id:S.clientId,code_verifier:store.get('pkce','')});S.mode='spotify';saveS();toast('Spotify connected!')}
  catch(e){toast('Spotify login failed: '+e.message,'warn')}
 }
-let refreshing=null,tokWarnAt=0;
+let refreshing=null,tokWarnAt=0,badTok='';   // badTok: a sign-in Spotify turned down (401) before its time was up
 // Spotify hands out a new refresh key every time one is used, so:
 //  · another GriffTunes window may already have refreshed: always check what's saved first
 //  · only one window refreshes at a time (Web Locks)
 //  · a dropped Wi-Fi, a sleeping Chromebox waking up or a Spotify hiccup is NOT a sign-out: keep the keys and try again later
 const savedTok=()=>store.get('sp_tokens',null);
-function adoptSaved(){const t=savedTok();if(t&&t.access&&(!tok||t.exp>tok.exp||t.refresh!==tok.refresh))tok=t;return tok}
+function adoptSaved(){const t=savedTok();if(t&&t.access&&t.access!==badTok&&(!tok||t.exp>tok.exp||t.refresh!==tok.refresh))tok=t;return tok}
 async function refreshTok(){
  const run=async()=>{
   adoptSaved();if(tok&&Date.now()<tok.exp)return tok;
@@ -2361,7 +2361,7 @@ async function api(path,opts={},retry=true){
   const er=new Error("Couldn't reach Spotify");er.status=0;throw er;
  }
  api.netFails=0;
- if(r.status===401&&retry&&tok){tok.exp=0;return api(path,opts,false)}
+ if(r.status===401&&retry&&tok){if('Bearer '+tok.access===auth){badTok=tok.access;tok.exp=0}return api(path,opts,false)}
  if(r.status===429){
   let why='';try{why=((await r.clone().json()).error||{}).reason||''}catch(e){}
   if(why==='QUOTA_EXCEEDED'&&isSearch(path)){
@@ -2579,9 +2579,11 @@ const SPOTIFY={
   const want=title+' '+artist,okCov=COV.test(want)||/instrumental/i.test(want),okLive=LIVE.test(title);
   const isCov=t=>!okCov&&(COV.test(t.name)||/\binstrumental\b/i.test(t.name)||t.artists.some(x=>COV.test(x.name))||/\b(covers?|karaoke|tribute|made famous|piano version)\b|\(instrumental\)/i.test((t.album&&t.album.name)||''));
   const isLive=t=>!okLive&&(LIVE.test(t.name)||/\(live\b|\blive (at|in|from|on)\b|\blive\)|^live( \d{4})?$|\bin concert\b|\bunplugged\b|\(swt live\)/i.test((t.album&&t.album.name)||''));
-  let liveBest=null;
+  let liveBest=null,failed=null;
   for(const q of[`track:"${clean}" artist:"${main}"`,`${clean} ${main}`,`track:"${clean}"`]){
-   const j=await api('/search?type=track&limit=10&q='+encodeURIComponent(q)).catch(e=>{if(e.status===429)throw e;return null});
+   // an error isn't a "no": only a real answer from Spotify may end up saved as "not on Spotify" (a 400/404 is about the title itself)
+   const j=await api('/search?type=track&limit=10&q='+encodeURIComponent(q)).catch(e=>{if(e.status===429)throw e;if(e.status!==400&&e.status!==404)failed=e;return null});
+   if(failed)throw failed;
    const all=((j&&j.tracks&&j.tracks.items)||[]).filter(t=>t&&t.artists&&!isCov(t)),items=all.filter(t=>!isLive(t));
    const byArtist=t=>t.artists.some(x=>{const n=flat(x.name);return n&&a&&(n.includes(a)||a.includes(n))});
    // compare with parentheses stripped on both sides too: the chart's "(If You're Not in It for Love) I'm Outta Here!" is searched as "I'm Outta Here!", but Spotify's name keeps the "(If You're…)" part
@@ -2690,10 +2692,11 @@ const SPOTIFY={
   if(st.kind==='dj')return djxNextSet();
   if(st.kind==='weekly')return twStationTracks();
   if(st.kind==='library'){
-   const first=await api('/me/tracks?limit=1');const total=(first&&first.total)||0;
-   const offs=total>50?[rnd(total-49),rnd(total-49)]:[0];
-   const pages=await Promise.all(offs.map(o=>api(`/me/tracks?limit=50&offset=${o}&market=from_token`).catch(()=>null)));
-   return pages.flatMap(j=>((j&&j.items)||[]).filter(Boolean).map(x=>spT(x.track||x.item))).filter(t=>t&&!unplayable(t));
+   // Liked Songs and saved albums, the same songs as the house mix. A small library that has all been heard starts over.
+   const pool=(await getHouse()).filter(t=>!nope(t)),cur=P.current&&P.current.id;
+   let fresh=pool.filter(t=>!RADIO.recent.has(t.id));
+   if(fresh.length<10){pool.forEach(t=>{if(t.id!==cur)RADIO.recent.delete(t.id)});fresh=pool.filter(t=>!RADIO.recent.has(t.id))}
+   return shuffle([...fresh]).slice(0,50);
   }
   if(st.kind==='artists'){
    if(!this.topArtists){const j=await api('/me/top/artists?limit=30&time_range=medium_term');this.topArtists=((j&&j.items)||[]).filter(Boolean)}
@@ -2740,21 +2743,31 @@ const SPOTIFY={
   const items=pages.flatMap(j=>(j&&j.tracks&&j.tracks.items)||[]).filter(Boolean),known=items.filter(t=>typeof t.popularity!=='number'||t.popularity>=35);
   return dedupeHits((known.length>=5?known:items).map(t=>spT(t)).filter(Boolean));
  },
+ // Josh's own songs: Liked Songs plus every song on his saved albums, from the Josh DJ's profile (no Spotify requests; it's refreshed
+ // once a day, and already leaves out Christmas songs). [] until the profile has been built.
+ async ownSongs(){
+  let p=null;try{p=await djxProfile()}catch(e){}
+  return((p&&p.t)||[]).filter(r=>r&&r[0]&&(r[9]&3)).map(r=>({id:r[0],uri:'spotify:track:'+r[0],name:r[1],artist:r[2],album:r[3],img:r[4]||'',duration:r[5]||0})).filter(t=>!unplayable(t));
+ },
  async housePool(){
-  // Up to ~250 songs sampled from all of your liked songs, not just the 50 most recent
+  const own=await this.ownSongs();if(own.length>=50)return own;
+  // no profile yet: up to ~250 songs sampled from all of your liked songs, not just the 50 most recent
+  const liked=[];let albs=[],err=null;
   try{
    const first=await api('/me/tracks?limit=50'),total=(first&&first.total)||0;
    let items=((first&&first.items)||[]).filter(Boolean);
    if(total>50){
-    const pages=Math.min(4,Math.floor((total-50)/50)+1),offs=new Set();
-    while(offs.size<pages)offs.add(50+Math.floor(Math.random()*Math.max(1,total-50-49)));
+    const span=Math.max(1,total-50-49),pages=Math.min(4,Math.floor((total-50)/50)+1,span),offs=new Set();
+    while(offs.size<pages)offs.add(50+Math.floor(Math.random()*span));
     const more=await pmap([...offs],2,o=>api(`/me/tracks?limit=50&offset=${o}`).catch(()=>null));
     more.forEach(j=>{if(j&&j.items)items=items.concat(j.items.filter(Boolean))});
    }
-   const seen=new Set(),a=items.map(x=>spT(x.track||x.item)).filter(t=>t&&!unplayable(t)&&!seen.has(t.id)&&seen.add(t.id));
-   if(a.length)return a;
-  }catch(e){}
-  try{const j=await api('/me/albums?limit=20');return((j&&j.items)||[]).filter(Boolean).map(x=>x.album||x.item).filter(al=>al&&al.tracks&&al.tracks.items).flatMap(al=>al.tracks.items.map(t=>spT(t,spImg(al.images)))).filter(Boolean)}catch(e){return[]}
+   items.forEach(x=>{const t=spT(x.track||x.item);if(t)liked.push(t)});
+  }catch(e){err=e}
+  try{const j=await api('/me/albums?limit=50');albs=((j&&j.items)||[]).filter(Boolean).map(x=>x.album||x.item).filter(al=>al&&al.tracks&&al.tracks.items).flatMap(al=>al.tracks.items.map(t=>Object.assign(spT(t,spImg(al.images))||{},{album:al.name,albumId:al.id})))}catch(e){err=e}
+  const seen=new Set(),a=liked.concat(albs).filter(t=>t.id&&!unplayable(t)&&!seen.has(t.id)&&seen.add(t.id));
+  if(!a.length&&err)throw err;
+  return a;
  }
 };
 
@@ -3170,12 +3183,19 @@ function renderQueue(){
 function qFade(){const l=$('#qList');if(l)l.classList.toggle('more',l.scrollHeight-l.scrollTop-l.clientHeight>8)}
 
 let houseCache=null,houseAt=0;
-async function getHouse(){if(!houseCache||Date.now()-houseAt>30*60e3){try{houseCache=await provider.housePool();houseAt=Date.now()}catch(e){houseCache=[]}}return houseCache||[]}
+// kept for 30 minutes; when Spotify doesn't answer, the songs from last time stay in use and it asks again a minute later
+async function getHouse(){
+ if(!houseCache||!houseCache.length||Date.now()-houseAt>30*60e3){
+  let p=[];try{p=(await provider.housePool())||[]}catch(e){console.warn('House mix',e)}
+  if(p.length){houseCache=p;houseAt=Date.now()}else houseAt=Date.now()-29*60e3;
+ }
+ return houseCache||[];
+}
 // House mix deals songs from a shuffled deck, so nothing repeats until the whole pool has played,
 // and a fresh deck never starts with something heard in the last stretch.
 const HOUSE={bag:[],recent:[]};
 async function houseNext(){
- const pool=await getHouse();if(!pool.length)return null;
+ const pool=(await getHouse()).filter(t=>!nope(t));if(!pool.length)return null;
  const ids=new Set(pool.map(t=>t.id)),cur=P.current&&P.current.id,queued=new Set(P.queue.map(t=>t.id));
  HOUSE.bag=HOUSE.bag.filter(id=>ids.has(id));
  if(!HOUSE.bag.length){
@@ -3199,10 +3219,14 @@ async function startHouse(){
  }finally{b.classList.remove('busy')}
 }
 async function startTrack(t,house=false,radio=null,cd=null){
- START_SEQ++;if(DJ.audio&&!DJ.over){try{DJ.audio.pause()}catch(e){}}DJ.wiimWait=false;
+ const seq0=++START_SEQ;if(DJ.audio&&!DJ.over){try{DJ.audio.pause()}catch(e){}}DJ.wiimWait=false;
  // something else started a song: a shuffle-mode show still running stands down, and the radio or Christmas Mode ends shuffle mode
  if(!t.sm&&!REMOTE){if(SM.busy){SM.gen++;smClose(true)}if(SM.on&&(radio||XM.active))smOff(true)}
- await speakersAuto();
+ // Lights, speakers and finding the WiiM can take several seconds. A pick that's waiting for them counts as playing, so + Queue lines
+ // up behind it; and if something else starts meanwhile, that wins and this pick goes back to the front of Up Next (1.73).
+ const pick=!REMOTE&&!house&&!radio&&!cd&&!t.sm&&!t.cont?{t,drop:false}:null;if(pick)STARTING=pick;
+ try{await speakersAuto()}finally{if(STARTING===pick)STARTING=null}
+ if(seq0!==START_SEQ){if(pick&&!pick.drop&&!P.queue.some(x=>x.id===t.id)&&!(P.current&&P.current.id===t.id)){P.queue.unshift(Object.assign(slimT(t),{ctx:false,cont:undefined}));saveQueue();renderQueue()}return false}
  P.current=Object.assign({},t,{house,radio,cd});if(radio)RADIO.recent.add(t.id);ctxSet(t,house||radio||cd);P.pos=0;
  if(!REMOTE)try{ymDockFor(P.current)}catch(e){}
  if(!REMOTE&&!t.img&&t.id)asCover(Object.assign({},t)).then(x=>{if(x.img&&P.current&&P.current.id===t.id&&!P.current.img){P.current.img=x.img;t.img=x.img;renderNP();accentFrom(P.current);if(DECK.open)try{deck3Info()}catch(e){}}});P.dur=t.duration||0;P.paused=false;
@@ -3235,6 +3259,9 @@ async function startTrack(t,house=false,radio=null,cd=null){
  }
 }
 const UNPLAY={n:0},PLAYERR={n:0};
+let STARTING=null;   // the picked song that's waiting for the lights and speakers: {t, drop}
+// nothing on, or only house mix, radio or a countdown: a pick starts right away
+const startsNow=()=>!STARTING&&(!P.current||!!(P.current.house||P.current.radio||P.current.cd));
 // What the jukebox played and how it got there, for DJ Griff's roasts (last 100)
 function playLog(t,house,radio,cd){
  try{const how=cd?(cd.chart==='grad'?'Grad Year countdown':'chart countdown'):radio?'radio: '+radio:house?'house mix':t.cont?'carrying on from '+t.cont:'picked by someone';
@@ -3274,7 +3301,7 @@ async function ctxNext(){
  try{
   const list=(await itemTracks(cx.it))||[];
   let idx=list.findIndex(x=>x&&x.id===cx.tid);if(idx<0)idx=typeof cx.i==='number'?cx.i:-1;
-  for(let j=idx+1;j<list.length;j++){const n=list[j];if(n&&n.uri&&n.id!==cx.tid&&!unplayable(n))return Object.assign({},n,{ctx:{it:cx.it,i:j},cont:cx.it.name})}
+  for(let j=idx+1;j<list.length;j++){const n=list[j];if(n&&n.uri&&n.id!==cx.tid&&!unplayable(n)&&!nope(n))return Object.assign({},n,{ctx:{it:cx.it,i:j},cont:cx.it.name})}
  }catch(e){console.warn('Keep going',e)}
  P.ctx=null;return null;
 }
@@ -3441,7 +3468,7 @@ async function djPeek(){
  if(P.queue[0])return{t:P.queue[0],how:'queue'};
  if(CD.active||XM.active||SM.on)return null;
  const cx=P.ctx;
- if(cx){try{const list=(await itemTracks(cx.it))||[];let i=list.findIndex(x=>x&&x.id===cx.tid);if(i<0)i=typeof cx.i==='number'?cx.i:-1;const n=list.slice(i+1).find(x=>x&&x.uri&&x.id!==cx.tid);if(n)return{t:Object.assign({},n,{cont:cx.it.name}),how:'ctx'}}catch(e){}return null}
+ if(cx){try{const list=(await itemTracks(cx.it))||[];let i=list.findIndex(x=>x&&x.id===cx.tid);if(i<0)i=typeof cx.i==='number'?cx.i:-1;const n=list.slice(i+1).find(x=>x&&x.uri&&x.id!==cx.tid&&!unplayable(x)&&!nope(x));if(n)return{t:Object.assign({},n,{cont:cx.it.name}),how:'ctx'}}catch(e){}return null}
  if(S.radio&&RADIO.buf.length){let i=djxLive()||twLive()?0:RADIO.buf.findIndex(x=>!RADIO.arts.includes(radioArt(x)));if(i<0)i=0;return{t:Object.assign({},RADIO.buf[i],{radio:stationById(S.station).name}),how:'radio'}}
  return null;
 }
@@ -3839,6 +3866,7 @@ let advancing=false,advAt=0,ADV=0;
 // how long a skip may take before another tap of Skip gives up on it and moves on anyway
 const ADV_STUCK=25e3;
 async function advance(ended=false){
+ if(STARTING){if(ended===true)return;STARTING.drop=true}   // a pick is about to start: a song ending doesn't matter, Skip skips the pick
  if(advancing){
   // a skip during the shuffle-mode show hurries it to its pick
   if(SM.busy){smHurryNow();return}
@@ -3868,7 +3896,7 @@ async function advance(ended=false){
    if(START_SEQ!==seq){if(how==='queue'){P.queue.unshift(t);saveQueue();renderQueue()}return false}}
   // a newer skip took over while this one was stuck: a paid pick goes back to the front of Up Next, anything else is dropped
   if(stale()){if(how==='queue'){P.queue.unshift(t);saveQueue();renderQueue()}return false}
-  await startTrack(t,house,radio,cd);return true;
+  return await startTrack(t,house,radio,cd)!==false;
  };
  try{
   // the sponsor ad, before the next song is picked, so a paid song just keeps its place in line
@@ -3906,7 +3934,7 @@ function enqueueAlbum(tracks,name,img,src,kind,free){
  if(REMOTE){remoteAlbum(tracks,name,img,kind);return true}
  if(!free&&!spend(ALBUM_COST))return false;
  sfx('add');hueFlash('now');
- const tag=src==='phone'?'Phone request · ':'',idle=!P.current||P.current.house||P.current.radio||P.current.cd;
+ const tag=src==='phone'?'Phone request · ':'',idle=startsNow();
  let rest=tracks;
  if(idle){if(P.current&&P.current.cd&&CD.active)CD.idx=Math.max(0,CD.idx-1);startTrack(tracks[0]);rest=tracks.slice(1)}
  P.queue.push(...rest);saveQueue();renderQueue();
@@ -3934,14 +3962,14 @@ function enqueue(t,mode,src,free){
  sfx('add');
  const tag=src==='phone'?'Phone request · ':'';
  if(mode==='w')hueFlash('now');
- if(mode==='w'||!P.current||P.current.house||P.current.radio||P.current.cd){if(P.current&&P.current.cd&&CD.active)CD.idx=Math.max(0,CD.idx-1);startTrack(t);toast(tag+'Now playing · '+t.name,t.img)}
+ if(mode==='w'||startsNow()){if(STARTING)STARTING.drop=true;if(P.current&&P.current.cd&&CD.active)CD.idx=Math.max(0,CD.idx-1);startTrack(t);toast(tag+'Now playing · '+t.name,t.img)}
  else{if(next)P.queue.unshift(t);else P.queue.push(t);saveQueue();renderQueue();
   const pos=next?1:P.queue.length;toast(`${tag}${t.name} · ${pos===1?'up next!':'#'+pos+' in line'}`,t.img)}
  return true;
 }
 async function togglePlay(){
  if(REMOTE){if(!RM.owner)return;sfx('tick');if(P.current){P.paused=!P.paused;renderPlayState()}remoteCmd({t:'play'});return}
- if(!P.current){advance();return}
+ if(!P.current){if(!STARTING)advance();return}
  P.paused=!P.paused;renderPlayState();
  try{await engine.toggle()}catch(e){}
  if(engine===DemoEngine){P.paused=engine.paused;renderPlayState()}
@@ -4145,7 +4173,7 @@ async function shuffleSpin(){
 }
 const hslRgb=h=>{const f=n=>{const k=(n+h/30)%12;return Math.round(255*(.5-.5*Math.max(-1,Math.min(k-3,9-k,1))))};return[f(0),f(8),f(4)]};
 async function shufPlay(it){
- let tr=[];try{tr=(await itemTracks(it)||[]).map(slimT).filter(t=>t&&t.uri&&t.name)}catch(e){if(it.type!=='artist')throw e}
+ let tr=[];try{tr=(await itemTracks(it)||[]).map(slimT).filter(t=>t&&t.uri&&t.name&&!nope(t))}catch(e){if(it.type!=='artist')throw e}
  // artist hits come from Spotify search, which can be paused by Spotify's daily quota: fall back to the chart-song library
  if(!tr.length&&it.type==='artist'&&LIB.map&&LIB.map.size){const a=String(it.name||'').toLowerCase();const seen=new Set();for(const v of LIB.map.values()){const t=v&&v.t;if(t&&String(t.artist||'').toLowerCase().split(/,| & | feat/)[0].trim()===a&&!seen.has(t.name)){seen.add(t.name);tr.push(t)}}tr=tr.sort(()=>Math.random()-.5)}
  if(!tr.length){toast(`🎲 ${it.name} has no playable songs`,'warn');return}
@@ -4342,7 +4370,8 @@ async function smShow(){
     await smSpin(ar,live);if(!live())return null;
     const tr=await trP;if(!live())return null;
     if(tr.err||!tr.length){SM.lastArt=ar.id;console.warn('[GriffTunes] artist shuffle: no songs for',ar.name,tr.err||'');continue}
-    const pool=tr.length>1?tr.filter(t=>t.id!==SM.lastSong):tr,win=pool[Math.floor(Math.random()*pool.length)];
+    const good=tr.filter(t=>!nope(t));if(!good.length){SM.lastArt=ar.id;continue}
+    const pool=good.length>1?good.filter(t=>t.id!==SM.lastSong):good,win=pool[Math.floor(Math.random()*pool.length)];
     await smCardRun({name:ar.name,sub:'Greatest Hits · '+ahGrpName(SM.grp),img:ar.img},tr,win,live);if(!live()){smClose(true);return null}
     SM.lastArt=ar.id;SM.lastSong=win.id;lastInput=Date.now();
     return Object.assign({},win,{sm:true,smA:ar.name});
@@ -4357,7 +4386,7 @@ async function smShow(){
    await smSpin(al,live);if(!live())return null;
    const tr=await trP;if(!live())return null;
    if(tr.err||!tr.length){SM.done.add(al.id);console.warn('[GriffTunes] shuffle mode: no songs for',al.name,tr.err||'');continue}
-   const pool=tr.filter(t=>!SM.played.has(t.id));if(!pool.length){SM.done.add(al.id);continue}
+   const pool=tr.filter(t=>!SM.played.has(t.id)&&!nope(t));if(!pool.length){SM.done.add(al.id);continue}
    const win=pool[Math.floor(Math.random()*pool.length)];
    await smCardRun(al,tr,win,live);if(!live()){smClose(true);return null}
    SM.played.add(win.id);SM.recentAlb=[al.id,...SM.recentAlb.filter(x=>x!==al.id)].slice(0,6);if(pool.length===1)SM.done.add(al.id);
@@ -4920,7 +4949,7 @@ Someone asked you to roast ${who}'s music taste, live over the speakers in the b
    stopped, or only radio / house mix / a countdown is on, it starts right away for the normal price. A paid pick that gets
    interrupted (or was paused) goes back to the front of Up Next. Albums are always 5 credits. */
 const asMode=q=>q&&q.when==='now'?'w':q&&q.when==='next'?'n':'q';
-function asStartsAnyway(){const c=P.current;return!c||P.paused||!!(c.house||c.radio||c.cd)}
+function asStartsAnyway(){const c=P.current;return!STARTING&&(!c||P.paused||!!(c.house||c.radio||c.cd))}
 function asCost(mode,C){return asStartsAnyway()?C.q:C[mode]}
 function asPlace(items,mode,res,src){
  const cur=P.current,startNow=asStartsAnyway()||mode==='w';
@@ -5564,7 +5593,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.72.2';
+const GT_VERSION='1.73';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -6981,7 +7010,8 @@ async function djxEffective(){
  for(const[ak,v]of Object.entries(HX))if(hot[ak]&&v&&Array.isArray(v.rows))v.rows.forEach(r=>{if(!have.has(r[0])){have.add(r[0]);extra.push(r)}});
  // ⭐ wanted artists count as favorites in the DJ (spotlights, artist weight)
  const a=Object.assign({},p.a||{});for(const x of Object.values(twArts()))if(x&&x.on){const k=G.artKey(x.name),o=a[k];a[k]=o?[o[0],Math.max(+o[1]||0,.8),o[2]]:[x.name,.8,'other']}
- return lifeApply(G,Object.assign({},p,{t:p.t.concat(extra),hot,a}));
+ const L=await lifeApply(G,Object.assign({},p,{t:p.t.concat(extra),hot,a})),keep=r=>!nope({id:r[0],name:r[1],artist:r[2]});
+ return Object.assign({},L,{t:L.t.filter(keep),d:(L.d||[]).filter(keep)});
 }
 // The newest two albums (or singles) of each hot artist who's new to Josh, once a week per artist, two artists at a time
 async function djxHotFetch(){
@@ -7221,6 +7251,16 @@ const TWK={latest:null,at:0,push:null,ix:null,ixAt:0,wk:{},view:null};
 const twLive=()=>!!S.radio&&S.station==='weekly';
 const twScoped=()=>{const sc=(tok&&tok.scope||'').split(' ');return sc.includes('user-library-modify')&&sc.includes('playlist-modify-private')};
 const twRates=()=>store.get('wk_rate',{});
+// 👎 songs (and other versions of the same song by the same artist): never picked automatically, by anything (1.73). Someone can
+// still pick one by hand, and a countdown still plays it in its place.
+let NOPE=null;
+const nopeKey=(n,a)=>songKey(n)+'|'+artistKey(afLead(a||''));
+function nope(t){
+ if(!t||REMOTE)return false;
+ if(!NOPE){NOPE={ids:new Set(),keys:new Set()};for(const[id,x]of Object.entries(twRates()))if(x&&x.r<0){NOPE.ids.add(id);if(songKey(x.name)&&x.artist)NOPE.keys.add(nopeKey(x.name,x.artist))}}
+ return NOPE.ids.has(t.id)||(NOPE.keys.size>0&&NOPE.keys.has(nopeKey(t.name,t.artist)));
+}
+addEventListener('storage',e=>{if(e.key==='jbx.wk_rate')NOPE=null});
 async function twLoad(force){
  if(!force&&TWK.latest&&Date.now()-TWK.at<3*3600e3)return TWK.latest;
  try{const r=await fetch('weekly/latest.json?t='+Date.now(),{cache:'no-store',signal:tmo(15000)});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.songs)){TWK.latest=j;TWK.at=Date.now()}}}catch(e){}
@@ -7284,13 +7324,13 @@ function twRate(t,r,src){
  if(REMOTE){if(!RM.owner)return false;rmWk(t,{r});toast(r>0?`👍 ${t.name}`:`👎 ${t.name} · you won't get it again`,t.img);remoteCmd({t:'wk',a:'rate',song:slimT(t),r});return true}
  const R=twRates(),old=R[t.id];
  R[t.id]=Object.assign({},old||{},{r,at:Date.now(),name:t.name||'',artist:t.artist||'',album:t.album||'',week:t.wk||(old&&old.week)||'',src:src||'jukebox'});
- store.set('wk_rate',R);
+ store.set('wk_rate',R);NOPE=null;
  const H=djxHist(),h=H[t.id]||[0,0,0];
- if(r<0){djxNote(t,Math.max(0,2-h[1]))}else if(h[1]){h[1]=0;H[t.id]=h;store.setSoon('dj_hist',H,2000)}
+ if(r<0){if(h[1]<2)djxNote(t,2-h[1])}else if(h[1]){h[1]=0;H[t.id]=h;store.setSoon('dj_hist',H,2000)}
  toast(r>0?`👍 ${t.name}${twScoped()?' · saved to your Liked Songs':''}`:`👎 ${t.name} · you won't get it again`,t.img);
  if(!twScoped()&&!TWK.scopeWarned){TWK.scopeWarned=true;setTimeout(()=>toast('To save ratings in Spotify too, sign in to Spotify again once (Settings → Connections: Disconnect, then Connect Spotify). They\'re kept until then.','warn'),2500)}
  twFlush();twPushSoon();try{hostSync()}catch(e){}
- if(r<0){RADIO.buf=RADIO.buf.filter(x=>x.id!==t.id);if(P.current&&P.current.id===t.id&&src!=='car')advance()}
+ if(r<0){RADIO.buf=RADIO.buf.filter(x=>!nope(x));if(P.current&&P.current.id===t.id&&src!=='car')advance()}
  try{twPaintRates();twNpRate()}catch(e){}
  return true;
 }
@@ -7321,7 +7361,7 @@ function twMerge(rates){
  if(!rates||typeof rates!=='object')return 0;const R=twRates();let n=0;
  for(const[id,x]of Object.entries(rates)){if(!x||!(x.r===1||x.r===-1))continue;if(R[id]&&R[id].at>=x.at)continue;R[id]=Object.assign({},x,{src:'car',sp:x.sp});n++;
   if(x.r<0){const H=djxHist(),h=H[id]||[0,0,0];if(h[1]<2){h[1]=2;H[id]=h;store.setSoon('dj_hist',H,2000)}}}
- if(n){store.set('wk_rate',R);twPushSoon()}return n;
+ if(n){store.set('wk_rate',R);NOPE=null;twPushSoon()}return n;
 }
 // ---- the encrypted file the weekly agent reads (weekly/josh.enc) ----
 const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
@@ -7494,7 +7534,7 @@ async function radioFill(st){
  RADIO.loading=(async()=>{
   let got=[];
   for(let tries=0;tries<(st.kind==='dj'||st.kind==='weekly'?1:2)&&got.length<4;tries++){
-   try{got=((await provider.stationTracks(st))||[]).filter(t=>t&&t.uri&&(st.kind==='weekly'||!RADIO.recent.has(t.id)));RADIO.err=got.length?null:'Spotify sent back no songs for it'}catch(e){console.warn('Radio',e);RADIO.err=e.message;if(e.status===429)break}
+   try{got=((await provider.stationTracks(st))||[]).filter(t=>t&&t.uri&&!nope(t)&&(st.kind==='weekly'||!RADIO.recent.has(t.id)));RADIO.err=got.length?null:'Spotify sent back no songs for it'}catch(e){console.warn('Radio',e);RADIO.err=e.message;if(e.status===429)break}
   }
   if(RADIO.for!==st.id)return;
   if((st.kind==='dj'||st.kind==='weekly')&&!got.length)return;
@@ -7550,7 +7590,7 @@ function renderRadio(){
  if(typeof alpRender==='function')alpRender();
 }
 // Radio starts right away unless a paid pick is actually playing: nothing on, house mix, radio, a countdown, or a paused song all give way
-const radioNow=()=>{const c=P.current;return!c||c.house||c.radio||c.cd||P.paused};
+const radioNow=()=>{const c=P.current;return!STARTING&&(!c||c.house||c.radio||c.cd||P.paused)};
 // Starting a radio station ends Christmas Mode (music, snow, lights, fireplace): otherwise Christmas songs take back over
 // after the first radio song. Quiet version of xmasSet(false), plus leaving the Christmas tab so its look goes too.
 function xmasOffForRadio(st){
@@ -8148,7 +8188,9 @@ async function spkRoute(quiet){
   if(!quiet)toast(`${spkLabel(S.spkDevice)} isn't showing up in Spotify yet, so playing on the jukebox`,'warn');
  }catch(e){}
 }
-async function speakersAuto(){
+// one wake-up at a time: a second song started meanwhile waits for the same speakers instead of playing somewhere else
+function speakersAuto(){return SPK.wait||(SPK.wait=speakersWake().finally(()=>{SPK.wait=null}))}
+async function speakersWake(){
  const idle=Date.now()-(SPK.lastPlay||0);
  SPK.lastPlay=Date.now();
  if(REMOTE)return;
@@ -8406,13 +8448,14 @@ function cdResolve(x){
  return x.p;
 }
 async function cdFill(list){
+ let bad=0;
  for(let i=0;i<list.length;i++){
   if(!CD.active||CD.list!==list)return;
   const nx=list.slice(CD.idx).find(y=>y.state==='pending')||list.find(y=>y.state==='pending');
   if(!nx)break;
   // background lookups leave room in Spotify's budget for whatever someone taps next
   while(spLog().filter(t=>Date.now()-t<30e3).length>=11||SPQ.waiting){await sleep(1500);if(!CD.active||CD.list!==list)return}
-  try{await cdResolve(nx)}catch(e){if(e.status===429)break}
+  try{await cdResolve(nx);bad=0}catch(e){if(e.status===429||++bad>=3)break;await sleep(5000)}
   if(tabId==='countdown')renderCdRows();
  }
 }
@@ -8431,7 +8474,7 @@ async function startCountdown(fromPos){
   CD.active=true;CD.grad=null;CD.idx=0;CD.list=list;CD.missing=list.filter(x=>x.state==='miss').map(x=>x.cd.pos);CD.view=v;CD.date=v.date;CD.year=v.year;
   sfx('coin');toast(CD.chart==='xmas'?'Christmas Countdown':CD.chart==='dance'?`Dance Countdown · ${v.date?fmtWeek(v.date):'this week'}`:CD.chart==='country'?`Country Gold · ${v.year}`:`Hot 100 Rewind · ${fmtWeek(v.date)}`);
   if(fromPos)await cdJump(fromPos);
-  else if(!P.current||P.current.house||P.current.radio||P.current.cd)advance();
+  else if(startsNow())advance();
   else toast('The countdown starts after the current picks');
   cdFill(list);
  }finally{CD.matching=false;renderCountdown()}
@@ -8479,7 +8522,8 @@ function libLoad(){
 }
 // A miss that deserves one more look with the newer finder: titles with parentheses saved before 1.41.1, and songs the
 // shared library cleared (wrong matches, 1.41.2). Once looked up again they carry mv, so it's one try each.
-const libRedo=(e,title)=>!!e&&!e.t&&!e.mv&&(/\(/.test(title)||!!e.redo);
+// mv 3 misses may have been saved during a Spotify hiccup (before 1.73), so they get one more look too.
+const libRedo=(e,title)=>!!e&&!e.t&&(e.mv===3||(!e.mv&&(/\(/.test(title)||!!e.redo)));
 // Find a chart song: from the library when possible, otherwise ask Spotify once and remember the answer (misses are retried after 30 days)
 async function libFind(title,artist){
  if(provider!==SPOTIFY)return provider.findSong(title,artist);
@@ -8489,7 +8533,7 @@ async function libFind(title,artist){
  const retry=libRedo(e,title);
  if(e&&!retry&&(e.t||Date.now()-e.at<30*864e5))return e.t;
  const t=await provider.findSong(title,artist);
- const v={t:t?slimT(t):null,at:Date.now(),mv:3};LIB.map.set(k,v);libPut(k,v);
+ const v={t:t?slimT(t):null,at:Date.now(),mv:4};LIB.map.set(k,v);libPut(k,v);
  return v.t;
 }
 // Spotify's embed info gives a 300 px cover from its image CDN; the same picture at 640 px is on i.scdn.co (sharper on the turntable)
@@ -8635,7 +8679,7 @@ setInterval(async()=>{
   while(LIB.idx<C.length){const[t,a]=C[LIB.idx];const e=LIB.map.get(libKey(t,a));if(e&&!libRedo(e,t)&&(e.t||Date.now()-e.at<30*864e5)){LIB.idx++;continue}break}
   if(LIB.idx>=C.length){if(LIB.manual){LIB.manual=false;toast('Song library is complete')}return}
   const[t,a]=C[LIB.idx++];
-  try{await libFind(t,a);libNote(null,1)}catch(e){LIB.idx--;if(e.status===429){LIB.stopDay=new Date().toDateString();LIB.manual=false;libNote('Spotify asked GriffTunes to slow down')}}
+  try{await libFind(t,a);LIB.bad=0;libNote(null,1)}catch(e){LIB.idx--;LIB.bad=(LIB.bad||0)+1;if(e.status!==429&&LIB.bad>=5){LIB.bad=0;LIB.stopDay=new Date().toDateString();LIB.manual=false;libNote("Spotify couldn't be reached")}else if(e.status===429){LIB.stopDay=new Date().toDateString();LIB.manual=false;libNote('Spotify asked GriffTunes to slow down')}}
   libShow();
  }finally{LIB.busy=false}
 },60000);
@@ -8728,7 +8772,7 @@ async function xmasMatch(){
    const k=xKey(s),f=found[k];
    if(f&&(f.t||Date.now()-f.at<7*864e5)){if(f.t&&!XM.pool.some(x=>x.id===f.t.id))XM.pool.push(Object.assign({},f.t,{xs:k}));continue}
    if(Date.now()<SPBLOCK.until)break;
-   let t=null;try{t=await provider.findSong(s.t,s.a)}catch(e){if(e.status===429)break}
+   let t=null;try{t=await provider.findSong(s.t,s.a)}catch(e){break}
    found[k]={at:Date.now(),t:t?slimT(t):null};store.set('xmas_found',found);
    if(t)XM.pool.push(Object.assign({},slimT(t),{xs:k}));
    await sleep(700);
@@ -8745,7 +8789,7 @@ async function xmasLoad(){
 async function xmasNext(){
  await xmasLoad();
  if(!XM.pool.length){toast("Couldn't find Christmas songs on Spotify right now",'warn');return null}
- const avoid=new Set(XM.recent),pick=shuffle(XM.pool.filter(t=>!avoid.has(t.id)))[0]||XM.pool[Math.floor(Math.random()*XM.pool.length)];
+ const avoid=new Set(XM.recent),pick=shuffle(XM.pool.filter(t=>!avoid.has(t.id)&&!nope(t)))[0]||XM.pool[Math.floor(Math.random()*XM.pool.length)];
  XM.recent.push(pick.id);if(XM.recent.length>Math.min(15,XM.pool.length-1))XM.recent.shift();
  const s=XSONGS.find(x=>xKey(x)===pick.xs);
  return Object.assign({},pick,{cd:{chart:'xmas',pos:0,year:s&&s.y,title:s?s.t:pick.name}});
@@ -8758,7 +8802,7 @@ async function xmasSet(on){
   xmasBells();toast('Christmas Mode on · '+xmasDayTxt().replace(/^(\d+) days?$/,'$1 days until Christmas'));
   xmasMatch();xartLoad();
   const c=P.current;
-  if(!c||c.house||c.radio||c.cd||P.paused){
+  if(!STARTING&&(!c||c.house||c.radio||c.cd||P.paused)){
    if(CD.active){CD.active=false;CD.grad=null;CD.list=[];CD.idx=0;renderCountdown()}
    const t=await xmasNext();if(t&&XM.active){await startTrack(t,false,null,t.cd);xmasPlayed(t)}
   }else{toast('Christmas music starts after the current picks');xmasFlySoon(20e3)}
@@ -11134,7 +11178,7 @@ async function gradBegin(y,allRows,found,fromPos){
  store.set('yb_recent',[y].concat(store.get('yb_recent',[]).filter(x=>x!==y)).slice(0,6));
  sfx('coin');toast(`Class of ${y} · Senior Countdown`);
  if(fromPos)await cdJump(fromPos);
- else if(!P.current||P.current.house||P.current.radio||P.current.cd)advance();
+ else if(startsNow())advance();
  else toast('The countdown starts after the songs already in line');
  cdFill(list);
  return true;

@@ -2,6 +2,18 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.73 — December 22, 2026
+
+Seven fixes from the whole-app audit:
+
+- **The first song of the night no longer wipes out the second.** While the lights and speakers wake up, + Queue lines up behind the song that's about to start. If something else does start meanwhile, the waiting song goes back to the front of Up Next. A second song also waits for the same speakers instead of starting on the jukebox itself.
+- **👎 really keeps a song away.** No station, the Josh DJ, the house mix, shuffle, Christmas Mode or an album carrying on picks it again (other versions by the same artist count too). You can still pick it by hand, and countdowns still play it in its place. 👎 on a song already skipped twice no longer counts as a play.
+- **House mix and My Library use your saved albums too,** not just Liked Songs, with no Spotify requests (from the Josh DJ's profile). My Library no longer stops once every Liked Song has played.
+- **A Spotify hiccup no longer marks songs "not on Spotify" for 30 days.** Only a real answer counts. Songs marked missing by the older finder get one more look, at the usual gentle pace. The overnight finder stops for the night after five errors in a row.
+- Fixed: the jukebox would have frozen at exactly 100 Liked Songs.
+- Fixed: one failed Spotify request could silence the house mix for 30 minutes.
+- Fixed: when Spotify turned down the sign-in early, the jukebox kept reusing it for up to an hour. It now gets a new one right away.
+
 ## 1.72.2 — December 21, 2026
 
 - Fixed: on the "Pick a song!" screen the small Alpine screen sat in the left column only (half as wide as the card), so with 1.72.1 it came out small. It now spans the whole card, like the House Mix button.
