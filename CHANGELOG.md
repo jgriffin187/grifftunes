@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.72.2 — December 21, 2026
+
+- Fixed: on the "Pick a song!" screen the small Alpine screen sat in the left column only (half as wide as the card), so with 1.72.1 it came out small. It now spans the whole card, like the House Mix button.
+
 ## 1.72.1 — December 21, 2026
 
 - Fixed: the small Alpine screen (1.71.1) came out nearly square, with tiny writing, where Now Playing is narrow ("Pick a song!" with nothing playing). Its height now follows its width, so it keeps the same shape at any size.
