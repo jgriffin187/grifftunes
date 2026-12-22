@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.75 — December 22, 2026
+
+- **Yacht Mode: the fact ticker is no longer cut off by the rope.** The big album covers now give up a little height to make room for the teak frame, and the ticker keeps its normal large size (it used to shrink in Yacht Mode).
+
 ## 1.74 and GriffTunes Car 1.67 — December 22, 2026
 
 The rest of the whole-app audit.

@@ -102,7 +102,8 @@ html.remote .updBtn{display:none!important}
 @keyframes newPop{0%,86%,100%{transform:rotate(-9deg)}89%{transform:rotate(7deg) scale(1.16)}92%{transform:rotate(-14deg) scale(1.12)}95%{transform:rotate(-5deg) scale(1.04)}}
 @media (prefers-reduced-motion:reduce){.newBurst{animation:none}}
 
-.flow{position:relative;flex:none;height:clamp(230px,41vh,460px);perspective:1400px;touch-action:pan-y;overflow:hidden}
+/* gives up height when the screen is short of it (Yacht Mode's frame), so the fact ticker below is never pushed off the bottom */
+.flow{position:relative;flex:0 1 auto;min-height:170px;height:clamp(230px,41vh,460px);perspective:1400px;touch-action:pan-y;overflow:hidden}
 .flowStage{position:absolute;inset:0;transform-style:preserve-3d}
 .fItem{position:absolute;left:50%;top:44%;width:var(--fs,280px);height:var(--fs,280px);transition:transform .65s cubic-bezier(.2,.8,.2,1),opacity .4s,filter .5s;cursor:pointer;-webkit-box-reflect:below 6px linear-gradient(transparent 64%,rgba(255,255,255,.26));filter:brightness(.55) saturate(.85)}
 .fItem img{width:100%;height:100%;object-fit:cover;border-radius:16px;box-shadow:0 30px 60px rgba(0,0,0,.6);pointer-events:none}
@@ -767,6 +768,7 @@ html.yachtlite #bg .blob{opacity:.12}
 html.yacht #ytrim{display:block}
 /* ⛵ teak frame: four varnished two-plank boards, each built as a top edge and rotated into place, with a rope rail along the inside */
 html.yacht #app{padding:90px 60px 56px}
+html.yacht.npTight2 .shelf{min-height:190px}
 html.yacht #sailboat{bottom:calc(var(--tf,34px) + 1vh)}
 .yside{position:absolute;left:0;top:0;width:100vw;height:var(--tf);transform-origin:0 0}
 .yside.yR{left:100vw;width:100vh;transform:rotate(90deg)}
@@ -1642,8 +1644,6 @@ html.remote.noPhoneVol .ctrls .vol{display:none!important}
  html.npTight .np.playing .vinyl{left:66px}
  html.npTight .npTitle{grid-column:2;grid-row:2;align-self:end;font-size:21px;margin-top:12px}
  html.npTight .npArtist{grid-column:2;grid-row:3;align-self:start;font-size:15px}
- html.npTight .npTicker{grid-column:1/-1;height:38px;margin-top:10px}
- html.npTight .tkItem{font-size:15px}
  html.npTight #viz,html.npTight .radio,html.npTight #alpMini,html.npTight #alpRm,html.npTight .prog,html.npTight .times,html.npTight .ctrls,html.npTight .houseBtn{grid-column:1/-1}
  html.npTight .houseBtn{height:46px;font-size:16px;margin-top:10px}
  html.npTight .radio{margin:6px 0 2px}
@@ -1683,7 +1683,7 @@ html.npTight2 .ymMeter{margin-top:6px;padding:6px 10px}
  .layout{grid-template-columns:minmax(0,1fr)}
  .side{order:-1}
  .queue{max-height:340px}
- .flow{height:300px}
+ .flow{height:300px;flex:none}
  .shelf{height:420px;flex:none}
  .act{padding:0 12px;font-size:13px;height:44px}
  .tDur,.tNum{display:none}
@@ -4481,6 +4481,8 @@ function sizeShelf(){const sh=$('#shelf');if(!sh||!sh.clientHeight)return;
  if(sh.style.getPropertyValue('--rows')!==String(rows))sh.style.setProperty('--rows',rows)}
 // Re-fit whenever the shelf's height changes (fonts loading, coverflow settling, window/zoom changes), not just on resize.
 try{new ResizeObserver(()=>sizeShelf()).observe(document.getElementById('shelf'))}catch(e){}
+// The covers follow the coverflow's height too (Yacht Mode's frame or the fact ticker coming and going)
+try{let h=0;new ResizeObserver(()=>{const n=$('#flow').clientHeight;if(n&&n!==h){h=n;if(!SHUF.on)layoutFlow()}}).observe(document.getElementById('flow'))}catch(e){}
 try{document.fonts&&document.fonts.ready.then(()=>sizeShelf())}catch(e){}
 
 /* ---------- Album / playlist / artist sheet ---------- */
@@ -5607,7 +5609,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.74';
+const GT_VERSION='1.75';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
