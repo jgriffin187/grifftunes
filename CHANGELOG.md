@@ -2,6 +2,31 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.74 and GriffTunes Car 1.67 — December 22, 2026
+
+The rest of the whole-app audit.
+
+**Jukebox**
+
+- **The screen comes up right away.** Tabs and Up Next no longer wait for Spotify's player. A song picked in those first seconds waits for the player; if a song from before a reload is still on, it lines up behind it.
+- **Couch Remote:** Skip, Josh DJ and This Week no longer end in "The jukebox didn't answer" while DJ Griff is talking.
+- **Tabs keep their last list** when Spotify doesn't answer, instead of showing an error.
+- **Updates:** the Update button and automatic reload only appear for a real new version, not for chart or ratings updates. An update no longer ends a paused countdown. Phones download the page only when it has changed.
+- **This Week:** the Spotify playlist is filled on the next try if adding the songs fails (it could stay empty). One rating Spotify turns down no longer holds up the others.
+- **Skips** on the screensaver, the turntable and the memorial count for the Josh DJ, like the main Skip button.
+- **Albums with more than 50 songs** show and queue all of them.
+- **DJ Griff:** if the WiiM drops off just as he starts, the volume goes back to normal.
+- **Lyrics:** a network problem no longer sticks as "No lyrics found"; it tries again after 30 seconds.
+- **Backup:** Save backup also keeps your recent plays. RESTORE.md now covers the This Week passphrase and GitHub key, and the dance chart job.
+- An error page from GitHub is never kept as the offline copy. Yacht Mode's sea rests while something covers it. Unused screenshots removed.
+
+**GriffTunes Car 1.67**
+
+- **👎 counts in the car too:** Shuffle, stations, the Josh DJ and This Week leave those songs out. Ratings and ⭐ from the jukebox arrive with Copy from the jukebox.
+- Albums with more than 50 songs show and play all of them (Shuffle still picks from the first 50).
+- Asks Spotify what's playing about half as often, less when paused, and gives up on requests that never answer (weak signal).
+- Update checks use far less data.
+
 ## 1.73 — December 22, 2026
 
 Seven fixes from the whole-app audit:

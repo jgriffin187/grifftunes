@@ -27,7 +27,7 @@ git push -u origin main
 
 Then, on GitHub: **Settings → Pages →** Deploy from a branch, `main`, `/ (root)`. The site will be at `https://jgriffin187.github.io/grifftunes/`.
 If the repo name or account changes, the address changes too, and the Spotify Redirect URI (step 3) has to change with it.
-**Actions:** turn on the "Update Hot 100 charts" workflow, which runs every Wednesday.
+**Actions:** turn on both workflows: "Update Hot 100 charts" (every Wednesday) and "Update dance chart" (every day).
 
 **If the CDNs ever disappear:** copy `peerjs.min.js` and `qrcode.js` from `third-party/` into `vendor/`, and point `PEER_URLS` and the qrcode URL in `index.html` at them. The fonts in `third-party/` are a fallback for the Google Fonts link.
 
@@ -49,6 +49,8 @@ If the repo name or account changes, the address changes too, and the Spotify Re
 | **Hue bridge** | Settings → Lights → Philips Hue lights | Press the bridge's link button when asked. |
 | **Couch Remote / owner link** | Settings → Jukebox → Guests' phones | A new jukebox makes a new owner link and QR code. Re-scan it on your phone and keep it private. |
 | **GriffTunes Car link** | Settings → Jukebox → Couch remote for your phone… → 🚗 GriffTunes Car | Uses the same owner code. Scan it on the phone at home with GriffTunes open on the jukebox (the phone copies the Spotify Client ID and the song library), add it to the Home Screen, then sign in to Spotify on the phone. |
+| **This Week passphrase** | Settings → Connections → This Week | **Can't be looked up or reset.** It opens `weekly/history.enc` (your listening history) and `weekly/josh.enc`. Keep it in your password manager. The weekly scheduled task's prompt in Claude holds the same one. If it's lost: pick a new one, put it in both places, and make `history.enc` again from a new Spotify export with `scripts/history_pack.py`. |
+| **This Week GitHub key** | Settings → Connections → This Week | github.com → Settings → Developer settings → Fine-grained tokens → only the grifftunes repo, Contents: Read and write. |
 | **Firebase Storage bucket** | DJ Griff → Setup | The bucket name, e.g. `grifftunes-dj.firebasestorage.app`, comes from console.firebase.google.com → Storage. Needed so the WiiM can play DJ Griff's clips. |
 
 **Spotify warning:** blocks apply to the **whole Spotify account**, and a new Client ID doesn't get around them. After a restore, never bulk-look-up songs. The library in the backup file means GriffTunes doesn't need to search again; let the overnight finder go slowly.

@@ -25,7 +25,8 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req, { cache: 'no-cache' })   // always check for a newer page, so updates show up on the next reload
-        .then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(navKey(url), copy)); return r; })
+        // only a good page is kept; if GitHub answers with an error, the saved page opens instead
+        .then(r => { if (!r.ok) return caches.match(navKey(url)).then(hit => hit || r); const copy = r.clone(); caches.open(CACHE).then(c => c.put(navKey(url), copy)); return r; })
         .catch(() => caches.match(navKey(url)))
     );
     return;
