@@ -1,34 +1,34 @@
 {
- "date": "2026-12-12",
- "updated": "2026-12-16",
+ "date": "2026-12-19",
+ "updated": "2026-12-22",
  "prev": {
-  "date": "2026-12-05",
+  "date": "2026-12-12",
   "ids": [
    "5yvVYFDUpbnjcnRBgjwTzM",
    "4HCOHRCSQelz2GPX8iTamO",
    "6c2ZcdXHkEFdsNArdJXrHX",
    "5B579RUazOpBcuxjTZWnMs",
-   "3OeZBIb1CsV2rrNNVeiglf",
    "25DgjoTlKK8KjstM4cZ8L2",
-   "62hqNk13CuFLOpCw1cPMAF",
-   "0FZd4IaxB12sUTKSUUGwWq",
    "6TWbY1dq8eYtFiMiGdBlOa",
+   "0FZd4IaxB12sUTKSUUGwWq",
    "3dDyI2Mbw4RFIfXMGAeOzp",
+   "62hqNk13CuFLOpCw1cPMAF",
    "3gXGtYT41b4FXYctdxMwCI",
+   "3OeZBIb1CsV2rrNNVeiglf",
    "3mS3robDVwBRrk2R2ef6zA",
-   "33g4HMCwoUBZdISLxZlEJV",
    "0BK6ACxpzK8nkWa3YKuunX",
+   "33g4HMCwoUBZdISLxZlEJV",
    "57APJu1T2SP0JFR94PKDfu",
    "47z8JPQCgjtRcFqt1kUyoA",
-   "5ZbztTcvj6QWWbeYsL4GTa",
    "2AwMsmPsc4ZZjHGd8dYj4m",
    "2BoSbGSp2OaDBOx5NFHkrr",
-   "2iyMHe42Q6bY0mKp29KaHw",
+   "5ZbztTcvj6QWWbeYsL4GTa",
    "6PTgSuFz9JqQ1o0jTYOuvX",
-   "1xqT27jSG1Y15vOXfsV0gv",
-   "2NJWnWLYTeZeCQfvcn4Dga",
+   "2iyMHe42Q6bY0mKp29KaHw",
+   "3xQPerJjDVZrSFVE340D8r",
    "4QUxlbwlSBYiaTT27A5MEj",
-   "2Df1qZun61Mrj4xo6ndtTy"
+   "7esJ56tKqU6aWABAdJJrFR",
+   "2NJWnWLYTeZeCQfvcn4Dga"
   ]
  },
  "rows": [
@@ -49,6 +49,14 @@
    "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e024c4af9f49f2c276dca687ced"
   },
   {
+   "id": "4y7O0hMC3IlGnTrORMxj9f",
+   "uri": "spotify:track:4y7O0hMC3IlGnTrORMxj9f",
+   "name": "My Only Vice [From GTAVI: Original Score]",
+   "artist": "Justice, The Weeknd, Grand Theft Auto VI",
+   "duration": 299887,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0264ce4d493d2a983e4fa1eaa6"
+  },
+  {
    "id": "6c2ZcdXHkEFdsNArdJXrHX",
    "uri": "spotify:track:6c2ZcdXHkEFdsNArdJXrHX",
    "name": "Mi Chico - Official - Jason Derulo x Melody",
@@ -63,6 +71,14 @@
    "artist": "LATIN MAFIA, Fred again..",
    "duration": 193637,
    "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e022fe1ee03a5bed6b4a2e73296"
+  },
+  {
+   "id": "5pumvnQKWdPjszw7mj25vY",
+   "uri": "spotify:track:5pumvnQKWdPjszw7mj25vY",
+   "name": "The Night's Coming (feat. Djo)",
+   "artist": "Justice, Djo, Grand Theft Auto VI",
+   "duration": 258700,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02f5c39659ecbfe9caadcd00b5"
   },
   {
    "id": "25DgjoTlKK8KjstM4cZ8L2",
@@ -81,14 +97,6 @@
    "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0238974737cba5770d9dba1cd6"
   },
   {
-   "id": "0FZd4IaxB12sUTKSUUGwWq",
-   "uri": "spotify:track:0FZd4IaxB12sUTKSUUGwWq",
-   "name": "STORM II",
-   "artist": "GENER8ION, Yung Lean",
-   "duration": 173433,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02f5a3e8908f546883d245acc8"
-  },
-  {
    "id": "3dDyI2Mbw4RFIfXMGAeOzp",
    "uri": "spotify:track:3dDyI2Mbw4RFIfXMGAeOzp",
    "name": "TAKE ME",
@@ -97,12 +105,12 @@
    "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02f3d4d801aa5ad0fa99b334c8"
   },
   {
-   "id": "62hqNk13CuFLOpCw1cPMAF",
-   "uri": "spotify:track:62hqNk13CuFLOpCw1cPMAF",
-   "name": "Sexy Magic (from GTAVI: The Album)",
-   "artist": "CA7RIEL & Paco Amoroso, PinkPantheress, Fred again.., Etienne de Crécy , Grand Theft Auto VI",
-   "duration": 195840,
-   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02428173abda5ff463c0a8c27d"
+   "id": "0FZd4IaxB12sUTKSUUGwWq",
+   "uri": "spotify:track:0FZd4IaxB12sUTKSUUGwWq",
+   "name": "STORM II",
+   "artist": "GENER8ION, Yung Lean",
+   "duration": 173433,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02f5a3e8908f546883d245acc8"
   },
   {
    "id": "3gXGtYT41b4FXYctdxMwCI",
@@ -113,6 +121,14 @@
    "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02ad34f97cb6c9164d8163fc11"
   },
   {
+   "id": "62hqNk13CuFLOpCw1cPMAF",
+   "uri": "spotify:track:62hqNk13CuFLOpCw1cPMAF",
+   "name": "Sexy Magic (from GTAVI: The Album)",
+   "artist": "CA7RIEL & Paco Amoroso, PinkPantheress, Fred again.., Etienne de Crécy , Grand Theft Auto VI",
+   "duration": 195840,
+   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02428173abda5ff463c0a8c27d"
+  },
+  {
    "id": "3OeZBIb1CsV2rrNNVeiglf",
    "uri": "spotify:track:3OeZBIb1CsV2rrNNVeiglf",
    "name": "Another Drink",
@@ -121,20 +137,20 @@
    "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02170a6bb0f66bf8e9406e9eaf"
   },
   {
-   "id": "3mS3robDVwBRrk2R2ef6zA",
-   "uri": "spotify:track:3mS3robDVwBRrk2R2ef6zA",
-   "name": "BAD TIMES",
-   "artist": "Imael Angel",
-   "duration": 168000,
-   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0233875514f3c783464737d831"
-  },
-  {
    "id": "0BK6ACxpzK8nkWa3YKuunX",
    "uri": "spotify:track:0BK6ACxpzK8nkWa3YKuunX",
    "name": "Fancy Footwork",
    "artist": "Chris Lorenzo, Chromeo",
    "duration": 192195,
    "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a1822f067bbc55699e5722dc"
+  },
+  {
+   "id": "3mS3robDVwBRrk2R2ef6zA",
+   "uri": "spotify:track:3mS3robDVwBRrk2R2ef6zA",
+   "name": "BAD TIMES",
+   "artist": "Imael Angel",
+   "duration": 168000,
+   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0233875514f3c783464737d831"
   },
   {
    "id": "33g4HMCwoUBZdISLxZlEJV",
@@ -161,36 +177,12 @@
    "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e021e7cafe58c1cea5c8003ad2b"
   },
   {
-   "id": "2AwMsmPsc4ZZjHGd8dYj4m",
-   "uri": "spotify:track:2AwMsmPsc4ZZjHGd8dYj4m",
-   "name": "Inner Light",
-   "artist": "Elderbrook, Bob Moses",
-   "duration": 257985,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e029b8e22b6efe5eddcd2bdc4a5"
-  },
-  {
-   "id": "2BoSbGSp2OaDBOx5NFHkrr",
-   "uri": "spotify:track:2BoSbGSp2OaDBOx5NFHkrr",
-   "name": "On 2nite",
-   "artist": "Silva Bumpa",
-   "duration": 158848,
-   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02df5399677b85e9f581bb9833"
-  },
-  {
-   "id": "5ZbztTcvj6QWWbeYsL4GTa",
-   "uri": "spotify:track:5ZbztTcvj6QWWbeYsL4GTa",
-   "name": "Fuck My Computer",
-   "artist": "Ninajirachi",
-   "duration": 190577,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e023b9b742c5c525af6e6767d87"
-  },
-  {
-   "id": "6PTgSuFz9JqQ1o0jTYOuvX",
-   "uri": "spotify:track:6PTgSuFz9JqQ1o0jTYOuvX",
-   "name": "Dior (feat. Chrystal)",
-   "artist": "MK, Chrystal",
-   "duration": 169159,
-   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02e591561adb5a40fab04239b3"
+   "id": "4EKdJxb3iynOlISESevxBl",
+   "uri": "spotify:track:4EKdJxb3iynOlISESevxBl",
+   "name": "Somehow It'll Be Alright (feat. CASANDRA)",
+   "artist": "Kid Cudi, RAGER, CASANDRA",
+   "duration": 224000,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02f88b47d51a9262f302476610"
   },
   {
    "id": "2iyMHe42Q6bY0mKp29KaHw",
@@ -201,36 +193,44 @@
    "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02db7ea2e1a08647404cff01ac"
   },
   {
-   "id": "3xQPerJjDVZrSFVE340D8r",
-   "uri": "spotify:track:3xQPerJjDVZrSFVE340D8r",
-   "name": "Comes and Goes",
-   "artist": "KETTAMA",
-   "duration": 262170,
-   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e025d8230552e1c797f1bc8fc11"
+   "id": "2AwMsmPsc4ZZjHGd8dYj4m",
+   "uri": "spotify:track:2AwMsmPsc4ZZjHGd8dYj4m",
+   "name": "Inner Light",
+   "artist": "Elderbrook, Bob Moses",
+   "duration": 257985,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e029b8e22b6efe5eddcd2bdc4a5"
   },
   {
-   "id": "4QUxlbwlSBYiaTT27A5MEj",
-   "uri": "spotify:track:4QUxlbwlSBYiaTT27A5MEj",
-   "name": "In This Bih'",
-   "artist": "Chris Lorenzo, Kah-Lo",
-   "duration": 210923,
-   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02494b2e44322c9a1a0885e8d6"
+   "id": "6PTgSuFz9JqQ1o0jTYOuvX",
+   "uri": "spotify:track:6PTgSuFz9JqQ1o0jTYOuvX",
+   "name": "Dior (feat. Chrystal)",
+   "artist": "MK, Chrystal",
+   "duration": 169159,
+   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02e591561adb5a40fab04239b3"
   },
   {
-   "id": "7esJ56tKqU6aWABAdJJrFR",
-   "uri": "spotify:track:7esJ56tKqU6aWABAdJJrFR",
-   "name": "SHADOWS",
-   "artist": "John Summit, LAVINIA",
-   "duration": 201739,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02060dd3c056cbaa5501ee9ea5"
+   "id": "2BoSbGSp2OaDBOx5NFHkrr",
+   "uri": "spotify:track:2BoSbGSp2OaDBOx5NFHkrr",
+   "name": "On 2nite",
+   "artist": "Silva Bumpa",
+   "duration": 158848,
+   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02df5399677b85e9f581bb9833"
   },
   {
-   "id": "2NJWnWLYTeZeCQfvcn4Dga",
-   "uri": "spotify:track:2NJWnWLYTeZeCQfvcn4Dga",
-   "name": "I'M A BLACKHOLE (STAR)",
-   "artist": "Odetari",
-   "duration": 198519,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b14ccb4b894db2c4f172ac4e"
+   "id": "6pxjskMHpE4QBmxoOX6O5H",
+   "uri": "spotify:track:6pxjskMHpE4QBmxoOX6O5H",
+   "name": "Pusher (feat. Gesaffelstein) [From GTAVI: Original Score]",
+   "artist": "Justice, Gesaffelstein, Grand Theft Auto VI",
+   "duration": 422701,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e028feb34dd87c2b399512b5de0"
+  },
+  {
+   "id": "5ZbztTcvj6QWWbeYsL4GTa",
+   "uri": "spotify:track:5ZbztTcvj6QWWbeYsL4GTa",
+   "name": "Fuck My Computer",
+   "artist": "Ninajirachi",
+   "duration": 190577,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e023b9b742c5c525af6e6767d87"
   }
  ]
 }
