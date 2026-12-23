@@ -2,8 +2,9 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
-## Backup fix — December 23, 2026 (no new version)
+## Backup and chart job fixes — December 23, 2026 (no new version)
 
+- **The dance and Christian chart jobs try again when Spotify has a hiccup:** up to three tries, a minute apart. Before, one timeout meant no update until the next day.
 - **The Mac mini's backup no longer stops when macOS won't let it delete an old zip.** A second backup on the same day gets the time added to its name, and old zips that can't be removed stay until you delete them. Run the setup command in `RESTORE.md` once more on the Mac mini to get all of it.
 
 ## 1.80.3 — December 23, 2026

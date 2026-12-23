@@ -8,7 +8,7 @@ Spotify won't let personal developer apps read other people's playlists, so this
 (no sign-in, no API, nothing tied to Josh's Spotify account) from GitHub's servers. Covers come from Spotify's public
 oEmbed info. Run daily by .github/workflows/update-dance.yml and update-christian.yml; safe to run by hand.
 """
-import json, re, sys, time, urllib.parse, urllib.request
+import json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import date, datetime
 from pathlib import Path
 
@@ -24,6 +24,15 @@ def get(url):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read().decode('utf-8', 'replace')
+
+def get_patient(url, tries=3, wait=60):
+    """Like get(), but a passing Spotify hiccup (a timeout, a 5xx or 429 answer) gets another try a minute later."""
+    for n in range(1, tries + 1):
+        try: return get(url)
+        except OSError as e:   # HTTPError, URLError and timeouts are all OSErrors
+            if n == tries or (isinstance(e, urllib.error.HTTPError) and e.code < 500 and e.code != 429): raise
+            print(f'Try {n} of {tries} failed ({e}); trying again in {wait} s', flush=True)
+            time.sleep(wait)
 
 def find(o, key):
     if isinstance(o, dict):
@@ -46,7 +55,7 @@ def chart_date(text):
     return None
 
 def main():
-    html = get(f'https://open.spotify.com/embed/playlist/{PL}')
+    html = get_patient(f'https://open.spotify.com/embed/playlist/{PL}')
     m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)
     if not m: sys.exit('No data in the embed page')
     data = json.loads(m[1])
