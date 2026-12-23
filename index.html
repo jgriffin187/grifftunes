@@ -369,7 +369,7 @@ html.remote #mbBtn{display:none!important}
 .cdYear.on small{color:rgba(255,255,255,.85)}
 .cdChart{flex:none;gap:10px;max-width:100%;flex-wrap:wrap}
 .cdChart button{flex:none;height:42px;font-size:15px;padding:0 20px;white-space:nowrap}
-@media (max-width:640px){.cdChart{width:100%;flex-wrap:nowrap;gap:6px}.cdChart button{flex:1 1 auto;padding:0 8px;font-size:14px}}
+@media (max-width:640px){.cdChart{width:100%;gap:6px}.cdChart button{flex:1 1 auto;padding:0 8px;font-size:14px}}
 .cdYear[disabled]{opacity:.35}
 .cdBar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .cdWeek{font-family:Bungee;font-size:15px;letter-spacing:.06em;color:var(--gold)}
@@ -3161,7 +3161,7 @@ function renderNP(){
  $('#npArtist').textContent=c?c.artist:(REMOTE?'Tap any album to get the party started':'Tap any album, or…');
  $('#houseBtn').style.display=c||REMOTE?'none':'';
  $('#houseTag').style.display=c&&(c.house||c.radio||c.cd||c.cont)?'':'none';
- $('#houseTag').textContent=c&&c.cd?(c.cd.chart==='xmas'?'CHRISTMAS MODE':c.cd.chart==='xmascd'?`CHRISTMAS COUNTDOWN · #${c.cd.pos}`:c.cd.chart==='grad'?`CLASS OF ${c.cd.year} · #${c.cd.pos}`:c.cd.chart==='dance'?`DANCE COUNTDOWN · #${c.cd.pos}`:`${c.cd.chart==='country'?'COUNTRY GOLD':'COUNTDOWN'} · #${c.cd.pos} · ${c.cd.year}`):c&&c.djSet?'JOSH DJ · '+c.djSet.name:c&&c.wk?'THIS WEEK':c&&c.radio?'RADIO · '+c.radio:c&&c.cont&&!c.house?('FROM · '+String(c.cont).toUpperCase()).slice(0,40):'HOUSE MIX';
+ $('#houseTag').textContent=c&&c.cd?(c.cd.chart==='xmas'?'CHRISTMAS MODE':c.cd.chart==='xmascd'?`CHRISTMAS COUNTDOWN · #${c.cd.pos}`:c.cd.chart==='grad'?`CLASS OF ${c.cd.year} · #${c.cd.pos}`:PLC[c.cd.chart]?`${PLC[c.cd.chart].name.toUpperCase()} · #${c.cd.pos}`:`${c.cd.chart==='country'?'COUNTRY GOLD':'COUNTDOWN'} · #${c.cd.pos} · ${c.cd.year}`):c&&c.djSet?'JOSH DJ · '+c.djSet.name:c&&c.wk?'THIS WEEK':c&&c.radio?'RADIO · '+c.radio:c&&c.cont&&!c.house?('FROM · '+String(c.cont).toUpperCase()).slice(0,40):'HOUSE MIX';
  $('#houseTag').classList.toggle('cdTag',!!(c&&c.cd));
  $('#houseTag').classList.toggle('radioTag',!!(c&&c.radio));
  renderRadio();
@@ -3390,6 +3390,7 @@ function djWhy(t,how){
  if(t.cd){const c=t.cd;if(c.chart==='xmas'||c.chart==='xmascd')return`It's Christmas Mode: a Christmas song${c.pos?`, No. ${c.pos} in the Christmas countdown`:''}. Make it festive.`;
   if(c.chart==='grad')return`It's the Class of ${c.year} countdown: No. ${c.pos} of that school year's biggest songs. Celebrate the class first; any joke comes second.`;
   if(c.chart==='dance')return`It's the dance countdown: No. ${c.pos||'?'} on this week's Billboard Dance/Electronic Songs chart. Bring club energy.`;
+  if(c.chart==='christian')return`It's the Christian countdown: No. ${c.pos||'?'} on this week's Billboard Hot Christian Songs chart. Keep it warm and upbeat, and never joke about anyone's faith.`;
   return`It's a chart countdown: No. ${c.pos||'?'}${c.date?` on the Hot 100 for the week of ${c.date}`:''}${c.year&&!c.date?` (${c.year})`:''}.`}
  if(how==='queue')return'Someone requested this song on the jukebox.';
  if(t.smA)return`Artist shuffle just spun the jukebox to ${t.smA} and picked one of their biggest hits at random.`;
@@ -5614,7 +5615,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.79';
+const GT_VERSION='1.80';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 // Mission Control inside GriffTunes (1.79): mission.html in a window, on the jukebox (Settings → System) and the Couch Remote.
 // The jukebox gets no links out (they'd open a browser tab over the full-screen jukebox). Emptied again once it's closed.
@@ -6530,9 +6531,9 @@ async function hostHandle(c,d){
   }
   else if(d.t==='cd'){
    // phone asked for a Hot 100 Rewind / Country Gold countdown: start, stop, or jump to a song
-   const chart=d.chart==='country'?'country':d.chart==='xmas'&&S.xmas?'xmas':d.chart==='dance'&&danceOk()?'dance':'hot100',years=+d.years,pos=+d.pos||0;
-   if(chart!=='xmas'&&chart!=='dance'&&!CD_YEARS.includes(years))throw new Error('That year is not on the list');
-   const same=CD.active&&!CD.grad&&CD.view&&CD.view.rows[0]&&(CD.view.rows[0].cd.chart===chart||(chart==='xmas'&&CD.view.rows[0].cd.chart==='xmascd'))&&(chart==='xmas'||chart==='dance'||CD.year===new Date().getFullYear()-years);
+   const chart=d.chart==='country'?'country':d.chart==='xmas'&&S.xmas?'xmas':PLC[d.chart]&&plcOk()?d.chart:'hot100',years=+d.years,pos=+d.pos||0;
+   if(chart!=='xmas'&&!PLC[chart]&&!CD_YEARS.includes(years))throw new Error('That year is not on the list');
+   const same=CD.active&&!CD.grad&&CD.view&&CD.view.rows[0]&&(CD.view.rows[0].cd.chart===chart||(chart==='xmas'&&CD.view.rows[0].cd.chart==='xmascd'))&&(chart==='xmas'||PLC[chart]||CD.year===new Date().getFullYear()-years);
    if(CD.matching||GY.matching){reply({ok:false,msg:'The jukebox is still finding songs. Give it a moment.'});return}
    if(same){if(pos)cdJump(pos);else stopCountdown();reply({ok:true});return}
    if(CD.active&&!d.force){reply({ok:false,msg:'Another countdown is playing. Stop it first.'});return}
@@ -8391,25 +8392,28 @@ async function huePair(ip){
 }
 
 /* ---------- Countdown: Hot 100 Rewind (this week) + Country #1 hits (year) ---------- */
-const CD={data:null,cdata:null,ddata:null,loading:null,years:0,chart:'hot100',active:false,list:[],idx:0,date:null,year:null,matching:false,cache:{},missing:[]};
+const CD={data:null,cdata:null,pdata:{},loading:null,years:0,chart:'hot100',active:false,list:[],idx:0,date:null,year:null,matching:false,cache:{},missing:[]};
 const CD_YEARS=[0,1,5,10,15,20,25,30,35,40]; // 0 = last week's chart (the newest in the archive)
 const fetchJSON=f=>fetch(f).then(r=>{if(!r.ok)throw new Error('chart file missing');return r.json()});
-/* Dance: Billboard's Hot Dance/Electronic Songs Top 25. A GitHub job (scripts/update_dance.py, daily) reads the fan-made
-   Spotify playlist that copies the chart ("Billboard Hot Dance/Electronic/EDM Songs Top 25 Weekly") from its public page and
-   saves dance-top25.json, because Spotify won't let GriffTunes's developer app read other people's playlists.
-   The jukebox and the phones just load that file: no Spotify requests at all. */
-const danceOk=()=>REMOTE||provider===SPOTIFY;
-async function danceData(){
- if(CD.ddata&&Date.now()-(CD.ddata.at||0)<3600e3)return CD.ddata;
+/* Dance and Christian: this week's Billboard Hot Dance/Electronic Songs and Hot Christian Songs, top 25 of each. Daily GitHub jobs
+   (scripts/update_dance.py) read the fan-made Spotify playlists that copy the charts from their public pages and
+   save dance-top25.json and christian-top25.json, because Spotify won't let GriffTunes's developer app read other people's playlists.
+   The jukebox and the phones just load those files: no Spotify requests at all. */
+const PLC={
+ dance:{tab:'Dance',name:'Dance Countdown',blurb:"This week's Billboard Dance/Electronic Top 25, the songs DJs are playing",one:'dance song',src:'Billboard Dance/Electronic Songs'},
+ christian:{tab:'Christian',name:'Christian Countdown',blurb:"This week's Top 25 on Billboard's Hot Christian Songs",one:'Christian song',src:'Billboard Hot Christian Songs'}};
+const plcOk=()=>REMOTE||provider===SPOTIFY;
+async function plcData(k){
+ const had=CD.pdata[k];if(had&&Date.now()-(had.at||0)<3600e3)return had;
  try{
-  const j=await fetch('dance-top25.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('The dance chart file is missing');return r.json()});
-  CD.ddata={at:Date.now(),date:j.date,prev:j.prev,rows:(j.rows||[]).map(t=>({t:Object.assign({},t,{img:t.img?bigArt(t.img):''})}))};return CD.ddata;
- }catch(e){if(CD.ddata)return CD.ddata;throw e}
+  const j=await fetch(k+'-top25.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(`The ${PLC[k].tab} chart file is missing`);return r.json()});
+  CD.pdata[k]={at:Date.now(),date:j.date,prev:j.prev,rows:(j.rows||[]).map(t=>({t:Object.assign({},t,{img:t.img?bigArt(t.img):''})}))};return CD.pdata[k];
+ }catch(e){if(had)return had;throw e}
 }
-const cdHas=()=>CD.chart==='country'?CD.cdata:CD.chart==='dance'?CD.ddata:CD.data;
+const cdHas=()=>CD.chart==='country'?CD.cdata:PLC[CD.chart]?CD.pdata[CD.chart]:CD.data;
 async function cdData(){
- if(CD.chart==='dance'&&!danceOk())CD.chart='hot100';
- if(CD.chart==='dance')return danceData();
+ if(PLC[CD.chart]&&!plcOk())CD.chart='hot100';
+ if(PLC[CD.chart])return plcData(CD.chart);
  if(CD.chart==='country'){if(!CD.cdata)CD.cdata=await fetchJSON('country-top20.json');return CD.cdata}
  if(CD.chart==='xmas'&&!S.xmas)CD.chart='hot100';
  if(!CD.data){if(!CD.loading)CD.loading=fetchJSON('hot100-top20.json').finally(()=>{CD.loading=null});CD.data=await CD.loading}
@@ -8427,12 +8431,12 @@ function cdMove(pos,lw){if(!lw)return['new','NEW'];if(lw===pos)return['same','�
 // Unified view of the selected chart: rows are {pos,title,artist,sub,badge:[cls,txt],cd}
 function cdView(years){
  const yr=new Date().getFullYear()-years;
- if(CD.chart==='dance'){
-  const D=CD.ddata||{rows:[]},prev=D.prev&&D.prev.ids,date=D.date||null,y=date?+date.slice(0,4):new Date().getFullYear();
-  const old=date&&Date.now()-new Date(date+'T12:00:00').getTime()>13*864e5;
+ if(PLC[CD.chart]){
+  const D=CD.pdata[CD.chart]||{rows:[]},prev=D.prev&&D.prev.ids,date=D.date||null,y=date?+date.slice(0,4):new Date().getFullYear();
+  const old=date&&Date.now()-new Date(date+'T12:00:00').getTime()>7*864e5;
   return{year:y,date,heading:(date?`Chart week of ${fmtWeek(date)}`:'This week')+(old?' · not updated lately':''),rows:D.rows.map((x,i)=>{const pos=i+1,t=x.t,lw=prev?prev.indexOf(t.id)+1:null;
    return{pos,title:t.name,artist:t.artist,img:t.img,track:REMOTE?null:t,sub:lw?`${t.artist} · last week #${lw}`:lw===0?`${t.artist} · new this week`:t.artist,
-    badge:lw==null?['same','']:cdMove(pos,lw),cd:{chart:'dance',pos,year:y,date,lw}}})};
+    badge:lw==null?['same','']:cdMove(pos,lw),cd:{chart:CD.chart,pos,year:y,date,lw}}})};
  }
  if(CD.chart==='xmas'){
   const L=xmasChart();
@@ -8452,9 +8456,9 @@ function cdView(years){
 }
 async function openCountdown(){
  const panel=$('#cdPanel');
- if(CD.chart==='dance'&&!danceOk())CD.chart='hot100';
- if(!cdHas()||CD.chart==='dance'){if(!cdHas())panel.innerHTML='<div class="loading"><div class="spin"></div><div>Loading the charts…</div></div>';
-  try{await cdData()}catch(e){if(!cdHas()){panel.innerHTML=`<div class="loading">Couldn't load ${CD.chart==='dance'?'the dance chart':'the chart archive'}<br><small>${esc(e.message)}</small>${CD.chart==='dance'?'<br><button class="cdYear" data-cdc="hot100" style="margin-top:14px;padding:10px 18px"><b>Back to Hot 100</b></button>':''}</div>`;return}}}
+ if(PLC[CD.chart]&&!plcOk())CD.chart='hot100';
+ if(!cdHas()||PLC[CD.chart]){if(!cdHas())panel.innerHTML='<div class="loading"><div class="spin"></div><div>Loading the charts…</div></div>';
+  try{await cdData()}catch(e){if(!cdHas()){panel.innerHTML=`<div class="loading">Couldn't load ${PLC[CD.chart]?`the ${PLC[CD.chart].tab} chart`:'the chart archive'}<br><small>${esc(e.message)}</small>${PLC[CD.chart]?'<br><button class="cdYear" data-cdc="hot100" style="margin-top:14px;padding:10px 18px"><b>Back to Hot 100</b></button>':''}</div>`;return}}}
  if(tabId!=='countdown')return;
  renderCountdown();
 }
@@ -8469,11 +8473,11 @@ function renderCountdown(){
  if(!CD.active&&CD.chart!=='country'&&CD.wanted!=null){CD.years=CD.wanted;CD.wanted=null}
  const yr=yr0,v=CD.active&&CD.view?CD.view:cdView(CD.years),cty=CD.chart==='country';
  const hasYear=n=>!cty||!!(CD.cdata.years[String(yr-n)]||[]).length;
- panel.innerHTML=`<div class="cdHead"><div><h2>${CD.chart==='xmas'?'Christmas Countdown':CD.chart==='dance'?'Dance Countdown':cty?'Country Gold':'Hot 100 Rewind'}</h2><p>${CD.chart==='xmas'?'The biggest Christmas songs ever on the Billboard Hot 100':CD.chart==='dance'?"This week's Billboard Dance/Electronic Top 25, the songs DJs are playing":cty?"Each year's #1 country hits, built up to its longest-running #1":"This week's Top 20, straight from the Billboard Hot 100 archives"}</p></div>
-  <div class="seg cdChart"><button data-cdc="hot100" class="${CD.chart==='hot100'?'on':''}"${CD.active?' disabled':''}>Hot 100</button><button data-cdc="country" class="${cty?'on':''}"${CD.active?' disabled':''}>Country</button>${danceOk()?`<button data-cdc="dance" class="${CD.chart==='dance'?'on':''}"${CD.active?' disabled':''}>Dance</button>`:''}${S.xmas?`<button data-cdc="xmas" class="${CD.chart==='xmas'?'on':''}"${CD.active?' disabled':''}>Christmas</button>`:''}</div></div>
-  <div class="cdYears"${CD.chart==='xmas'||CD.chart==='dance'?' style="display:none"':''}>${CD_YEARS.map(n=>`<button class="cdYear${(CD.active?CD.year===yr-n:CD.years===n)?' on':''}" data-cdy="${n}"${CD.active||!hasYear(n)?' disabled':''}>${n?`<b>${yr-n}</b><small>${n===1?'1 yr ago':n+' yrs ago'}</small>`:`<b>${!cty&&CD.data?fmtMon(cdWeek(0)):'Latest'}</b><small>Last week</small>`}</button>`).join('')}</div>
+ panel.innerHTML=`<div class="cdHead"><div><h2>${CD.chart==='xmas'?'Christmas Countdown':PLC[CD.chart]?PLC[CD.chart].name:cty?'Country Gold':'Hot 100 Rewind'}</h2><p>${CD.chart==='xmas'?'The biggest Christmas songs ever on the Billboard Hot 100':PLC[CD.chart]?PLC[CD.chart].blurb:cty?"Each year's #1 country hits, built up to its longest-running #1":"This week's Top 20, straight from the Billboard Hot 100 archives"}</p></div>
+  <div class="seg cdChart"><button data-cdc="hot100" class="${CD.chart==='hot100'?'on':''}"${CD.active?' disabled':''}>Hot 100</button><button data-cdc="country" class="${cty?'on':''}"${CD.active?' disabled':''}>Country</button>${plcOk()?Object.keys(PLC).map(k=>`<button data-cdc="${k}" class="${CD.chart===k?'on':''}"${CD.active?' disabled':''}>${PLC[k].tab}</button>`).join(''):''}${S.xmas?`<button data-cdc="xmas" class="${CD.chart==='xmas'?'on':''}"${CD.active?' disabled':''}>Christmas</button>`:''}</div></div>
+  <div class="cdYears"${CD.chart==='xmas'||PLC[CD.chart]?' style="display:none"':''}>${CD_YEARS.map(n=>`<button class="cdYear${(CD.active?CD.year===yr-n:CD.years===n)?' on':''}" data-cdy="${n}"${CD.active||!hasYear(n)?' disabled':''}>${n?`<b>${yr-n}</b><small>${n===1?'1 yr ago':n+' yrs ago'}</small>`:`<b>${!cty&&CD.data?fmtMon(cdWeek(0)):'Latest'}</b><small>Last week</small>`}</button>`).join('')}</div>
   <div class="cdBar"><span class="cdWeek">${esc(v.heading)}</span>
-  <button class="cdGo${CD.active?' stop':''}" id="cdGo"${CD.matching||!v.rows.length?' disabled':''}>${CD.matching?'Finding songs…':CD.active?'Stop countdown':`Start countdown · #${CD.chart==='xmas'||CD.chart==='dance'?v.rows.length:Math.min(20,v.rows.length)} → #1`}</button></div>
+  <button class="cdGo${CD.active?' stop':''}" id="cdGo"${CD.matching||!v.rows.length?' disabled':''}>${CD.matching?'Finding songs…':CD.active?'Stop countdown':`Start countdown · #${CD.chart==='xmas'||PLC[CD.chart]?v.rows.length:Math.min(20,v.rows.length)} → #1`}</button></div>
   <div class="cdList" id="cdList">${v.rows.length?v.rows.map(r=>`<div class="cdRow" data-pos="${r.pos}"><span class="n">${r.pos}</span>${cdArtTag(r)}<span class="m"><b>${esc(r.title)}</b><span>${esc(r.sub)}</span></span><span class="mv ${r.badge[0]}">${r.badge[1]}</span></div>`).join(''):'<div class="loading">No chart for this year yet</div>'}</div>`;
  renderCdRows();cdArtFill($('#cdList'));
 }
@@ -8534,7 +8538,7 @@ async function startCountdown(fromPos){
   try{await cdResolve(first)}catch(e){toast(e.message,'warn');return}
   await gfLoad();GF.y=null;
   CD.active=true;CD.grad=null;CD.idx=0;CD.list=list;CD.missing=list.filter(x=>x.state==='miss').map(x=>x.cd.pos);CD.view=v;CD.date=v.date;CD.year=v.year;
-  sfx('coin');toast(CD.chart==='xmas'?'Christmas Countdown':CD.chart==='dance'?`Dance Countdown · ${v.date?fmtWeek(v.date):'this week'}`:CD.chart==='country'?`Country Gold · ${v.year}`:`Hot 100 Rewind · ${fmtWeek(v.date)}`);
+  sfx('coin');toast(CD.chart==='xmas'?'Christmas Countdown':PLC[CD.chart]?`${PLC[CD.chart].name} · ${v.date?fmtWeek(v.date):'this week'}`:CD.chart==='country'?`Country Gold · ${v.year}`:`Hot 100 Rewind · ${fmtWeek(v.date)}`);
   if(fromPos)await cdJump(fromPos);
   else if(startsNow())advance();
   else toast('The countdown starts after the current picks');
@@ -8554,7 +8558,7 @@ async function cdNext(){
  if(!CD.active)return null;
  while(CD.idx<CD.list.length){const x=CD.list[CD.idx++];try{await cdResolve(x)}catch(e){}if(x.track)return x}
  CD.active=false;const top=[...CD.list].reverse().find(x=>x.track)||CD.list[CD.list.length-1];
- toast(top&&top.track?(top.cd.chart==='xmascd'?`That's the Christmas Countdown! #1: ${top.track.name}`:top.cd.chart==='dance'?`That's the Dance Countdown! This week's #1: ${top.track.name}`:top.cd.chart==='grad'?`That's the Senior Countdown! The Class of ${top.cd.year}'s #1: ${top.track.name}`:top.cd.chart==='country'?(top.cd.chrono?`That's the countdown! The last country #1 of ${top.cd.year}: ${top.track.name}`:`That's the countdown! ${top.cd.year}'s biggest #1: ${top.track.name}`):`That's the countdown! #1 this week in ${top.cd.year}: ${top.track.name}`):"That's the countdown!");
+ toast(top&&top.track?(top.cd.chart==='xmascd'?`That's the Christmas Countdown! #1: ${top.track.name}`:PLC[top.cd.chart]?`That's the ${PLC[top.cd.chart].name}! This week's #1: ${top.track.name}`:top.cd.chart==='grad'?`That's the Senior Countdown! The Class of ${top.cd.year}'s #1: ${top.track.name}`:top.cd.chart==='country'?(top.cd.chrono?`That's the countdown! The last country #1 of ${top.cd.year}: ${top.track.name}`:`That's the countdown! ${top.cd.year}'s biggest #1: ${top.track.name}`):`That's the countdown! #1 this week in ${top.cd.year}: ${top.track.name}`):"That's the countdown!");
  if(tabId==='countdown')renderCountdown();
  return null;
 }
@@ -10392,7 +10396,7 @@ function gfReset(y){GF.y=y;GF.usedE=new Set();GF.usedS=new Set();GF.songs=0;GF.s
 function gfYear(c){if(c&&/^xmas/.test(c.chart)){if(GF.y!=='x')gfReset('x');return xmasData()}if(!c||!GF.data)return null;const g=c.chart==='grad',k=(g?'g':'c')+c.year,d=g?GF.data.years&&GF.data.years[c.year]:GF.data.cal&&GF.data.cal[c.year];if(d&&GF.y!==k)gfReset(k);return d}
 const gfMonth=(d,n)=>{const[y,m]=d.split('-').map(Number),t=y*12+m-1+n;return`${Math.floor(t/12)}-${String(t%12+1).padStart(2,'0')}`};
 function gfRange(c){if(c.chart==='grad')return[(c.first||'').slice(0,7),(c.last||'').slice(0,7)];const d=c.date||c.first;return d?[gfMonth(d,-1),gfMonth(d,1)]:['','']}
-const gfBadge=c=>/^xmas/.test(c.chart)?'MERRY<b>XMAS</b>':c.chart==='dance'?`DANCE<b>'${String(c.year).slice(2)}</b>`:c.chart==='yacht'?`⚓ YACHT<b>'${String(c.year).slice(2)}</b>`:`${c.chart==='grad'?'CLASS OF':c.chart==='country'?'COUNTRY':'HOT 100'}<b>'${String(c.year).slice(2)}</b>`;
+const gfBadge=c=>/^xmas/.test(c.chart)?'MERRY<b>XMAS</b>':PLC[c.chart]?`${PLC[c.chart].tab.toUpperCase()}<b>'${String(c.year).slice(2)}</b>`:c.chart==='yacht'?`⚓ YACHT<b>'${String(c.year).slice(2)}</b>`:`${c.chart==='grad'?'CLASS OF':c.chart==='country'?'COUNTRY':'HOT 100'}<b>'${String(c.year).slice(2)}</b>`;
 const gfWhen=m=>`${MON[+m.slice(5,7)-1]} '${m.slice(2,4)}`;
 // An event from while this song was on the chart, else any unused event, else a whole-year fact
 function gfPickEvent(d,from,to){
@@ -10566,7 +10570,7 @@ function gfNP(){
 function gfTick(){
  gfNP();
  const c=P.current&&P.current.cd;
- if(!c||!CD.active||c.chart==='dance'||P.paused||!P.dur||P.dur<60000||S.gradFacts===false)return;
+ if(!c||!CD.active||PLC[c.chart]||P.paused||!P.dur||P.dur<60000||S.gradFacts===false)return;
  if(GF.songs<1||GF.songs%4||GF.flashFor===GF.shown)return;
  const left=P.dur-P.pos;if(left>15000||left<5000)return;
  const d=gfYear(c);if(!d)return;
@@ -10591,10 +10595,10 @@ function cdCard(x){
  }else if(c.chart==='country'){
   $('#cdWhen').textContent=c.chrono?`Country Gold · #1 on ${fmtWeek(c.first)}`:c.pos===1?`${c.year}'s biggest country #1`:`Country Gold · Number ${c.pos} of ${c.year}`;
   $('#cdStats').textContent=c.radio?`Hit #1 on country radio in ${c.year}`:`#1 for ${c.weeks} week${c.weeks===1?'':'s'} · first hit #1 ${fmtWeek(c.first)}`;
- }else if(c.chart==='dance'){
-  $('#cdWhen').textContent=c.pos===1?'The #1 dance song this week':`Dance Countdown · Number ${c.pos} this week`;
+ }else if(PLC[c.chart]){
+  $('#cdWhen').textContent=c.pos===1?`The #1 ${PLC[c.chart].one} this week`:`${PLC[c.chart].name} · Number ${c.pos} this week`;
   const[cls,mv]=c.lw==null?['','']:cdMove(c.pos,c.lw);
-  $('#cdStats').textContent=['Billboard Dance/Electronic Songs',cls==='new'?'New this week':cls==='same'?'Holding steady':cls==='up'?`Up ${mv.slice(1)} from #${c.lw}`:cls==='down'?`Down ${mv.slice(1)} from #${c.lw}`:''].filter(Boolean).join(' · ');
+  $('#cdStats').textContent=[PLC[c.chart].src,cls==='new'?'New this week':cls==='same'?'Holding steady':cls==='up'?`Up ${mv.slice(1)} from #${c.lw}`:cls==='down'?`Down ${mv.slice(1)} from #${c.lw}`:''].filter(Boolean).join(' · ');
  }else{
   const[cls,mv]=cdMove(c.pos,c.lw);
   $('#cdWhen').textContent=c.pos===1?`The #1 song this week in ${c.year}`:`Number ${c.pos} this week in ${c.year}`;
@@ -11056,7 +11060,7 @@ const TIP_ATTR={
  saver:el=>({art:'Screensaver: full-screen fine art paintings',np:'Screensaver: big now-playing screen',deck:'Screensaver: the turntable'})[el.dataset.saver],
  mode:el=>el.dataset.mode==='spotify'?'Play music from your Spotify account':'Try GriffTunes with sample music',
  dksp:el=>el.dataset.dksp==='45'?'45 RPM':'33⅓ RPM',
- cdc:el=>el.dataset.cdc==='country'?'Country #1 hits from a past year':'Billboard Hot 100 top 20 from this week in a past year',
+ cdc:el=>el.dataset.cdc==='country'?'Country #1 hits from a past year':PLC[el.dataset.cdc]?PLC[el.dataset.cdc].blurb:'Billboard Hot 100 top 20 from this week in a past year',
  cdy:el=>+el.dataset.cdy===0?'Last week: the newest Hot 100 chart':+el.dataset.cdy===1?'This week, 1 year ago':`This week, ${el.dataset.cdy} years ago`,
  dev:()=>'Play on this speaker',
  famdel:()=>'Remove this family member',

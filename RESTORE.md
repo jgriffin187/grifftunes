@@ -27,7 +27,7 @@ git push -u origin main
 
 Then, on GitHub: **Settings → Pages →** Deploy from a branch, `main`, `/ (root)`. The site will be at `https://jgriffin187.github.io/grifftunes/`.
 If the repo name or account changes, the address changes too, and the Spotify Redirect URI (step 3) has to change with it.
-**Actions:** turn on all three workflows: "Update Hot 100 charts" (every Wednesday), "Update dance chart" (every day) and "Mission Control" (every hour).
+**Actions:** turn on all four workflows: "Update Hot 100 charts" (every Wednesday), "Update dance chart" (every day), "Update Christian chart" (every day) and "Mission Control" (every hour).
 
 **If the CDNs ever disappear:** copy `peerjs.min.js` and `qrcode.js` from `third-party/` into `vendor/`, and point `PEER_URLS` and the qrcode URL in `index.html` at them. The fonts in `third-party/` are a fallback for the Google Fonts link.
 

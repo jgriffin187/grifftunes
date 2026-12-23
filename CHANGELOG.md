@@ -2,6 +2,12 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.80 and GriffTunes Car 1.68 — December 23, 2026
+
+- **New: Christian Countdown**, next to Dance in the Countdown tab on the jukebox, the Couch Remote and Car: the top 25 of this week's Billboard Hot Christian Songs, #25 to #1. A daily GitHub job (`update-christian.yml`) keeps `christian-top25.json` current from a fan-made Spotify playlist that copies the chart. The jukebox makes no Spotify requests for it.
+- **Mission Control has a Christian chart light**, with the same checks as the dance chart.
+- **Fixed: the Dance Countdown's date was a week early.** Billboard publishes on Tuesdays and dates the chart for the coming Saturday; the job used the past Saturday. The songs were always right.
+
 ## 1.79 — December 22, 2026
 
 - **Mission Control opens inside GriffTunes:** Settings → System → Open Mission Control on the jukebox, and a Mission Control button on the Couch Remote. Both say right there whether anything is broken.

@@ -63,14 +63,15 @@ def light(status, summary, detail='', fix=(), last=None, next=None, link=None, l
     return dict(status=status, summary=summary, detail=detail, fix=list(fix), last=iso(last), next=next, link=link, linkText=link_text)
 
 # ---------- the scheduled jobs ----------
-def dance(t, rep, st):
-    url = f'{GH}/actions/workflows/update-dance.yml'
+def playlist_chart(t, name):
+    """The dance and Christian charts: a daily job each, same kind of file."""
+    url = f'{GH}/actions/workflows/update-{name}.yml'
     kw = dict(next='Every day, usually late morning to mid-afternoon', link=url, link_text='Open the job on GitHub')
     rerun = ['Open the job on GitHub, tap the newest run and read the red step.', 'Tap "Run workflow" to try again.']
-    last, good = runs('update-dance.yml')
+    last, good = runs(f'update-{name}.yml')
     at = ts(good['updated_at']) if good else None
     kw['last'] = at
-    d = load('dance-top25.json'); rows = d['rows']
+    d = load(f'{name}-top25.json'); rows = d['rows']
     if len(rows) < 15 or any(not r.get('id') or not r.get('name') for r in rows):
         return light('red', f'The chart is damaged: only {len(rows)} usable songs', fix=rerun, **kw)
     if not at or t - at > 3 * D + 12 * H:
@@ -80,13 +81,16 @@ def dance(t, rep, st):
     if last['conclusion'] != 'success':
         return light('yellow', 'The last try failed', 'It tries again by itself every day.', rerun, **kw)
     cd = datetime.fromisoformat(d['date']).date(); old = (t.astimezone(TZ).date() - cd).days
-    if old > 16:
+    if old > 9:   # a chart is dated the Saturday after it comes out, so the next one is due 3 or 4 days past its date
         return light('yellow', f'The chart itself is stuck on {day(cd)}', 'The job runs, but the Spotify playlist it copies has stopped changing.',
                      ['Check whether the playlist is still kept up. If not, ask Claude to find another source.'], **kw)
     blank = sum(not r.get('img') for r in rows)
     if blank or len(rows) < 25:
         return light('yellow', f'{blank} covers missing' if blank else f'Only {len(rows)} of 25 songs', 'The chart still plays.', rerun, **kw)
     return light('green', f'25 songs, chart of {day(cd)}', **kw)
+
+def dance(t, rep, st): return playlist_chart(t, 'dance')
+def christian(t, rep, st): return playlist_chart(t, 'christian')
 
 def hot100(t, rep, st):
     kw = dict(next='Wednesdays (GitHub sometimes runs it Thursday)', link=f'{GH}/actions/workflows/update-charts.yml', link_text='Open the job on GitHub')
@@ -368,7 +372,7 @@ def version(t, rep, st):
     if late > D: return light('yellow', said, 'Behind for more than a day.', fix, last=at)
     return light('green', said, 'It updates by itself at a quiet moment.', last=at)
 
-LIGHTS = [('dance', 'Dance chart', 'jobs', dance), ('hot100', 'Hot 100', 'jobs', hot100), ('weekly', 'This Week picks', 'jobs', weekly),
+LIGHTS = [('dance', 'Dance chart', 'jobs', dance), ('christian', 'Christian chart', 'jobs', christian), ('hot100', 'Hot 100', 'jobs', hot100), ('weekly', 'This Week picks', 'jobs', weekly),
           ('playlist', 'This Week playlist', 'jobs', playlist), ('ratings', 'Ratings to Claude', 'jobs', ratings),
           ('releases', 'New Releases', 'jobs', releases), ('djprofile', 'Josh DJ profile', 'jobs', djprofile), ('backup', 'Offsite backup', 'jobs', backup), ('finder', 'Overnight song finder', 'jobs', finder),
           ('gemini', 'Writing (Gemini)', 'dj', gemini), ('voice', 'Voice', 'dj', voice), ('onair', 'On the speakers', 'dj', onair),

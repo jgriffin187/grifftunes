@@ -345,7 +345,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.67';
+const CAR_VERSION='1.68';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -502,7 +502,8 @@ const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICT
 const artTag=t=>{const im=artOf(t);return t&&t.id?`<img src="${esc(im||BLANK)}"${im?'':' class="ph"'} data-aid="${esc(t.id)}" alt="" loading="lazy">`:'<span class="ph"></span>'};
 
 /* ---------- chart data ---------- */
-const CH={hot:null,country:null,dance:null};
+const CH={hot:null,country:null,dance:null,christian:null};
+const PLC={dance:'Dance Countdown',christian:'Christian Countdown'}; // this week's charts, from <chart>-top25.json
 const fetchJSON=f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f+' is missing');return r.json()});
 async function hotData(){if(!CH.hot)CH.hot=fetchJSON('hot100-top20.json').catch(e=>{CH.hot=null;throw e});return CH.hot}
 const CD_YEARS=[0,1,5,10,15,20,25,30,35,40];
@@ -989,8 +990,8 @@ async function openArtist(a){
 const CDS=Object.assign({chart:'hot',years:0},st.get('cd',{}));
 function cdRows(){
  const yr=new Date().getFullYear()-CDS.years;
- if(CDS.chart==='dance'){const D=CH.dance||{rows:[]},prev=D.prev&&D.prev.ids;
-  return{heading:D.date?`Chart week of ${fmtWeek(D.date)}`:'This week',label:'Dance Countdown',rows:(D.rows||[]).map((t,i)=>{const pos=i+1,lw=prev?prev.indexOf(t.id)+1:null;
+ if(PLC[CDS.chart]){const D=CH[CDS.chart]||{rows:[]},prev=D.prev&&D.prev.ids;
+  return{heading:D.date?`Chart week of ${fmtWeek(D.date)}`:'This week',label:PLC[CDS.chart],rows:(D.rows||[]).map((t,i)=>{const pos=i+1,lw=prev?prev.indexOf(t.id)+1:null;
    return{pos,title:t.name,artist:t.artist,t:Object.assign({},t,{img:t.img?bigArt(t.img):''}),sub:lw?`${t.artist} · last week #${lw}`:t.artist,badge:lw==null?['same','']:cdMove(pos,lw)}})}}
  if(CDS.chart==='xmas'){return{heading:'The biggest Christmas songs in Hot 100 Top 20 history',label:'Christmas Countdown',rows:xmasChart(CH.hotJ).map(s=>({pos:s.pos,title:s.title,artist:s.artist,sub:`${s.artist} · peak #${s.peak}`,badge:['up','#'+s.peak]}))}}
  if(CDS.chart==='country'){let L=(CH.countryJ&&CH.countryJ.years[String(yr)])||[];
@@ -1001,11 +1002,11 @@ function cdRows(){
 async function cdLoad(){
  if(!CH.hotJ)CH.hotJ=await hotData();
  if(CDS.chart==='country'&&!CH.countryJ)CH.countryJ=await fetchJSON('country-top20.json');
- if(CDS.chart==='dance'&&!CH.dance)CH.dance=await fetch('dance-top25.json',{cache:'no-cache'}).then(r=>r.json());
+ if(PLC[CDS.chart]&&!CH[CDS.chart]){const k=CDS.chart;CH[k]=await fetch(k+'-top25.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('chart file missing');return r.json()})}
  await libLoad();
 }
 async function renderCountdown(){
- const v=$('#view');if(!CH.hotJ||(CDS.chart==='country'&&!CH.countryJ)||(CDS.chart==='dance'&&!CH.dance))v.innerHTML=spinner('Loading the charts…');
+ const v=$('#view');if(!CH.hotJ||(CDS.chart==='country'&&!CH.countryJ)||(PLC[CDS.chart]&&!CH[CDS.chart]))v.innerHTML=spinner('Loading the charts…');
  try{await cdLoad()}catch(e){if(TAB==='countdown')v.innerHTML=`<div class="loading">Couldn't load the charts<br><small>${esc(e.message)}</small></div>`;return}
  if(TAB!=='countdown')return;
  if(CDS.chart==='xmas'&&!xmasSeason())CDS.chart='hot';
@@ -1013,9 +1014,9 @@ async function renderCountdown(){
  if(cty&&!(CH.countryJ.years[String(yr0-CDS.years)]||[]).length){const n=CD_YEARS.find(n=>(CH.countryJ.years[String(yr0-n)]||[]).length);if(n!=null)CDS.years=n}
  const V=cdRows(),rows=V.rows.map(r=>Object.assign(r,{t:r.t||libGet(r.title,r.artist)}));CDS.view=V;
  const found=rows.filter(r=>r.t).length,top=Math.max(0,...rows.map(r=>r.pos));
- const title={hot:'Hot 100 Rewind',country:'Country Gold',dance:'Dance Countdown',xmas:'Christmas Countdown'}[CDS.chart];
+ const title={hot:'Hot 100 Rewind',country:'Country Gold',...PLC,xmas:'Christmas Countdown'}[CDS.chart];
  v.innerHTML=`<div class="cdHead"><h2>${title}</h2></div>
-  <div class="seg">${[['hot','Hot 100'],['country','Country'],['dance','Dance']].concat(xmasSeason()?[['xmas','🎄 Christmas']]:[]).map(([k,n])=>`<button data-cdc="${k}" class="${CDS.chart===k?'on':''}">${n}</button>`).join('')}</div>
+  <div class="seg">${[['hot','Hot 100'],['country','Country'],['dance','Dance'],['christian','Christian']].concat(xmasSeason()?[['xmas','🎄 Christmas']]:[]).map(([k,n])=>`<button data-cdc="${k}" class="${CDS.chart===k?'on':''}">${n}</button>`).join('')}</div>
   ${CDS.chart==='hot'||cty?`<div class="years">${CD_YEARS.map(n=>`<button data-cdy="${n}" class="${CDS.years===n?'on':''}"${cty&&!(CH.countryJ.years[String(yr0-n)]||[]).length?' disabled':''}>${n?`<b>${yr0-n}</b><small>${n===1?'1 yr ago':n+' yrs ago'}</small>`:`<b>Latest</b><small>Last week</small>`}</button>`).join('')}</div>`:''}
   <p class="week">${esc(V.heading)}</p>
   <button class="bigBtn gold" id="cdGo"${found?'':' disabled'}>▶ Count down #${top} → #1</button>

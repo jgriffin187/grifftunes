@@ -25,6 +25,7 @@ jobs:
           sparse-checkout: |
             /index.html
             /dance-top25.json
+            /christian-top25.json
             /hot100-top20.json
             /weekly/latest.json
             /scripts/mission_control.py

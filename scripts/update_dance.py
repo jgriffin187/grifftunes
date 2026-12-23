@@ -76,9 +76,9 @@ def main():
     old_ids = (old.get('ids') or [r['id'] for r in old['rows']]) if old else None
     if old_ids == ids:
         print('No change'); return
-    # no date in the description: Billboard-style chart date, the Saturday on or before today
+    # no date in the description (the usual case): Billboard publishes on Tuesdays, dated the Saturday after
     t = date.today()
-    d = chart_date(desc) or date.fromordinal(t.toordinal() - (t.weekday() - 5) % 7).isoformat()
+    d = chart_date(desc) or date.fromordinal(t.toordinal() - (t.weekday() - 1) % 7 + 4).isoformat()
     prev = old.get('prev') if old else None
     if old and old.get('date') != d:
         prev = {'date': old['date'], 'ids': old_ids}
