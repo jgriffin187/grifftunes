@@ -72,7 +72,7 @@ If the repo name or account changes, the address changes too, and the Spotify Re
 
 ## Monthly backups (Mac mini)
 
-The Mac mini makes the zip by itself on the 1st of every month at 3:17 AM and saves it to Google Drive → GriffTunes Backups. It keeps the newest 6. A notification then reminds you to save the jukebox's own backup file into the same folder. It was set up once with:
+The Mac mini makes the zip by itself on the 1st of every month at 3:17 AM and saves it to Google Drive → GriffTunes Backups. It keeps the newest 6. If macOS doesn't let it delete old zips, the backup still counts, the log says so, and you can delete them by hand. A second backup on the same day replaces the first, or gets the time added to its name if it can't. A notification then reminds you to save the jukebox's own backup file into the same folder. It was set up once with:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jgriffin187/grifftunes/main/scripts/install_mac_backup.sh | bash

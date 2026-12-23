@@ -46,8 +46,8 @@ echo "=== \$(date) ==="
 cd "$SRC"
 git fetch --quiet origin && git checkout --quiet main && git reset --quiet --hard origin/main
 bash scripts/make_backup.sh "$DEST"
-# keep the newest $KEEP zips
-ls -1t "$DEST"/GriffTunes-backup-*.zip 2>/dev/null | tail -n +$((KEEP+1)) | while IFS= read -r f; do echo "removing old \$f"; rm -f "\$f"; done
+# keep the newest $KEEP zips (macOS can refuse the delete: the backup still counts, and the old zip stays)
+ls -1t "$DEST"/GriffTunes-backup-*.zip 2>/dev/null | tail -n +$((KEEP+1)) | while IFS= read -r f; do echo "removing old \$f"; rm -f "\$f" || echo "macOS wouldn't allow it: delete it by hand"; done
 bash scripts/report_backup.sh ok "\$(ls -1t "$DEST"/GriffTunes-backup-*.zip | head -1)" || true
 osascript -e 'display notification "Monthly backup saved to Google Drive. Now tap Save backup on the jukebox (Settings → System → Offsite backup) and put that file in GriffTunes Backups too." with title "GriffTunes backup"' || true
 EOF

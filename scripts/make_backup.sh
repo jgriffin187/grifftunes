@@ -48,7 +48,12 @@ if [ -n "$NOTES" ] && [ -d "$NOTES" ]; then mkdir -p "$PKG/notes"; cp -r "$NOTES
 # 5. Checksums (inside the package) and the zip
 if command -v sha256sum >/dev/null; then SUM="sha256sum"; else SUM="shasum -a 256"; fi   # macOS has shasum
 ( cd "$PKG" && find . -type f ! -name SHA256SUMS | LC_ALL=C sort | while IFS= read -r f; do $SUM "$f"; done > SHA256SUMS )
-rm -f "$OUT/$NAME.zip"
-( cd "$WORK" && zip -qr -X "$OUT/$NAME.zip" "$NAME" )
+ZIP="$OUT/$NAME.zip"
+# macOS can refuse to let the background job delete files in Google Drive: keep that zip and add the time to this one's name
+if [ -e "$ZIP" ] && ! rm -f "$ZIP"; then
+  ZIP="$OUT/$NAME-$(TZ=America/Denver date +%H%M%S).zip"
+  echo "Couldn't replace today's earlier zip, so this one gets its own name." >&2
+fi
+( cd "$WORK" && zip -qr -X "$ZIP" "$NAME" )
 cat "$PKG/BACKUP-INFO.txt"
-echo "Wrote $OUT/$NAME.zip ($(du -h "$OUT/$NAME.zip" | cut -f1))"
+echo "Wrote $ZIP ($(du -h "$ZIP" | cut -f1))"

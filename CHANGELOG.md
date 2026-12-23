@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## Backup fix — December 23, 2026 (no new version)
+
+- **The Mac mini's backup no longer stops when macOS won't let it delete an old zip.** A second backup on the same day gets the time added to its name, and old zips that can't be removed stay until you delete them. Run the setup command in `RESTORE.md` once more on the Mac mini to get all of it.
+
 ## 1.80.3 — December 23, 2026
 
 - **Couch Remote: rows of album covers slide with your finger again,** on the tabs, in search and on artist pages. An iPhone wouldn't scroll them, so GriffTunes now moves them itself, with a glide when you let go. Up-and-down scrolling and taps work as before.
