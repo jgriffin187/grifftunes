@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.80.2 — December 23, 2026
+
+- **Couch Remote: the A–Z letters are all in view,** and so are the Artists and Christmas chips and the Countdown years. They had the same trouble sliding sideways on an iPhone.
+
 ## 1.80.1 — December 23, 2026
 
 - **Couch Remote: every tab is in view.** The tab bar (My Albums, Countdown, Grad Year…) wouldn't slide sideways on an iPhone, so the last tabs couldn't be reached. On phones the tabs now sit on a few rows. The jukebox screen is unchanged.

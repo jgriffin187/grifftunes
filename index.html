@@ -1686,6 +1686,13 @@ html.npTight2 .ymMeter{margin-top:6px;padding:6px 10px}
  /* 1.80.1: every tab in view, on a few rows (the sideways-sliding bar wouldn't slide on Josh's iPhone) */
  .tabs{flex-wrap:wrap;overflow:visible;gap:8px}
  .tab{flex:1 1 auto;height:44px;padding:0 13px;font-size:15px}
+ /* 1.80.2: the same for the A–Z letters, the Artists / Christmas chips and the Countdown years */
+ .shelfHead{flex-wrap:wrap}
+ .artChips{order:3;flex:1 1 100%;flex-wrap:wrap;overflow:visible;margin:8px 0 6px}
+ .artChips.azOn{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:10px 0 8px}
+ .aChip.az{width:auto;height:40px;font-size:16px;border-radius:12px}
+ .cdYears{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;overflow:visible}
+ .cdYear{min-width:0;padding:8px 2px}.cdYear b{font-size:14px;white-space:nowrap}.cdYear small{font-size:9px;letter-spacing:0;white-space:nowrap}
  .queue{max-height:340px}
  .flow{height:300px;flex:none}
  .shelf{height:420px;flex:none}
@@ -5619,7 +5626,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.80.1';
+const GT_VERSION='1.80.2';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 // Mission Control inside GriffTunes (1.79): mission.html in a window, on the jukebox (Settings → System) and the Couch Remote.
 // The jukebox gets no links out (they'd open a browser tab over the full-screen jukebox). Emptied again once it's closed.
