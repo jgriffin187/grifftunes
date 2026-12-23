@@ -68,7 +68,7 @@ footer{margin-top:30px;color:var(--muted);font-size:14px}
 const SRC='https://raw.githubusercontent.com/jgriffin187/grifftunes/status/status.json';
 const WORD={green:'Good',yellow:'Watch',red:'Broken',gray:'Unknown'};
 const ICON={green:'<path d="M5 13l5 5 9-11"/>',yellow:'<path d="M12 5v9M12 19v.01"/>',red:'<path d="M6 6l12 12M18 6L6 18"/>',gray:'<path d="M6 12h12"/>'};
-const GROUPS=[['jobs','Scheduled jobs'],['jukebox','Jukebox']];
+const GROUPS=[['jobs','Scheduled jobs'],['dj','DJ Griff'],['jukebox','Jukebox']];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const col=s=>WORD[s]?s:'gray';
 const lamp=s=>`<span class="lamp" aria-hidden="true"><svg viewBox="0 0 24 24">${ICON[s]}</svg></span>`;
@@ -80,14 +80,14 @@ function card(x){
  const s=col(x.status),bad=s==='red'||s==='yellow',safe=/^https:\/\//.test(x.link||'')?x.link:'';
  return`<article class="card ${s}">${lamp(s)}<div class="body"><div class="top"><span class="name">${esc(x.name)}</span><span class="word">${WORD[s]}</span></div>
  <p class="say">${esc(x.summary)}</p>${x.detail?`<p class="det">${esc(x.detail)}</p>`:''}
- <p class="when">${x.last?`Last: ${esc(at(x.last))} (${ago(x.last)})<br>`:''}${x.next?`Runs: ${esc(x.next)}`.replace('Runs: Reports','Reports'):''}${bad&&x.since?`${x.next?'<br>':''}${WORD[s]} since ${esc(at(x.since))}`:''}</p>
+ <p class="when">${x.last?`Last: ${esc(at(x.last))} (${ago(x.last)})<br>`:''}${x.next?`Runs: ${esc(x.next)}`.replace(/^Runs: (Reports|Used|WiiM)/,'$1'):''}${bad&&x.since?`${x.next?'<br>':''}${WORD[s]} since ${esc(at(x.since))}`:''}</p>
  ${bad&&(x.fix||[]).length?`<div class="fix"><b>What to do</b><ol>${x.fix.map(f=>`<li>${esc(f)}</li>`).join('')}</ol>${safe?`<a href="${esc(safe)}" target="_blank" rel="noopener">${esc(x.linkText||'Open')}</a>`:''}</div>`:''}</div></article>`;
 }
 function paint(){
  const sum=document.getElementById('sum');let s,h,p;
  if(!S){s='gray';h="Can't load the lights";p='Check your connection. This page keeps trying.'}
  else{
-  const by=c=>S.lights.filter(x=>col(x.status)===c).map(x=>x.name),r=by('red'),y=by('yellow'),g=by('gray'),old=Date.now()-Date.parse(S.checked);
+  const by=c=>S.lights.filter(x=>col(x.status)===c).map(x=>x.group==='dj'?`DJ Griff (${x.name})`:x.name),r=by('red'),y=by('yellow'),g=by('gray'),old=Date.now()-Date.parse(S.checked);
   if(old>8*36e5){s='red';h='Mission Control has stopped checking';p=`Last checked ${ago(S.checked)}. The lights below are old. On GitHub, open Actions → Mission Control to see why.`}
   else{
    if(r.length){s='red';h=r.length===1?'1 thing is broken':r.length+' things are broken';p=list(r)+(y.length?`. Also watch: ${list(y)}`:'')+'.'}

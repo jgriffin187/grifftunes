@@ -234,6 +234,120 @@ def releases(t, rep, st):
     if late > 8 * H: return light('yellow', said, 'It should have been rebuilt by now.', fix, **kw)
     return light('green', 'This week\'s list is on its way', 'It rebuilds when nothing is playing, or by noon.', **kw)
 
+def clock(st, key, week, t):
+    """How long something has been overdue, counted from when the jukebox was first seen on with it (so an evening off isn't blamed)."""
+    late = st.setdefault('late', {})
+    if (late.get(key) or {}).get('week') != week: late[key] = {'week': week, 'at': iso(t)}
+    return t - ts(late[key]['at'])
+
+def on_time(st, key):
+    st.get('late', {}).pop(key, None)
+
+def job(rep, name):
+    return ((rep.get('jukebox') or {}).get('jobs') or {}).get(name)
+
+WAIT = 'Waiting for the jukebox to update to 1.78'
+
+def playlist(t, rep, st):
+    s = silent(jb(rep)[1], t)
+    if s: return s
+    p = job(rep, 'playlist')
+    if p is None: return light('gray', WAIT)
+    kw = dict(next='Sunday night, after the new picks arrive')
+    want = load('weekly/latest.json')['week']; name = day(datetime.fromisoformat(want).date())
+    if p.get('built') and p.get('week') == want:
+        on_time(st, 'playlist'); return light('green', f'The Spotify playlist for {name} is made', **kw)
+    if not p.get('allowed'):
+        return light('yellow', "GriffTunes isn't allowed to make playlists", fix=['On the jukebox, sign in to Spotify again: Settings → Connections.'], **kw)
+    late = clock(st, 'playlist', want, t)
+    said, fix = f"The Spotify playlist for {name} isn't made yet", ['Reload GriffTunes on the jukebox. It tries again within 2 minutes.', 'The picks still play from the This Week tab.']
+    if late > 3 * D: return light('red', said, 'It keeps failing.', fix, **kw)
+    if late > 12 * H: return light('yellow', said, 'The jukebox tries every 30 minutes.', fix, **kw)
+    return light('green', f'The playlist for {name} is on its way', **kw)
+
+def ratings(t, rep, st):
+    s = silent(jb(rep)[1], t)
+    if s: return s
+    r = job(rep, 'ratings')
+    if r is None: return light('gray', WAIT)
+    sent = ms(r.get('at'))
+    kw = dict(last=sent, next='After you rate songs, and Sunday afternoons')
+    if not r.get('on'): return light('gray', 'Not set up on the jukebox', **kw)
+    fix = ['On the jukebox: Settings → Connections → This Week shows the key and passphrase.', 'Then Settings → DJ Griff → 🆕 This Week, and send your ratings by hand.']
+    if r.get('why') == 'key': return light('red', 'GitHub turned the key down', "Claude's picks can't learn from your ratings.", fix, **kw)
+    lt = t.astimezone(TZ); sun = lt.replace(hour=12, minute=0, second=0, microsecond=0) - timedelta(days=(lt.weekday() + 1) % 7)
+    if sun > lt: sun -= 7 * D
+    # a push up to 12 hours before Sunday noon counts: the jukebox doesn't send again that soon
+    if sent and sent >= sun - 12 * H: on_time(st, 'ratings')
+    else:
+        late = clock(st, 'ratings', sun.date().isoformat(), t)
+        if late > D: return light('red', 'Ratings are more than a day late', "Claude's picks can't learn from your ratings.", fix, **kw)
+        if late > 4 * H: return light('yellow', 'Ratings are late', 'The jukebox tries every 30 minutes on Sundays.', fix, **kw)
+    if (r.get('n') or 0) >= 2: return light('yellow', "The last tries didn't go through", 'It tries again by itself.', fix, **kw)
+    return light('green', 'Claude has your ratings' if sent else 'Nothing to send yet', **kw)
+
+def djprofile(t, rep, st):
+    s = silent(jb(rep)[1], t)
+    if s: return s
+    if job(rep, 'playlist') is None: return light('gray', WAIT)
+    at = ms(job(rep, 'profile'))
+    kw = dict(last=at, next='About once a day')
+    if at and t - at < 26 * H:
+        on_time(st, 'djprofile'); return light('green', 'Knows your latest music', **kw)
+    late = clock(st, 'djprofile', iso(at) or 'none', t)
+    fix = ['On the jukebox: Settings → DJ Griff → Josh DJ, and rebuild it by hand. It says what went wrong.']
+    if late > 3 * D: return light('red', 'Not refreshed for days', 'The Josh DJ still plays, from what it knew before.', fix, **kw)
+    if late > 12 * H: return light('yellow', 'The daily refresh is late', 'The Josh DJ still plays, from what it knew before.', fix, **kw)
+    return light('green', "Today's refresh is on its way", **kw)
+
+# ---------- DJ Griff ----------
+def link(rep, t, name, has_key, no_key, good, broken, key_fix, detail, red_after=D):
+    """One of DJ Griff's connections, from what the jukebox noted the last times it used or checked it."""
+    s = silent(jb(rep)[1], t)
+    if s: return s
+    dj = (rep.get('jukebox') or {}).get('dj')
+    if dj is None: return light('gray', WAIT)
+    if not dj.get(has_key): return light('gray', no_key)
+    x = dj.get(name) or {}; ok, since, n, why = ms(x.get('ok')), ms(x.get('since')), x.get('n') or 0, x.get('why')
+    kw = dict(last=ok)
+    if n and why == 'key': return light('red', f'{broken}: the key was turned down', detail, key_fix, **kw)
+    if n >= 2:
+        said = {'quota': 'the allowance is used up', 'net': 'no answer', 'server': 'Google is having trouble'}.get(why, 'the request was refused')
+        fix = ['Usually clears up by itself within a day.'] if why in ('quota', 'server') else key_fix
+        return light('red' if since and t - since > red_after else 'yellow', f'{broken}: {said}', detail, fix, **kw)
+    if not ok: return light('gray', 'Not used yet', **kw)
+    return light('green', good, **kw)
+
+def gemini(t, rep, st):
+    x = link(rep, t, 'gem', 'gemKey', 'No Gemini key on the jukebox', 'Gemini is answering', "Gemini isn't answering",
+             ['Check the Writing key: Settings → DJ Griff → Setup. A new one comes from aistudio.google.com.'],
+             'DJ Griff has nothing to say, and "Hey DJ" only understands simple requests.', 2 * D)
+    dj = (rep.get('jukebox') or {}).get('dj') or {}
+    if x['status'] == 'green' and dj.get('model') is False:
+        x.update(status='yellow', summary='The main Gemini model was retired', detail='A backup model writes song intros, but roasts and spoken replies need the main one.',
+                 fix=['Ask Claude to move GriffTunes to a newer Gemini model.'])
+    x['next'] = 'Used as he talks, and checked once a day'
+    return x
+
+def voice(t, rep, st):
+    x = link(rep, t, 'voice', 'voiceKey', 'No voice key on the jukebox', 'Google Text-to-Speech is answering', "His voice isn't working",
+             ['Check the Voice key: Settings → DJ Griff → Setup. In Google Cloud, Text-to-Speech has to be on, with billing.'], "DJ Griff can't talk.", 2 * D)
+    x['next'] = 'Used as he talks, and checked once a day'
+    return x
+
+def onair(t, rep, st):
+    clip = link(rep, t, 'clip', 'wiimSet', 'The WiiM is not set up for DJ Griff', 'His clips upload', "His clips won't upload",
+                ['Check the Firebase bucket: Settings → DJ Griff → Setup.'], "DJ Griff can't be heard.")
+    wiim = link(rep, t, 'wiim', 'wiimSet', 'The WiiM is not set up for DJ Griff', 'The WiiM is answering', "The jukebox can't reach the WiiM",
+                ['On the jukebox: Settings → Connections → Trust the WiiM, then Advanced → Proceed. Chrome forgets this about once a week.', 'If that fails, check that the WiiM is plugged in.'],
+                'DJ Griff and the Fitz bell have no sound.')
+    rank = {'red': 3, 'yellow': 2, 'green': 1, 'gray': 0}
+    x = clip if rank[clip['status']] > rank[wiim['status']] else wiim
+    if x['status'] == 'green':
+        x = light('green', 'The WiiM is answering, and his clips upload' if clip['status'] == wiim['status'] == 'green' else x['summary'], last=ts(x['last']))
+    x['next'] = 'WiiM checked every 20 minutes, clips as he talks'
+    return x
+
 def version(t, rep, st):
     j, at = jb(rep)
     m = re.search(r"const GT_VERSION='([^']+)'", (ROOT / 'index.html').read_text(encoding='utf-8'))
@@ -255,7 +369,9 @@ def version(t, rep, st):
     return light('green', said, 'It updates by itself at a quiet moment.', last=at)
 
 LIGHTS = [('dance', 'Dance chart', 'jobs', dance), ('hot100', 'Hot 100', 'jobs', hot100), ('weekly', 'This Week picks', 'jobs', weekly),
-          ('releases', 'New Releases', 'jobs', releases), ('backup', 'Offsite backup', 'jobs', backup), ('finder', 'Overnight song finder', 'jobs', finder),
+          ('playlist', 'This Week playlist', 'jobs', playlist), ('ratings', 'Ratings to Claude', 'jobs', ratings),
+          ('releases', 'New Releases', 'jobs', releases), ('djprofile', 'Josh DJ profile', 'jobs', djprofile), ('backup', 'Offsite backup', 'jobs', backup), ('finder', 'Overnight song finder', 'jobs', finder),
+          ('gemini', 'Writing (Gemini)', 'dj', gemini), ('voice', 'Voice', 'dj', voice), ('onair', 'On the speakers', 'dj', onair),
           ('jukebox', 'Jukebox', 'jukebox', jukebox), ('spotify', 'Spotify', 'jukebox', spotify), ('version', 'Version', 'jukebox', version)]
 
 # ---------- reports ----------
@@ -275,6 +391,15 @@ def take_report(S, t):
             'finder': {'on': f.get('on') is True, 'at': num(f.get('at')), 'n': num(f.get('n')), 'done': num(f.get('done')), 'stop': one(f.get('stop'), ('slow', 'unreachable'))}}
         r = p.get('releases')
         if isinstance(r, dict): S['reports']['jukebox']['releases'] = {'at': num(r.get('at')), 'n': num(r.get('n')), 'partial': r.get('partial') is True}
+        J = S['reports']['jukebox']; obj = lambda v: v if isinstance(v, dict) else {}
+        con = lambda v: {'ok': num(obj(v).get('ok')), 'since': num(obj(v).get('since')), 'n': num(obj(v).get('n')), 'why': one(obj(v).get('why'), ('key', 'quota', 'net', 'server', 'bad'))}
+        if isinstance(p.get('jobs'), dict):
+            q = p['jobs']; ra, pl = obj(q.get('ratings')), obj(q.get('playlist')); wk = str(pl.get('week') or '')
+            J['jobs'] = {'profile': num(q.get('profile')), 'ratings': {'on': ra.get('on') is True, 'at': num(ra.get('at')), **{k: v for k, v in con(ra).items() if k in ('n', 'why')}},
+                         'playlist': {'week': wk if re.fullmatch(r'\d{4}-\d\d-\d\d', wk) else None, 'built': pl.get('built') is True, 'allowed': pl.get('allowed') is True}}
+        if isinstance(p.get('dj'), dict):
+            d = p['dj']
+            J['dj'] = {**{k: d.get(k) is True for k in ('gemKey', 'voiceKey', 'wiimSet', 'model')}, **{k: con(d.get(k)) for k in ('gem', 'voice', 'clip', 'wiim')}}
         lt = t.astimezone(TZ)
         if 2 <= lt.hour < 6:   # on during the finder's hours (2, not 1: give it an hour to get going)
             S['state']['nights'] = sorted(set(S['state'].get('nights', []) + [lt.date().isoformat()]))[-14:]
@@ -311,6 +436,7 @@ def alerts(folder):
         if m and i['user']['login'] == 'github-actions[bot]': issues[m[1]] = i
     for x in S['lights']:
         i = issues.get(x['id'])
+        if x['group'] == 'dj': x['name'] = 'DJ Griff · ' + x['name']
         if x['status'] == 'red' and not i:
             steps = '\n'.join(f'{n}. {s}' for n, s in enumerate(x['fix'], 1))
             body = (f'@{OWNER} **{x["name"]}** turned red.\n\n**What\'s wrong:** {x["summary"]}. {x["detail"]}\n\n'

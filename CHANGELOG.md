@@ -2,6 +2,11 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.78 — December 22, 2026
+
+- **Mission Control watches DJ Griff:** his writing (Gemini), his voice (Google Text-to-Speech), and getting him onto the speakers (clip upload and the WiiM). The jukebox notes how each one went whenever he talks, and checks the two keys once a day with free look-ups, so a dead key or a retired Gemini model shows up before a party.
+- **Three more lights:** the This Week Spotify playlist, sending your ratings to Claude, and the Josh DJ's daily profile refresh.
+
 ## 1.77 — December 22, 2026
 
 - **Mission Control watches New Releases too:** whether Friday's list was built, how many albums it has, and whether it's only partly done.

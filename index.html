@@ -3416,7 +3416,7 @@ ${tone==='friendly'?'':DJ_TARGETS+'\n'+DJ_LIMITS+'\n'}Write what DJ Griff says r
  const body=think=>Object.assign({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:Object.assign({temperature:tone==='friendly'?1.05:1.15,maxOutputTokens:think?700:4096},think?{thinkingConfig:{thinkingBudget:0}}:{})},safety?{safetySettings:safety}:{});
  let last='';
  for(const [m,think] of [['gemini-2.5-flash',true],['gemini-flash-latest',false]]){
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body(think))});
+  const r=await mcFetch('gem',`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body(think))});
   const j=await r.json().catch(()=>({}));const msg=(j.error&&j.error.message)||String(r.status);
   if(!r.ok){if(/are blocked|BLOCKED/i.test(msg))throw new Error('the key isn\'t allowed to use Gemini. In Google Cloud → Credentials → your key → API restrictions, use a Gemini key from aistudio.google.com in the Writing key box instead');if(/API key|PERMISSION|billing|disabled|quota/i.test(msg))throw new Error('Gemini: '+msg);last=msg;continue}
   const txt=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join(' ').replace(/[*_#"“”]/g,'').replace(/\s+/g,' ').trim();
@@ -3452,7 +3452,7 @@ function djScene(t,how){
 async function djSpeech(text){
  const key=djKey();let last='';
  for(const name of [S.djVoice||DJ_VOICES[0][0],'en-US-Neural2-J']){
-  const r=await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:{text},voice:{languageCode:name.slice(0,5),name},audioConfig:{audioEncoding:'MP3'}})});
+  const r=await mcFetch('voice',`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:{text},voice:{languageCode:name.slice(0,5),name},audioConfig:{audioEncoding:'MP3'}})});
   const j=await r.json().catch(()=>({}));
   if(r.ok&&j.audioContent){const bin=atob(j.audioContent),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
    // a moment of silence first, so the speakers are fully on before his first word
@@ -3506,9 +3506,9 @@ const DJ_PAD=3.5;
 const djWiimCmd=(cmd,proto)=>fetch(`${proto||DJ.proto||'https'}://${S.djWiim}/httpapi.asp?command=${cmd}`,{mode:'no-cors',cache:'no-store',targetAddressSpace:'local',signal:tmo(8000)});
 async function djWiimReach(){
  const tryP=async p=>{try{await Promise.race([djWiimCmd('getStatusEx',p),sleep(4000).then(()=>{throw new Error('timeout')})]);return true}catch(e){return false}};
- if(DJ.proto&&await tryP(DJ.proto))return true;
- for(const p of['http','https'])if(p!==DJ.proto&&await tryP(p)){DJ.proto=p;return true}
- return false;
+ if(DJ.proto&&await tryP(DJ.proto)){mcNote('wiim');return true}
+ for(const p of['http','https'])if(p!==DJ.proto&&await tryP(p)){DJ.proto=p;mcNote('wiim');return true}
+ mcNote('wiim','net');return false;
 }
 // When the WiiM can't be reached, DJ Griff and the Fitz bell have nowhere to play (the Chromebox has no speakers), so say so.
 // The usual cause: Chrome forgets "Proceed" on the WiiM's certificate warning after about a week.
@@ -3527,7 +3527,7 @@ async function wiimHealth(){
 if(!REMOTE){DJ.hcFails=0;setTimeout(wiimHealth,25e3);setInterval(wiimHealth,20*60e3)}
 async function djUpload(url){
  const blob=await (await fetch(url)).blob(),name=`dj-${Date.now()}-${Math.random().toString(36).slice(2,7)}.mp3`;
- const r=await fetch(`https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(S.djBucket)}/o?uploadType=media&name=${encodeURIComponent(name)}`,{method:'POST',headers:{'Content-Type':'audio/mpeg'},body:blob,signal:tmo(20000)});
+ const r=await mcFetch('clip',`https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(S.djBucket)}/o?uploadType=media&name=${encodeURIComponent(name)}`,{method:'POST',headers:{'Content-Type':'audio/mpeg'},body:blob,signal:tmo(20000)});
  const j=await r.json().catch(()=>({}));
  if(!r.ok)throw new Error('Firebase upload: '+((j.error&&j.error.message)||r.status));
  return`https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(S.djBucket)}/o/${encodeURIComponent(name)}?alt=media`;
@@ -4951,7 +4951,7 @@ Someone asked you to roast ${who}'s music taste, live over the speakers in the b
  const body={systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:facts.join('\n')}]}],generationConfig:{temperature:1.15,maxOutputTokens:900,thinkingConfig:{thinkingBudget:0}}};
  if(tone==='explicit')body.safetySettings=[['HARASSMENT','BLOCK_ONLY_HIGH'],['SEXUALLY_EXPLICIT','BLOCK_ONLY_HIGH'],['DANGEROUS_CONTENT','BLOCK_ONLY_HIGH'],['HATE_SPEECH','BLOCK_LOW_AND_ABOVE']].map(([c,th])=>({category:'HARM_CATEGORY_'+c,threshold:th}));
  let text='';
- try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ try{const r=await mcFetch('gem',`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
   text=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join(' ').replace(/[*_#"“”]/g,'').replace(/\s+/g,' ').trim();
  }catch(e){}
@@ -5078,7 +5078,7 @@ ARTIST: <the main artist>
 ALSO: <up to two other songs it could be, as title — artist; separated by semicolons, or none>`;
  for(const m of['gemini-2.5-flash','gemini-flash-latest']){
   try{
-   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},signal:tmo(20000),
+   const r=await mcFetch('gem',`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},signal:tmo(20000),
     body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],tools:[{google_search:{}}],generationConfig:{temperature:.1,maxOutputTokens:2048}})});
    const j=await r.json().catch(()=>({}));if(!r.ok)continue;
    const txt=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('\n');
@@ -5113,7 +5113,7 @@ async function asGemini(key,sys,parts,schema,ms){
  let last='';
  for(const[m,think]of[['gemini-2.5-flash',true],['gemini-flash-latest',false]]){
   const body={systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts}],generationConfig:Object.assign({temperature:.1,maxOutputTokens:think?400:4096,responseMimeType:'application/json',responseSchema:schema},think?{thinkingConfig:{thinkingBudget:0}}:{})};
-  let r=null;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:tmo(ms)})}catch(e){last=e&&e.name==='TimeoutError'?'took too long':'no answer';continue}
+  let r=null;try{r=await mcFetch('gem',`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:tmo(ms)})}catch(e){last=e&&e.name==='TimeoutError'?'took too long':'no answer';continue}
   const j=await r.json().catch(()=>({}));
   if(!r.ok){last=(j.error&&j.error.message)||String(r.status);continue}
   const txt=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('');
@@ -5193,7 +5193,7 @@ ${tone==='friendly'?'':DJ_LIMITS+'\n'}Someone just asked you for a song out loud
 - Never invent facts. No emojis, hashtags, quotation marks, stage directions or sound effects. Don't mention being an AI or a voice assistant.`;
  const body={systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:`Who asked: ${who} (never use a name).\nWhat happened: ${what}`}]}],generationConfig:{temperature:1,maxOutputTokens:300,thinkingConfig:{thinkingBudget:0}}};
  if(tone==='explicit')body.safetySettings=[['HARASSMENT','BLOCK_ONLY_HIGH'],['SEXUALLY_EXPLICIT','BLOCK_ONLY_HIGH'],['DANGEROUS_CONTENT','BLOCK_ONLY_HIGH'],['HATE_SPEECH','BLOCK_LOW_AND_ABOVE']].map(([c,th])=>({category:'HARM_CATEGORY_'+c,threshold:th}));
- const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const r=await mcFetch('gem',`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const j=await r.json().catch(()=>({}));if(!r.ok)return'';
  return((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join(' ').replace(/[*_#"“”]/g,'').replace(/\s+/g,' ').trim();
 }
@@ -5609,7 +5609,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.77';
+const GT_VERSION='1.78';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -7415,6 +7415,9 @@ async function twTaste(){
  return{songs:p.t.length,topArtists:top,knownArtists:known,decades:dec,hookedOn:hot,thisWeek,mostPlayed:played,djSkipped:skipped};
 }
 async function twPush(){
+ try{const ok=await twPushNow();if(ok)mcNote('rate');return ok}catch(e){mcNote('rate',/said 40[13]/.test(e&&e.message)?'key':'net');throw e}
+}
+async function twPushNow(){
  const key=String(store.get('wk_gh','')||'').trim(),pass=String(store.get('wk_pass','')||'').trim();
  if(REMOTE||!key||!pass)return false;
  const body=await twSeal({v:1,at:new Date().toISOString(),ratings:twRates(),wantedArtists:Object.values(twArts()).filter(x=>x.on).map(x=>x.name),taste:await twTaste()},pass);
@@ -8641,7 +8644,7 @@ async function setupLoad(file){
    the jukebox already has; on a fresh one you re-enter them (see RESTORE.md in the backup package). */
 const BK_SECRET=new Set(['dj_key','dj_gkey','owner_key','sp_tokens','pkce','remote_link','wk_gh','wk_pass']);
 // short-lived state that would be wrong or stale on another day or machine
-const BK_SKIP=new Set(['mc_sent','lib_done','upd_seen','wk_half','np_now','sp_block','sp_quota','sp_rq','sp_refused','sp_follow','sp_follow_403','hue_conn','wk_refresh_at','nr_cache','as_srch','sp_srch','wake_log','fs_lost','pkce']);
+const BK_SKIP=new Set(['mc_sent','mc_dj','lib_done','upd_seen','wk_half','np_now','sp_block','sp_quota','sp_rq','sp_refused','sp_follow','sp_follow_403','hue_conn','wk_refresh_at','nr_cache','as_srch','sp_srch','wake_log','fs_lost','pkce']);
 function bkClean(k,raw){
  let v;try{v=JSON.parse(raw)}catch(e){return raw}
  if(k==='settings'&&v&&typeof v==='object'){v=Object.assign({},v);delete v.clientId;if(v.hue&&typeof v.hue==='object'){v.hue=Object.assign({},v.hue);delete v.hue.user}}
@@ -11233,22 +11236,60 @@ $('#ybPanel').addEventListener('change',e=>{if(e.target.id==='gyRange'&&!GY.matc
 // Checks GitHub Pages every 2 minutes (a tiny request); when a new version is out, an "Update · tap to reload" button
 // shows in the top bar, and the jukebox also reloads by itself at a quiet moment (nothing playing, no menus open).
 const UPD={ready:false,quietSince:0};
+// DJ Griff's connections (1.78): when Gemini, the voice, the clip upload and the WiiM last worked, and since when one hasn't.
+// ok = last time it worked, since = first failure after that, n = failures in a row, why = key | quota | net | server | bad
+const mcD=()=>store.get('mc_dj',{}),mcGemKey=()=>String(store.get('dj_gkey','')||'').trim()||djKey();
+function mcNote(k,why){
+ if(REMOTE)return;const M=mcD(),x=M[k]||{},t=Date.now();
+ if(!why){if(!x.n&&t-(x.ok||0)<5*60e3)return;M[k]={ok:t}}else M[k]={ok:x.ok||null,since:x.n?x.since:t,n:(x.n||0)+1,why};
+ store.set('mc_dj',M);
+}
+const mcDj=k=>{const x=mcD()[k]||{};return{ok:x.ok||null,since:x.n?x.since:null,n:x.n||0,why:x.n?x.why:null}};
+const mcDjSig=()=>{const M=mcD();return['gem','voice','clip','wiim','rate'].map(k=>M[k]&&M[k].n>1?M[k].why:'').join()+(M.model===false?'m':'')};
+const mcWhy=(st,msg)=>st===429||/quota|RESOURCE_EXHAUSTED/i.test(msg)?'quota':st===401||st===403||/API key|PERMISSION|billing|blocked|disabled/i.test(msg)?'key':st>=500?'server':'bad';
+// a fetch that notes how it went; the answer (or the error) goes back unchanged
+async function mcFetch(k,url,o){
+ let r;try{r=await fetch(url,o)}catch(e){mcNote(k,'net');throw e}
+ if(r.ok)mcNote(k);else{let m='';try{m=await r.clone().text()}catch(e){}mcNote(k,mcWhy(r.status,m))}
+ return r;
+}
+// Once a day (hourly while something's wrong), look up the Gemini model and the voice list. Both are free and write nothing;
+// they show a key that stopped working, or a retired model, before the next party.
+async function mcDjCheck(){
+ if(REMOTE||!store.get('wk_gh','')||navigator.onLine===false)return;
+ const M=mcD(),bad=(M.gem&&M.gem.n)||(M.voice&&M.voice.n)||M.model===false;
+ if(Date.now()-(M.checked||0)<(bad?55*60e3:20*3600e3))return;
+ store.set('mc_dj',Object.assign(M,{checked:Date.now()}));
+ const look=async(k,url)=>{
+  let r;try{r=await fetch(url,{cache:'no-store',signal:tmo(20000)})}catch(e){mcNote(k,'net');return}
+  if(k==='gem'){const m=mcD();m.model=r.status!==404;store.set('mc_dj',m);if(r.status===404)return}
+  // a used-up allowance doesn't show in a look-up, so only real use, or a day passing, clears it
+  if(r.ok){const x=mcD()[k]||{};if(!(x.n&&x.why==='quota'&&Date.now()-x.since<24*3600e3))mcNote(k)}
+  else{let m='';try{m=await r.text()}catch(e){}mcNote(k,mcWhy(r.status,m))}
+ };
+ const gk=mcGemKey(),vk=djKey();
+ if(gk)await look('gem','https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash?key='+encodeURIComponent(gk));
+ if(vk)await look('voice','https://texttospeech.googleapis.com/v1/voices?languageCode=en-US&key='+encodeURIComponent(vk));
+}
 // Mission Control (1.76): about once an hour the jukebox tells GitHub it's on, so mission.html can show its lights.
-// The report is public: version, Spotify sign-in and search state, the overnight finder's last run, and when New Releases was built (1.77). Never keys, addresses or music.
+// The report is public: version, Spotify sign-in and search state, the overnight finder's last run, when New Releases was built (1.77), and which of DJ Griff's connections work (1.78). Never keys, addresses or music.
 // It uses the This Week GitHub key; without one (any other browser) nothing is sent.
 async function mcReport(){
  const key=String(store.get('wk_gh','')||'').trim();if(REMOTE||!key||location.protocol==='file:')return;
- const last=store.get('mc_sent',{}),sp=!!(tok||savedTok()),search=SPSRCH.state||'',nr=store.get('nr_cache',null)||{},sig=[GT_VERSION,sp,search,nr.at,!!nr.partial].join('|');
+ const last=store.get('mc_sent',{}),sp=!!(tok||savedTok()),search=SPSRCH.state||'',nr=store.get('nr_cache',null)||{},sig=[GT_VERSION,sp,search,nr.at,!!nr.partial,mcDjSig()].join('|');
  if(Date.now()-(last.at||0)<(last.sig===sig?55*60e3:5*60e3))return;   // sooner when something changed
+ const wl=await twLoad().catch(()=>null),wb=wl&&wl.week+(wl.redo?'#'+wl.redo:''),pr=await djxProfile().catch(()=>null);
  const L=store.get('lib_night',null)||{},stop=!L.stop?null:/slow down/.test(L.stop)?'slow':'unreachable';
  const r=await fetch('https://api.github.com/repos/jgriffin187/grifftunes/dispatches',{method:'POST',headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json','Content-Type':'application/json'},signal:tmo(20000),
   body:JSON.stringify({event_type:'jukebox-report',client_payload:{version:GT_VERSION,spotify:sp,search,searchSince:SPSRCH.since||null,slow:SPBLOCK.until>Date.now(),
    finder:{on:!!S.libNight,at:L.at||null,n:L.n||0,stop,done:store.get('lib_done',null)},
-   releases:{at:nr.at||null,n:(nr.items||[]).length,partial:!!nr.partial}}})});
+   releases:{at:nr.at||null,n:(nr.items||[]).length,partial:!!nr.partial},
+   jobs:{profile:pr&&!pr.quick&&pr.at||null,ratings:{on:!!store.get('wk_pass',''),at:store.get('wk_pushed',0)||null,...mcDj('rate')},playlist:{week:wl&&wl.week||null,built:!!(wb&&store.get('wk_built',{})[wb]),allowed:twScoped()}},
+   dj:{gemKey:!!mcGemKey(),voiceKey:!!djKey(),wiimSet:!!(S.djWiim&&S.djBucket),model:mcD().model!==false,gem:mcDj('gem'),voice:mcDj('voice'),clip:mcDj('clip'),wiim:mcDj('wiim')}}})});
  if(!r.ok)throw new Error('GitHub said '+r.status);
  store.set('mc_sent',{at:Date.now(),sig});
 }
-if(!REMOTE){const go=()=>mcReport().catch(e=>console.warn('[Mission Control]',e));setTimeout(go,60e3);setInterval(go,5*60e3)}
+if(!REMOTE){const go=()=>mcDjCheck().catch(()=>{}).then(mcReport).catch(e=>console.warn('[Mission Control]',e));setTimeout(go,60e3);setInterval(go,5*60e3)}
 // GitHub Pages changes the page's fingerprint on every deploy (charts, ratings, weekly picks), so a new one only means "look":
 // the page is downloaded once and its version compared. The fingerprint is remembered, so an unchanged page costs a few hundred bytes (1.74).
 async function newVersion(){
