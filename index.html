@@ -1683,6 +1683,9 @@ html.npTight2 .ymMeter{margin-top:6px;padding:6px 10px}
  .credits,.coinBtn{height:52px}
  .layout{grid-template-columns:minmax(0,1fr)}
  .side{order:-1}
+ /* 1.80.1: every tab in view, on a few rows (the sideways-sliding bar wouldn't slide on Josh's iPhone) */
+ .tabs{flex-wrap:wrap;overflow:visible;gap:8px}
+ .tab{flex:1 1 auto;height:44px;padding:0 13px;font-size:15px}
  .queue{max-height:340px}
  .flow{height:300px;flex:none}
  .shelf{height:420px;flex:none}
@@ -4017,6 +4020,7 @@ const NEW_BADGE=`<svg class="newBurst" viewBox="0 0 104 80" role="img" aria-labe
 function buildTabs(){XM_TAB=!!S.xmas;$('#tabs').innerHTML=provider.tabs.concat(REMOTE&&!RM.tabsLoaded?[]:(provider===SPOTIFY||REMOTE?[{id:'weekly',name:'This Week',badge:NEW_BADGE}]:[]).concat([{id:'countdown',name:'Countdown'},{id:'gradyear',name:'Grad Year'}]).concat(S.xmas?[{id:'christmas',name:'🎄 Christmas'}]:[])).map(t=>`<button class="tab" data-tab="${t.id}">${t.badge||''}${esc(t.name)}</button>`).join('');if(!tabsRO)try{tabsRO=new ResizeObserver(()=>fitTabs());tabsRO.observe($('#tabs'))}catch(e){}fitTabs()}
 // Shrink the tab pills just enough that every tab fits on smaller screens (laptops); big screens keep full size.
 function fitTabs(){const el=$('#tabs');if(!el||!el.clientWidth)return;
+ if(matchMedia('(max-width:820px)').matches){el.style.gap='';return} // phones: the tabs wrap onto rows instead
  const steps=[[24,17,10],[18,16,8],[14,15,7],[11,14,6],[8,13,5]];
  const room=el.clientWidth-4;el.classList.add('fitting');
  for(const[p,f,g]of steps){el.style.setProperty('--tabPad',p+'px');el.style.setProperty('--tabFs',f+'px');el.style.gap=g+'px';
@@ -5615,7 +5619,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.80';
+const GT_VERSION='1.80.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 // Mission Control inside GriffTunes (1.79): mission.html in a window, on the jukebox (Settings → System) and the Couch Remote.
 // The jukebox gets no links out (they'd open a browser tab over the full-screen jukebox). Emptied again once it's closed.

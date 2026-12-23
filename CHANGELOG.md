@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.80.1 — December 23, 2026
+
+- **Couch Remote: every tab is in view.** The tab bar (My Albums, Countdown, Grad Year…) wouldn't slide sideways on an iPhone, so the last tabs couldn't be reached. On phones the tabs now sit on a few rows. The jukebox screen is unchanged.
+
 ## 1.80 and GriffTunes Car 1.68 — December 23, 2026
 
 - **New: Christian Countdown**, next to Dance in the Countdown tab on the jukebox, the Couch Remote and Car: the top 25 of this week's Billboard Hot Christian Songs, #25 to #1. A daily GitHub job (`update-christian.yml`) keeps `christian-top25.json` current from a fan-made Spotify playlist that copies the chart. The jukebox makes no Spotify requests for it.
