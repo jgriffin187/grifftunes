@@ -205,7 +205,7 @@ def finder(t, rep, st):
     if not ran: return light('gray', 'No run seen yet', **kw)
     done, looked = ms(f.get('done')), ms(f.get('at'))
     if done and (not looked or done >= looked): return light('green', 'All caught up, nothing left to find', **kw)
-    return light('green', f'{int(f.get("n") or 0)} songs looked up last time', **kw)
+    return light('green', f'{int(f.get("n") or 0)} songs looked up on {day(ran.astimezone(TZ))}', 'Nothing done since then. It turns red after 3 idle nights.' if idle else '', **kw)
 
 def version(t, rep, st):
     j, at = jb(rep)
@@ -287,7 +287,7 @@ def alerts(folder):
             body = (f'@{OWNER} **{x["name"]}** turned red.\n\n**What\'s wrong:** {x["summary"]}. {x["detail"]}\n\n'
                     + (f'**What to do:**\n\n{steps}\n\n' if steps else '') + (f'[{x["linkText"]}]({x["link"]})\n\n' if x['link'] else '')
                     + f'[Open Mission Control]({PAGE})\n\nThis closes by itself when it\'s fixed.\n\n<!-- mc:{x["id"]} -->')
-            r = api(f'/repos/{REPO}/issues', 'POST', {'title': f'🔴 GriffTunes: {x["name"]}: {x["summary"]}', 'body': body, 'labels': ['mission-control'], 'assignees': [OWNER]})
+            r = api(f'/repos/{REPO}/issues', 'POST', {'title': f'🔴 GriffTunes: {x["name"]}: {x["summary"]}', 'body': body, 'labels': ['mission-control']})
             print('opened', r['html_url'])
         elif i and x['status'] in ('green', 'yellow'):
             api(f'/repos/{REPO}/issues/{i["number"]}/comments', 'POST', {'body': f'@{OWNER} 🟢 **{x["name"]}** is working again: {x["summary"]}.\n\n[Open Mission Control]({PAGE})'})
