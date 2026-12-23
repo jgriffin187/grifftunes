@@ -27,7 +27,7 @@ git push -u origin main
 
 Then, on GitHub: **Settings → Pages →** Deploy from a branch, `main`, `/ (root)`. The site will be at `https://jgriffin187.github.io/grifftunes/`.
 If the repo name or account changes, the address changes too, and the Spotify Redirect URI (step 3) has to change with it.
-**Actions:** turn on both workflows: "Update Hot 100 charts" (every Wednesday) and "Update dance chart" (every day).
+**Actions:** turn on all three workflows: "Update Hot 100 charts" (every Wednesday), "Update dance chart" (every day) and "Mission Control" (every hour).
 
 **If the CDNs ever disappear:** copy `peerjs.min.js` and `qrcode.js` from `third-party/` into `vendor/`, and point `PEER_URLS` and the qrcode URL in `index.html` at them. The fonts in `third-party/` are a fallback for the Google Fonts link.
 
@@ -79,6 +79,12 @@ curl -fsSL https://raw.githubusercontent.com/jgriffin187/grifftunes/main/scripts
 ```
 
 Run one now: `launchctl kickstart gui/$(id -u)/com.grifftunes.backup`. The log is at `~/Library/Logs/grifftunes-backup.log`.
+
+The setup also asks for the GitHub key (the This Week one from step 3, or a new one made the same way), so the Mac can report each backup to Mission Control. It's kept in the Mac's Keychain. If the key is ever replaced, run `security add-generic-password -U -a grifftunes -s grifftunes-status -w` and paste the new one.
+
+## Mission Control
+
+`https://jgriffin187.github.io/grifftunes/mission.html` shows a green, yellow, red or gray light for every scheduled job and for the jukebox. The "Mission Control" workflow runs `scripts/mission_control.py` about once an hour, and whenever the jukebox or the Mac mini reports in. It saves the lights to the `status` branch (made again by itself if it's missing). When a light turns red it opens a GitHub issue, which GitHub emails to you, and closes it when the light recovers. The jukebox reports with the This Week GitHub key, so if that key runs out the Jukebox light goes red after a day.
 
 ## Making a backup by hand
 

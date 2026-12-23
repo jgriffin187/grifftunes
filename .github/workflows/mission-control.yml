@@ -1,0 +1,51 @@
+name: Mission Control
+# Checks every GriffTunes job and the jukebox, saves the lights to the "status" branch (mission.html reads them),
+# and opens an issue when one turns red so GitHub emails Josh. Runs hourly (GitHub can be late) and on every report
+# from the jukebox or the Mac mini. The status branch is one commit, replaced each time, and never redeploys the site.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  repository_dispatch:
+    types: [jukebox-report, backup-report]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout: |
+            /index.html
+            /dance-top25.json
+            /hot100-top20.json
+            /weekly/latest.json
+            /scripts/mission_control.py
+          sparse-checkout-cone-mode: false
+      - name: Check everything and save the lights
+        run: |
+          git config user.name "GriffTunes Mission Control"
+          git config user.email "actions@users.noreply.github.com"
+          # two reports can arrive at once: if someone else saved first, start over from their copy
+          for try in 1 2 3 4 5; do
+            rm -rf /tmp/st && mkdir /tmp/st; OLD=
+            if git fetch -q --depth 1 origin +refs/heads/status:refs/remotes/origin/status; then
+              OLD=$(git rev-parse origin/status); git show origin/status:status.json > /tmp/st/status.json
+            elif git ls-remote --exit-code origin refs/heads/status >/dev/null; then echo "couldn't read the status branch"; sleep 5; continue; fi
+            python3 scripts/mission_control.py check /tmp/st
+            BLOB=$(git hash-object -w /tmp/st/status.json)
+            TREE=$(printf '100644 blob %s\tstatus.json\n' "$BLOB" | git mktree)
+            NEW=$(git commit-tree "$TREE" -m "Mission Control status")
+            git push -q --force-with-lease=refs/heads/status:$OLD origin "$NEW:refs/heads/status" && exit 0
+            sleep $((RANDOM % 5 + 2))
+          done
+          exit 1
+      - name: Email about changes
+        run: python3 scripts/mission_control.py alerts /tmp/st

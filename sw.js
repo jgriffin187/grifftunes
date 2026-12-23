@@ -13,8 +13,8 @@ const KEEP = [/\/vendor\//, /\/photos\//, /\/atw\//, /\/efz-bell\.mp3$/, /\/reco
 const FRESHEN = [/\/wake\//, /\/wake\.js$/, /\/about\.html$/, /\/dj\.js$/];
 const DATA = /\/(hot100-top20|country-top20|dance-top25|grad-facts|song-library|christian-hits)\.json$/, DATA_FRESH = 6 * 3600e3;
 const REFRESH = [/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, /^https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/commons\//, /^https:\/\/i\.scdn\.co\/image\/ab67616d0000b2737e12e3a6154eb79f0ee4b36c$/];
-// GriffTunes Car (car.html) is its own page: keep its offline copy apart from the jukebox's
-const navKey = u => /\/car\.html$/.test(new URL(u).pathname) ? './car.html' : './';
+// GriffTunes Car (car.html) and Mission Control (mission.html) are their own pages: keep their offline copies apart from the jukebox's
+const navKey = u => { const m = new URL(u).pathname.match(/\/(car|mission)\.html$/); return m ? `./${m[1]}.html` : './'; };
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('grifftunes-assets-') && k !== ASSETS).map(k => caches.delete(k))))

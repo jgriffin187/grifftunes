@@ -6,6 +6,7 @@
 #
 # Install:    curl -fsSL https://raw.githubusercontent.com/jgriffin187/grifftunes/main/scripts/install_mac_backup.sh | bash
 # Run now:    launchctl kickstart gui/$(id -u)/com.grifftunes.backup
+# New key:    security add-generic-password -U -a grifftunes -s grifftunes-status -w   (asks for it)
 # Log:        ~/Library/Logs/grifftunes-backup.log
 # Uninstall:  launchctl bootout gui/$(id -u)/com.grifftunes.backup; rm ~/Library/LaunchAgents/com.grifftunes.backup.plist
 set -euo pipefail
@@ -25,17 +26,29 @@ DEST="$DRIVE/GriffTunes Backups"; mkdir -p "$DEST"
 mkdir -p "$(dirname "$SRC")"
 [ -d "$SRC/.git" ] || git clone https://github.com/jgriffin187/grifftunes.git "$SRC"
 
+# Mission Control: the key that lets this Mac report in, kept in the Keychain
+if ! security find-generic-password -a grifftunes -s grifftunes-status >/dev/null 2>&1 && [ -r /dev/tty ]; then
+  echo "To report to Mission Control, paste the GitHub key and press Return (nothing shows as you paste), or just press Return to skip."
+  IFS= read -rs GHKEY </dev/tty || GHKEY=""
+  if [ -n "$GHKEY" ]; then
+    printf 'add-generic-password -U -a grifftunes -s grifftunes-status -w "%s"\n' "$GHKEY" | security -i && echo "Key saved in the Keychain."
+  else echo "Skipped."; fi
+  unset GHKEY
+fi
+
 RUN="$HOME/GriffTunes/run_backup.sh"
 cat > "$RUN" <<EOF
 #!/bin/bash
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 set -e
+trap '[ \$? -eq 0 ] || bash "$SRC/scripts/report_backup.sh" fail' EXIT
 echo "=== \$(date) ==="
 cd "$SRC"
 git fetch --quiet origin && git checkout --quiet main && git reset --quiet --hard origin/main
 bash scripts/make_backup.sh "$DEST"
 # keep the newest $KEEP zips
 ls -1t "$DEST"/GriffTunes-backup-*.zip 2>/dev/null | tail -n +$((KEEP+1)) | while IFS= read -r f; do echo "removing old \$f"; rm -f "\$f"; done
+bash scripts/report_backup.sh ok "\$(ls -1t "$DEST"/GriffTunes-backup-*.zip | head -1)" || true
 osascript -e 'display notification "Monthly backup saved to Google Drive. Now tap Save backup on the jukebox (Settings → System → Offsite backup) and put that file in GriffTunes Backups too." with title "GriffTunes backup"' || true
 EOF
 chmod +x "$RUN"

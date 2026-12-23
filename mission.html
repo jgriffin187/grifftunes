@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07040f">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GT Mission">
+<title>GriffTunes Mission Control</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Monoton&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#ff2bd6;--accent2:#22e4ff;--gold:#ffd23f;--bg:#07040f;--muted:rgba(255,255,255,.7);--stroke:rgba(255,255,255,.13);
+ --green:#3dff8f;--yellow:#ffd23f;--red:#ff4d5e;--gray:#8d88a3;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:var(--bg);color:#fff;font:400 16px/1.45 Outfit,system-ui,sans-serif;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+ background:radial-gradient(60vmax 45vmax at 0% 0%,rgba(255,43,214,.26),transparent 70%),radial-gradient(55vmax 45vmax at 100% 25%,rgba(34,228,255,.16),transparent 70%),radial-gradient(60vmax 40vmax at 45% 110%,rgba(106,43,255,.3),transparent 70%)}
+main{max-width:1080px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+header{margin-bottom:22px}
+.l1{font-family:Bungee;font-size:14px;letter-spacing:.26em;color:var(--gold);text-shadow:0 0 10px rgba(255,210,63,.6)}
+h1{font:400 clamp(38px,11vw,58px)/1.15 Monoton,Bungee,sans-serif;text-shadow:0 0 4px #fff,0 0 14px var(--accent),0 0 32px var(--accent)}
+#sum{display:flex;gap:16px;align-items:center;padding:18px;border-radius:20px;border:1px solid var(--c);background:rgba(10,6,22,.72);box-shadow:0 0 26px -8px var(--c)}
+#sum h2{font:400 21px/1.2 Bungee,sans-serif}
+#sum p{color:var(--muted);margin-top:4px}
+h3{font:400 15px/1 Bungee,sans-serif;letter-spacing:.08em;color:var(--accent2);margin:30px 2px 12px}
+.grid{columns:310px;column-gap:12px}
+.green{--c:var(--green)}.yellow{--c:var(--yellow)}.red{--c:var(--red)}.gray{--c:var(--gray)}
+.card{break-inside:avoid;margin-bottom:12px;border:1px solid var(--stroke);border-radius:18px;background:rgba(20,13,38,.78);padding:16px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.card.red,.card.yellow{border-color:var(--c)}
+.card.red{box-shadow:0 0 24px -8px var(--c)}
+.lamp{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#0b0616;flex:none;
+ background:radial-gradient(circle at 35% 28%,#fff 0,color-mix(in srgb,var(--c) 70%,#fff) 16%,var(--c) 52%,color-mix(in srgb,var(--c) 55%,#000) 100%);box-shadow:0 0 0 3px rgba(255,255,255,.12),0 0 18px var(--c)}
+.gray .lamp,#sum.gray .lamp{box-shadow:0 0 0 3px rgba(255,255,255,.1)}
+.lamp svg{width:18px;height:18px;stroke:currentColor;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.name{font-weight:700;font-size:18px}
+.word{font-weight:700;font-size:14px;color:var(--c);white-space:nowrap}
+.body{min-width:0}
+.say{margin-top:2px;font-weight:500}
+.det{color:var(--muted)}
+.when{color:var(--muted);font-size:14px;margin-top:8px}
+.fix{margin-top:12px;padding-top:12px;border-top:1px solid var(--stroke)}
+.fix b{color:var(--c)}
+.fix ol{margin:6px 0 0 20px}.fix li{margin-top:4px;overflow-wrap:anywhere}
+a{color:var(--accent2)}
+.fix a{display:inline-block;padding:10px 0 0;font-weight:600}
+footer{margin-top:30px;color:var(--muted);font-size:14px}
+.red .lamp{animation:p 1.6s ease-in-out infinite}@keyframes p{50%{box-shadow:0 0 0 3px rgba(255,255,255,.12),0 0 34px 4px var(--c)}}
+@media (prefers-reduced-motion:reduce){.red .lamp{animation:none}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<main>
+ <header><div class="l1">GriffTunes</div><h1>Mission Control</h1></header>
+ <section id="sum" class="gray" aria-live="polite"><span class="lamp"></span><div><h2>Checking…</h2><p>Getting the latest lights.</p></div></section>
+ <div id="out"></div>
+ <footer>Lights are checked about once an hour and each time the jukebox reports in. This page refreshes itself.</footer>
+</main>
+<script>
+'use strict';
+const SRC='https://raw.githubusercontent.com/jgriffin187/grifftunes/status/status.json';
+const WORD={green:'Good',yellow:'Watch',red:'Broken',gray:'Unknown'};
+const ICON={green:'<path d="M5 13l5 5 9-11"/>',yellow:'<path d="M12 5v9M12 19v.01"/>',red:'<path d="M6 6l12 12M18 6L6 18"/>',gray:'<path d="M6 12h12"/>'};
+const GROUPS=[['jobs','Scheduled jobs'],['jukebox','Jukebox']];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const col=s=>WORD[s]?s:'gray';
+const lamp=s=>`<span class="lamp" aria-hidden="true"><svg viewBox="0 0 24 24">${ICON[s]}</svg></span>`;
+const ago=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/6e4));if(m<2)return'just now';if(m<60)return m+' minutes ago';const h=Math.round(m/60);if(h<48)return h===1?'an hour ago':h+' hours ago';return Math.round(h/24)+' days ago'};
+const at=t=>new Date(t).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+let S=null,failed=false;
+function card(x){
+ const s=col(x.status),bad=s==='red'||s==='yellow',safe=/^https:\/\//.test(x.link||'')?x.link:'';
+ return`<article class="card ${s}">${lamp(s)}<div class="body"><div class="top"><span class="name">${esc(x.name)}</span><span class="word">${WORD[s]}</span></div>
+ <p class="say">${esc(x.summary)}</p>${x.detail?`<p class="det">${esc(x.detail)}</p>`:''}
+ <p class="when">${x.last?`Last: ${esc(at(x.last))} (${ago(x.last)})<br>`:''}${x.next?`Runs: ${esc(x.next)}`.replace('Runs: Reports','Reports'):''}${bad&&x.since?`${x.next?'<br>':''}${WORD[s]} since ${esc(at(x.since))}`:''}</p>
+ ${bad&&(x.fix||[]).length?`<div class="fix"><b>What to do</b><ol>${x.fix.map(f=>`<li>${esc(f)}</li>`).join('')}</ol>${safe?`<a href="${esc(safe)}" target="_blank" rel="noopener">${esc(x.linkText||'Open')}</a>`:''}</div>`:''}</div></article>`;
+}
+function paint(){
+ const sum=document.getElementById('sum');let s,h,p;
+ if(!S){s='gray';h="Can't load the lights";p='Check your connection. This page keeps trying.'}
+ else{
+  const by=c=>S.lights.filter(x=>col(x.status)===c).map(x=>x.name),r=by('red'),y=by('yellow'),g=by('gray'),old=Date.now()-Date.parse(S.checked);
+  if(old>8*36e5){s='red';h='Mission Control has stopped checking';p=`Last checked ${ago(S.checked)}. The lights below are old. On GitHub, open Actions → Mission Control to see why.`}
+  else{
+   if(r.length){s='red';h=r.length===1?'1 thing is broken':r.length+' things are broken';p=list(r)+(y.length?`. Also watch: ${list(y)}`:'')+'.'}
+   else if(y.length){s='yellow';h=y.length===1?'1 thing to watch':y.length+' things to watch';p=list(y)+'.'}
+   else if(g.length){s='gray';h='Nothing is broken';p=`Can't tell right now: ${list(g)}.`}
+   else{s='green';h='All systems go';p='Every GriffTunes light is green.'}
+   p+=` Checked ${ago(S.checked)}.`;
+  }
+  if(failed)p+=" Couldn't refresh just now.";
+  document.getElementById('out').innerHTML=GROUPS.map(([k,n])=>`<h3>${n}</h3><div class="grid">${S.lights.filter(x=>x.group===k).map(card).join('')}</div>`).join('');
+ }
+ sum.className=s;sum.innerHTML=`${lamp(s)}<div><h2>${esc(h)}</h2><p>${esc(p)}</p></div>`;
+}
+async function load(){
+ try{const r=await fetch(SRC+'?t='+Math.floor(Date.now()/6e4),{cache:'no-store'});if(!r.ok)throw 0;S=await r.json();failed=false}catch(e){failed=true}
+ paint();
+}
+load();setInterval(load,5*6e4);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+</script>
+</body>
+</html>

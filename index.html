@@ -5609,7 +5609,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.75';
+const GT_VERSION='1.76';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -8641,7 +8641,7 @@ async function setupLoad(file){
    the jukebox already has; on a fresh one you re-enter them (see RESTORE.md in the backup package). */
 const BK_SECRET=new Set(['dj_key','dj_gkey','owner_key','sp_tokens','pkce','remote_link','wk_gh','wk_pass']);
 // short-lived state that would be wrong or stale on another day or machine
-const BK_SKIP=new Set(['upd_seen','wk_half','np_now','sp_block','sp_quota','sp_rq','sp_refused','sp_follow','sp_follow_403','hue_conn','wk_refresh_at','nr_cache','as_srch','sp_srch','wake_log','fs_lost','pkce']);
+const BK_SKIP=new Set(['mc_sent','lib_done','upd_seen','wk_half','np_now','sp_block','sp_quota','sp_rq','sp_refused','sp_follow','sp_follow_403','hue_conn','wk_refresh_at','nr_cache','as_srch','sp_srch','wake_log','fs_lost','pkce']);
 function bkClean(k,raw){
  let v;try{v=JSON.parse(raw)}catch(e){return raw}
  if(k==='settings'&&v&&typeof v==='object'){v=Object.assign({},v);delete v.clientId;if(v.hue&&typeof v.hue==='object'){v.hue=Object.assign({},v.hue);delete v.hue.user}}
@@ -8706,7 +8706,7 @@ setInterval(async()=>{
  try{
   const C=await libCandidates();
   while(LIB.idx<C.length){const[t,a]=C[LIB.idx];const e=LIB.map.get(libKey(t,a));if(e&&!libRedo(e,t)&&(e.t||Date.now()-e.at<30*864e5)){LIB.idx++;continue}break}
-  if(LIB.idx>=C.length){if(LIB.manual){LIB.manual=false;toast('Song library is complete')}return}
+  if(LIB.idx>=C.length){if(Date.now()-store.get('lib_done',0)>600e3)store.set('lib_done',Date.now());if(LIB.manual){LIB.manual=false;toast('Song library is complete')}return}
   const[t,a]=C[LIB.idx++];
   try{await libFind(t,a);LIB.bad=0;libNote(null,1)}catch(e){LIB.idx--;LIB.bad=(LIB.bad||0)+1;if(e.status!==429&&LIB.bad>=5){LIB.bad=0;LIB.stopDay=new Date().toDateString();LIB.manual=false;libNote("Spotify couldn't be reached")}else if(e.status===429){LIB.stopDay=new Date().toDateString();LIB.manual=false;libNote('Spotify asked GriffTunes to slow down')}}
   libShow();
@@ -11233,6 +11233,21 @@ $('#ybPanel').addEventListener('change',e=>{if(e.target.id==='gyRange'&&!GY.matc
 // Checks GitHub Pages every 2 minutes (a tiny request); when a new version is out, an "Update · tap to reload" button
 // shows in the top bar, and the jukebox also reloads by itself at a quiet moment (nothing playing, no menus open).
 const UPD={ready:false,quietSince:0};
+// Mission Control (1.76): about once an hour the jukebox tells GitHub it's on, so mission.html can show its lights.
+// The report is public: version, Spotify sign-in and search state, and the overnight finder's last run. Never keys, addresses or music.
+// It uses the This Week GitHub key; without one (any other browser) nothing is sent.
+async function mcReport(){
+ const key=String(store.get('wk_gh','')||'').trim();if(REMOTE||!key||location.protocol==='file:')return;
+ const last=store.get('mc_sent',{}),sp=!!(tok||savedTok()),search=SPSRCH.state||'',sig=[GT_VERSION,sp,search].join('|');
+ if(Date.now()-(last.at||0)<(last.sig===sig?55*60e3:5*60e3))return;   // sooner when something changed
+ const L=store.get('lib_night',null)||{},stop=!L.stop?null:/slow down/.test(L.stop)?'slow':'unreachable';
+ const r=await fetch('https://api.github.com/repos/jgriffin187/grifftunes/dispatches',{method:'POST',headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json','Content-Type':'application/json'},signal:tmo(20000),
+  body:JSON.stringify({event_type:'jukebox-report',client_payload:{version:GT_VERSION,spotify:sp,search,searchSince:SPSRCH.since||null,slow:SPBLOCK.until>Date.now(),
+   finder:{on:!!S.libNight,at:L.at||null,n:L.n||0,stop,done:store.get('lib_done',null)}}})});
+ if(!r.ok)throw new Error('GitHub said '+r.status);
+ store.set('mc_sent',{at:Date.now(),sig});
+}
+if(!REMOTE){const go=()=>mcReport().catch(e=>console.warn('[Mission Control]',e));setTimeout(go,60e3);setInterval(go,5*60e3)}
 // GitHub Pages changes the page's fingerprint on every deploy (charts, ratings, weekly picks), so a new one only means "look":
 // the page is downloaded once and its version compared. The fingerprint is remembered, so an unchanged page costs a few hundred bytes (1.74).
 async function newVersion(){
