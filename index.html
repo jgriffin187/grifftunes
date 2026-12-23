@@ -5609,7 +5609,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.76';
+const GT_VERSION='1.77';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
@@ -11234,16 +11234,17 @@ $('#ybPanel').addEventListener('change',e=>{if(e.target.id==='gyRange'&&!GY.matc
 // shows in the top bar, and the jukebox also reloads by itself at a quiet moment (nothing playing, no menus open).
 const UPD={ready:false,quietSince:0};
 // Mission Control (1.76): about once an hour the jukebox tells GitHub it's on, so mission.html can show its lights.
-// The report is public: version, Spotify sign-in and search state, and the overnight finder's last run. Never keys, addresses or music.
+// The report is public: version, Spotify sign-in and search state, the overnight finder's last run, and when New Releases was built (1.77). Never keys, addresses or music.
 // It uses the This Week GitHub key; without one (any other browser) nothing is sent.
 async function mcReport(){
  const key=String(store.get('wk_gh','')||'').trim();if(REMOTE||!key||location.protocol==='file:')return;
- const last=store.get('mc_sent',{}),sp=!!(tok||savedTok()),search=SPSRCH.state||'',sig=[GT_VERSION,sp,search].join('|');
+ const last=store.get('mc_sent',{}),sp=!!(tok||savedTok()),search=SPSRCH.state||'',nr=store.get('nr_cache',null)||{},sig=[GT_VERSION,sp,search,nr.at,!!nr.partial].join('|');
  if(Date.now()-(last.at||0)<(last.sig===sig?55*60e3:5*60e3))return;   // sooner when something changed
  const L=store.get('lib_night',null)||{},stop=!L.stop?null:/slow down/.test(L.stop)?'slow':'unreachable';
  const r=await fetch('https://api.github.com/repos/jgriffin187/grifftunes/dispatches',{method:'POST',headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json','Content-Type':'application/json'},signal:tmo(20000),
   body:JSON.stringify({event_type:'jukebox-report',client_payload:{version:GT_VERSION,spotify:sp,search,searchSince:SPSRCH.since||null,slow:SPBLOCK.until>Date.now(),
-   finder:{on:!!S.libNight,at:L.at||null,n:L.n||0,stop,done:store.get('lib_done',null)}}})});
+   finder:{on:!!S.libNight,at:L.at||null,n:L.n||0,stop,done:store.get('lib_done',null)},
+   releases:{at:nr.at||null,n:(nr.items||[]).length,partial:!!nr.partial}}})});
  if(!r.ok)throw new Error('GitHub said '+r.status);
  store.set('mc_sent',{at:Date.now(),sig});
 }

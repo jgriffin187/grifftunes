@@ -207,6 +207,33 @@ def finder(t, rep, st):
     if done and (not looked or done >= looked): return light('green', 'All caught up, nothing left to find', **kw)
     return light('green', f'{int(f.get("n") or 0)} songs looked up on {day(ran.astimezone(TZ))}', 'Nothing done since then. It turns red after 3 idle nights.' if idle else '', **kw)
 
+def releases(t, rep, st):
+    """New Releases: the jukebox rebuilds it from Friday 5 AM, once nothing is playing, or by noon."""
+    j, at = jb(rep)
+    s = silent(at, t)
+    if s: return s
+    f = j.get('releases')
+    if not f: return light('gray', 'Waiting for the jukebox to update to 1.77')
+    built, n = ms(f.get('at')), int(f.get('n') or 0)
+    kw = dict(last=built, next='Fridays, 5 AM to noon')
+    lt = t.astimezone(TZ); fri = lt.replace(hour=5, minute=0, second=0, microsecond=0) - timedelta(days=(lt.weekday() - 4) % 7)
+    if fri > lt: fri -= 7 * D
+    fix = ['On the jukebox, open the New Releases tab. That starts a rebuild and says why if it can\'t.']
+    if built and built >= fri:
+        st.pop('nrLate', None)
+        if not n: return light('red', 'The new list is empty', fix=fix, **kw)
+        if f.get('partial') and t - built > 8 * H:
+            return light('yellow', 'Only partly built', f'{n} albums so far. The jukebox keeps topping it up.', fix, **kw)
+        return light('green', f'{n} albums for the week of {day(fri)}', **kw)
+    # overdue: the clock starts when the jukebox is first seen on with the old list, so a jukebox that was off isn't blamed
+    if (st.get('nrLate') or {}).get('week') != fri.date().isoformat(): st['nrLate'] = {'week': fri.date().isoformat(), 'at': iso(t)}
+    late = t - ts(st['nrLate']['at'])
+    said = "Still last week's list" if built else 'No list yet'
+    if late > 3 * D: return light('red', said, f'The list of {day(fri)} is more than 3 days late.', fix, **kw)
+    if j.get('search') == 'blocked': return light('yellow', said, 'Spotify search is blocked. It rebuilds once search is back.', **kw)
+    if late > 8 * H: return light('yellow', said, 'It should have been rebuilt by now.', fix, **kw)
+    return light('green', 'This week\'s list is on its way', 'It rebuilds when nothing is playing, or by noon.', **kw)
+
 def version(t, rep, st):
     j, at = jb(rep)
     m = re.search(r"const GT_VERSION='([^']+)'", (ROOT / 'index.html').read_text(encoding='utf-8'))
@@ -228,7 +255,7 @@ def version(t, rep, st):
     return light('green', said, 'It updates by itself at a quiet moment.', last=at)
 
 LIGHTS = [('dance', 'Dance chart', 'jobs', dance), ('hot100', 'Hot 100', 'jobs', hot100), ('weekly', 'This Week picks', 'jobs', weekly),
-          ('backup', 'Offsite backup', 'jobs', backup), ('finder', 'Overnight song finder', 'jobs', finder),
+          ('releases', 'New Releases', 'jobs', releases), ('backup', 'Offsite backup', 'jobs', backup), ('finder', 'Overnight song finder', 'jobs', finder),
           ('jukebox', 'Jukebox', 'jukebox', jukebox), ('spotify', 'Spotify', 'jukebox', spotify), ('version', 'Version', 'jukebox', version)]
 
 # ---------- reports ----------
@@ -246,6 +273,8 @@ def take_report(S, t):
             'at': iso(t), 'version': str(p.get('version') or '')[:12] if re.fullmatch(r'[\d.]{1,12}', str(p.get('version') or '')) else '?',
             'spotify': p.get('spotify') is True, 'search': one(p.get('search'), ('ok', 'blocked')), 'searchSince': num(p.get('searchSince')), 'slow': p.get('slow') is True,
             'finder': {'on': f.get('on') is True, 'at': num(f.get('at')), 'n': num(f.get('n')), 'done': num(f.get('done')), 'stop': one(f.get('stop'), ('slow', 'unreachable'))}}
+        r = p.get('releases')
+        if isinstance(r, dict): S['reports']['jukebox']['releases'] = {'at': num(r.get('at')), 'n': num(r.get('n')), 'partial': r.get('partial') is True}
         lt = t.astimezone(TZ)
         if 2 <= lt.hour < 6:   # on during the finder's hours (2, not 1: give it an hour to get going)
             S['state']['nights'] = sorted(set(S['state'].get('nights', []) + [lt.date().isoformat()]))[-14:]

@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.77 — December 22, 2026
+
+- **Mission Control watches New Releases too:** whether Friday's list was built, how many albums it has, and whether it's only partly done.
+
 ## 1.76 — December 22, 2026
 
 - **New: Mission Control** (`mission.html`), one page with a light for everything that runs by itself: the dance chart, Hot 100, This Week picks, the monthly backup, the overnight song finder, the jukebox, its Spotify sign-in and its version. Lights judge the result (is the chart fresh, are the covers there), not just whether a job ran. Anything yellow or red says what to do.
