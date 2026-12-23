@@ -1414,6 +1414,7 @@ html:not(.remote) .askType{display:none}
 .hdScroll{overflow-y:auto;padding:16px 22px 22px}
 @media (max-width:760px){.setWrap{grid-template-columns:1fr;grid-template-rows:auto 1fr}.setNav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--stroke);padding:4px 14px 10px}.setNav button{height:44px;flex:none;font-size:15px;padding:0 12px}.setVer{display:none}.setPanes{padding:10px 16px 20px}}
 .about .sheet{width:min(980px,94vw);height:min(900px,92vh)}
+#mcFrame{flex:1;min-height:0;width:100%;border:0;background:transparent;color-scheme:dark}
 .abVer{font-family:Outfit,sans-serif;font-size:14px;letter-spacing:.08em;color:var(--gold);border:1px solid rgba(255,210,63,.5);border-radius:99px;padding:3px 10px;margin-left:10px;vertical-align:middle}
 .abToc{display:flex;gap:8px;overflow-x:auto;padding:0 24px 12px;flex:none;scrollbar-width:thin}
 .abToc button{flex:none;height:38px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--stroke);color:#fff;font-weight:700;font-size:14px}
@@ -1827,7 +1828,7 @@ html.remote .modesBtn{height:44px;padding:0 14px 0 10px;font-size:12px}
      <button class="devBtn lyrBtn" id="lyrBtn" aria-label="Lyrics" data-icon="lyrics" data-lbl="Lyrics"></button>
      <button class="devBtn deckBtn" id="deckBtn" aria-label="Turntable view" data-icon="deck" data-lbl="Vinyl"></button>
      <div class="vol"><span data-icon="vol"></span><button class="volStep" id="volDn" aria-label="A little quieter">&minus;</button><input type="range" id="vol" min="0" max="100"><button class="volStep" id="volUp" aria-label="A little louder">+</button><b class="volNum" id="volNum"></b></div>
-     <div class="ownerPow"><button class="powBtn" id="powSpk" data-icon="speaker"><b>Speakers</b><small>…</small></button><button class="powBtn" id="powLights" data-icon="bulb"><b>Lights</b><small>…</small></button><button class="powBtn na" id="powMb" data-icon="mball"><b>Mirrorball</b><small>…</small></button><button class="powBtn powSp" id="powSp" data-icon="search" aria-label="Spotify search status. Tap to check now"><span class="psTxt"><b>Spotify search</b><em>…</em></span><small>…</small></button><button class="powBtn powReload" id="powReload" data-icon="reload" aria-label="Reload the jukebox"><b>Reload</b><small></small></button></div>
+     <div class="ownerPow"><button class="powBtn" id="powSpk" data-icon="speaker"><b>Speakers</b><small>…</small></button><button class="powBtn" id="powLights" data-icon="bulb"><b>Lights</b><small>…</small></button><button class="powBtn na" id="powMb" data-icon="mball"><b>Mirrorball</b><small>…</small></button><button class="powBtn powSp" id="powSp" data-icon="search" aria-label="Spotify search status. Tap to check now"><span class="psTxt"><b>Spotify search</b><em>…</em></span><small>…</small></button><button class="powBtn powSp" id="powMc" data-icon="gear" aria-label="Open Mission Control"><span class="psTxt"><b>Mission Control</b><em>…</em></span><small>OPEN</small></button><button class="powBtn powReload" id="powReload" data-icon="reload" aria-label="Reload the jukebox"><b>Reload</b><small></small></button></div>
     </div>
    </div>
    <div class="queue card">
@@ -1888,6 +1889,10 @@ html.remote .modesBtn{height:44px;padding:0 14px 0 10px;font-size:12px}
  <div class="btnRow center"><button class="btn" id="qrCopy">Copy link</button><button class="btn" id="qrNew">New code</button><button class="btn" id="qrCar" style="display:none">🚗 GriffTunes Car</button></div>
 </div></div>
 
+<div class="modal about" id="mcModal"><div class="sheet card">
+ <div class="sHead"><h2>Mission Control</h2><button class="closeBtn static" data-close aria-label="Close" data-icon="close"></button></div>
+ <iframe id="mcFrame" title="Mission Control" src="about:blank"></iframe>
+</div></div>
 <div class="modal about" id="aboutModal"><div class="sheet card">
  <div class="sHead"><h2>About GriffTunes <small class="abVer">v1.1</small></h2><button class="closeBtn static" data-close aria-label="Close" data-icon="close"></button></div>
  <nav class="abToc" id="abToc"><button data-ab="ab-welcome">Welcome</button><button data-ab="ab-setup">The setup</button><button data-ab="ab-play">Playing music</button><button data-ab="ab-radio">Radio</button><button data-ab="ab-countdown">Countdowns</button><button data-ab="ab-grad">Grad Year</button><button data-ab="ab-facts">Fun facts</button><button data-ab="ab-screen">Screensavers</button><button data-ab="ab-xmas">Christmas</button><button data-ab="ab-efz">Fitzgerald memorial</button><button data-ab="ab-atw">All Too Well</button><button data-ab="ab-phones">Phones</button><button data-ab="ab-lights">Lights</button><button data-ab="ab-settings">Settings</button><button data-ab="ab-help">Troubleshooting</button><button data-ab="ab-data">Data sources</button><button data-ab="ab-dev">For developers</button><button data-ab="ab-versions">Versions</button></nav>
@@ -5609,8 +5614,32 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.78';
+const GT_VERSION='1.79';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
+// Mission Control inside GriffTunes (1.79): mission.html in a window, on the jukebox (Settings → System) and the Couch Remote.
+// The jukebox gets no links out (they'd open a browser tab over the full-screen jukebox). Emptied again once it's closed.
+function openMission(){
+ const f=$('#mcFrame');f.src='mission.html?in='+(REMOTE?'phone':'box');openModal($('#mcModal'));
+ // touches inside the window count as someone being there, so the screensaver stays away
+ f.onload=()=>{try{for(const e of['pointerdown','touchmove','wheel'])f.contentWindow.addEventListener(e,()=>{lastInput=Date.now()},{passive:true})}catch(e){}};
+ clearInterval(openMission.t);openMission.t=setInterval(()=>{if(!$('#mcModal').classList.contains('open')){clearInterval(openMission.t);f.onload=null;f.src='about:blank';mcStat()}},1500);
+}
+// the one-line answer next to its buttons
+async function mcStat(){
+ let cls='',txt="Can't load the lights right now";
+ try{
+  const r=await fetch('https://raw.githubusercontent.com/jgriffin187/grifftunes/status/status.json?t='+Math.floor(Date.now()/6e4),{cache:'no-store',signal:tmo(15000)});if(!r.ok)throw 0;
+  const s=await r.json(),nm=c=>s.lights.filter(x=>x.status===c).map(x=>x.group==='dj'?`DJ Griff (${x.name})`:x.name),red=nm('red'),yel=nm('yellow');
+  if(Date.now()-Date.parse(s.checked)>8*36e5){cls='bad';txt='It has stopped checking'}
+  else if(red.length){cls='bad';txt='Broken: '+red.join(', ')}
+  else if(yel.length){cls='busy';txt='Watch: '+yel.join(', ')}
+  else{cls='ok';txt=nm('gray').length?'Nothing is broken':'All systems go'}
+ }catch(e){}
+ const a=$('#mcStat');if(a)a.textContent=txt;
+ const b=$('#powMc');if(b){b.classList.remove('ok','bad','busy');if(cls)b.classList.add(cls);b.querySelector('em').textContent=txt}
+}
+$('#powMc').onclick=openMission;
+if(REMOTE&&new URLSearchParams(location.search).get('owner')){const go=()=>{if(!document.hidden)mcStat()};setTimeout(go,2500);setInterval(go,5*60e3);document.addEventListener('visibilitychange',go)}
 async function openAbout(){
  const b=$('#abBody');b.scrollTop=0;
  $$('#abToc button').forEach((x,i)=>x.classList.toggle('on',i===0));
@@ -5798,6 +5827,9 @@ function openSettings(){
   ${hint('Comes on by itself while the Yacht Rock station plays.','The sailboat button (or “Hey DJ, set sail”) turns it on and starts the Yacht Rock station; tap it again (or “Hey DJ, dock the boat”) to turn both off. Golden-hour sea with a gentle roll and shimmering water, a sailboat once per song, signal flags with string lights that fly with the Smooth-o-Meter and the wind, seagulls, a brass porthole on Now Playing, the Smooth-o-Meter, sunset lights, a marina screensaver and a smoother DJ Griff. Christmas Mode and the Fitzgerald memorial take priority.')}</div>
  </div>
  <div class="sTab" data-st="system"><h3 class="stH">System</h3>
+ <div class="field"><span class="lab">Mission Control</span>
+  <div class="btnRow"><button class="btn" id="mcOpen">Open Mission Control</button></div>
+  <p class="note" id="mcStat" style="margin-top:8px">Checking…</p></div>
  <div class="field"><span class="lab">Jukebox upkeep</span>
   ${tg('fWake','Keep the screen awake',S.wake)}
   ${tg('fWeekly','Fresh start once a week',S.weekRefresh)}
@@ -5918,6 +5950,7 @@ function openSettings(){
  $('#setupLoad').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm='1';b.textContent="Tap again: replace this jukebox's setup";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Load setup file'}},5000);return}delete b.dataset.arm;b.textContent='Load setup file';$('#setupFile').value='';$('#setupFile').click()};
  $('#setupFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)setupLoad(f)};
  $('#ownerQR').onclick=()=>{if(!S.phones){toast('Turn on “Let guests add songs from their phones” first','warn');return}closeModal($('#settingsModal'));openQR(true)};
+ $('#mcOpen').onclick=()=>{closeModal($('#settingsModal'));setTimeout(openMission,250)};mcStat();
  $('#openAbout').onclick=()=>{closeModal($('#settingsModal'));setTimeout(openAbout,250)};
  $('#fFrost').onchange=e=>{S.frost=e.target.checked;saveS();frostTick()};
  $('#fEfz').onchange=e=>{S.efz=e.target.checked;saveS();efzRender()};

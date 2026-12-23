@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GT Mission">
+<script>{const m=new URLSearchParams(location.search).get('in');if(m)document.documentElement.classList.add('in',m==='box'?'box':'phone')}</script>
 <title>GriffTunes Mission Control</title>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -52,6 +53,8 @@ a{color:var(--accent2)}
 .fix a{display:inline-block;padding:10px 0 0;font-weight:600}
 footer{margin-top:30px;color:var(--muted);font-size:14px}
 .red .lamp{animation:p 1.6s ease-in-out infinite}@keyframes p{50%{box-shadow:0 0 0 3px rgba(255,255,255,.12),0 0 34px 4px var(--c)}}
+/* shown in a window inside GriffTunes */
+.in body{background:transparent}.in #bg,.in header{display:none}.in main{padding:4px 24px 24px}.phone main{padding:4px 14px 24px}.box .fix a{display:none}
 @media (prefers-reduced-motion:reduce){.red .lamp{animation:none}}
 </style>
 </head>

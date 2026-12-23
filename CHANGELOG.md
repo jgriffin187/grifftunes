@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.79 — December 22, 2026
+
+- **Mission Control opens inside GriffTunes:** Settings → System → Open Mission Control on the jukebox, and a Mission Control button on the Couch Remote. Both say right there whether anything is broken.
+
 ## 1.78 — December 22, 2026
 
 - **Mission Control watches DJ Griff:** his writing (Gemini), his voice (Google Text-to-Speech), and getting him onto the speakers (clip upload and the WiiM). The jukebox notes how each one went whenever he talks, and checks the two keys once a day with free look-ups, so a dead key or a retired Gemini model shows up before a party.
