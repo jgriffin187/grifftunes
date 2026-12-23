@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.80.3 — December 23, 2026
+
+- **Couch Remote: rows of album covers slide with your finger again,** on the tabs, in search and on artist pages. An iPhone wouldn't scroll them, so GriffTunes now moves them itself, with a glide when you let go. Up-and-down scrolling and taps work as before.
+
 ## 1.80.2 — December 23, 2026
 
 - **Couch Remote: the A–Z letters are all in view,** and so are the Artists and Christmas chips and the Countdown years. They had the same trouble sliding sideways on an iPhone.

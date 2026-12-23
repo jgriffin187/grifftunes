@@ -68,6 +68,8 @@ header.top{display:flex;align-items:center;gap:16px;height:78px;flex:none}
 .updBtn.show{display:flex}.updBtn svg{width:16px;height:16px}
 @keyframes updGlow{50%{box-shadow:0 0 4px rgba(30,215,96,.2)}}
 html.remote .updBtn{display:none!important}
+/* 1.80.3: rowDrag() slides these rows; Safari only gets the up-and-down swipes */
+html.remote :is(.shelf,.sRow,.aaRow),html.remote :is(.shelf,.sRow,.aaRow) *{touch-action:pan-y;-webkit-user-drag:none}
 .badge.back{color:#1ed760;border-color:#1ed760;background:rgba(30,215,96,.18);box-shadow:0 0 18px rgba(30,215,96,.45)}
 .searchBtn{flex:1;max-width:640px;height:62px;border-radius:999px;display:flex;align-items:center;gap:14px;padding:0 26px;background:rgba(255,255,255,.08);border:1px solid var(--stroke);color:var(--muted);font-size:20px;font-weight:500;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .15s,border-color .3s;margin-left:auto}
 .searchBtn:active{transform:scale(.98);border-color:var(--accent2)}
@@ -4471,6 +4473,31 @@ function layoutFlow(){
  });
  const it=flow[fi];$('#flowCaption').innerHTML=it?`<h3>${esc(it.name)}</h3><p>${esc(it.sub||'')}</p>`:'';
 }
+/* Couch Remote: sideways rows of covers follow the finger from here. Josh's iPhone wouldn't slide any row that scrolls by itself
+   (Chrome does, so the cause is in iOS Safari). touch-action:pan-y leaves up-and-down page scrolling to the browser. */
+if(REMOTE)(()=>{
+ const ROWS='.shelf,.sRow,.aaRow';let g=null,raf=0,glide=null,eatAt=0;
+ const stop=()=>{cancelAnimationFrame(raf);if(glide){glide.style.scrollBehavior='';glide=null}};
+ const end=e=>{
+  if(!g||e.pointerId!==g.id)return;const{el,on}=g;let v=g.v;if(e.timeStamp-g.t>90)v=0;g=null;if(!on)return;
+  eatAt=Date.now();
+  if(e.type==='pointercancel'||Math.abs(v)<.05){el.style.scrollBehavior='';return}
+  glide=el;v=Math.max(-4,Math.min(4,v));let last=performance.now(),x=el.scrollLeft;
+  const step=now=>{const dt=Math.min(40,Math.max(0,now-last));last=now;x-=v*dt;v*=Math.pow(.9968,dt);el.scrollLeft=x;
+   if(Math.abs(v)<.02||x<0||x>el.scrollWidth-el.clientWidth||!el.isConnected){stop();return}raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step)};
+ document.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'||!e.isPrimary)return;const el=e.target.closest&&e.target.closest(ROWS),was=glide;stop();g=null;
+  if(was&&was===el)eatAt=Date.now(); // a touch that stops a gliding row isn't a tap on a cover
+  if(el&&el.scrollWidth>el.clientWidth)g={id:e.pointerId,el,x0:e.clientX,y0:e.clientY,s0:el.scrollLeft,x:e.clientX,t:e.timeStamp,v:0,on:false}},true);
+ document.addEventListener('pointermove',e=>{
+  if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x0,dy=e.clientY-g.y0;
+  if(!g.on){if(Math.abs(dx)<8||Math.abs(dx)<=Math.abs(dy))return;g.on=true;g.x0=e.clientX;g.el.style.scrollBehavior='auto'}
+  const dt=e.timeStamp-g.t;if(dt>0){g.v=g.v*.6+(e.clientX-g.x)/dt*.4;g.x=e.clientX;g.t=e.timeStamp}
+  g.el.scrollLeft=g.s0-(e.clientX-g.x0)},true);
+ ['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,end,true));
+ document.addEventListener('click',e=>{if(Date.now()-eatAt<350&&e.target.closest&&e.target.closest(ROWS)){eatAt=0;e.preventDefault();e.stopPropagation()}},true);
+})();
 function flowGo(d){const n=Math.max(0,Math.min(flow.length-1,fi+d));if(n!==fi){fi=n;layoutFlow();sfx('tick')}}
 (()=>{
  const el=$('#flow');let fx=null,moved=false;
@@ -5626,7 +5653,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.80.2';
+const GT_VERSION='1.80.3';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 // Mission Control inside GriffTunes (1.79): mission.html in a window, on the jukebox (Settings → System) and the Couch Remote.
 // The jukebox gets no links out (they'd open a browser tab over the full-screen jukebox). Emptied again once it's closed.
