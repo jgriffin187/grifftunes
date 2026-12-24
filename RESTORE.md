@@ -57,7 +57,8 @@ If the repo name or account changes, the address changes too, and the Spotify Re
 
 ## 4. Home network and devices
 
-- **WiiM Pro:** `192.168.5.14` (https only). Enter it under Settings → DJ Griff → Setup → WiiM address, then tap **Trust the WiiM** (Advanced → Proceed).
+- **WiiM Pro:** `192.168.5.14` (https only). Enter it under Settings → DJ Griff → Setup → WiiM address, then set up the helper below, or tap **Trust the WiiM** (Advanced → Proceed; Chrome forgets it about once a week).
+- **WiiM helper (on the Chromebox):** Settings → About ChromeOS → Developers → turn on Linux. In the Terminal that opens, run `curl -fsSL https://jgriffin187.github.io/grifftunes/helper/setup.sh | bash`. Then in GriffTunes: Settings → Connections → **Use the helper on this Chromebox**. After each Chromebox restart, tap **GriffTunes Helper** in the app launcher once.
 - **Hue bridge:** `192.168.4.75`.
 - **Hue smart plugs:** "Evolve Left" and "Evolve Right" (in a Hue room called "Speakers") power the speakers; "Mirrorball" powers the mirrorball.
 - **Google Home:** a speaker group with the WiiM and the kitchen Nest Hub Max.

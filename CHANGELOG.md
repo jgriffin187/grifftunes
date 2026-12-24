@@ -2,6 +2,14 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.81 — December 24, 2026
+
+- **New: the WiiM helper, so you can stop trusting the WiiM every week.** The WiiM uses a homemade certificate, and Chrome forgets that you trusted it after about a week. A tiny program in the Chromebox's own Linux (`helper/`) now talks to the WiiM instead, so Chrome never sees the certificate. That should also keep the "Not secure" label away.
+- **Setup, once:** turn on Linux on the Chromebox, run the setup command (Settings → About GriffTunes → Troubleshooting has it), then turn on **Use the helper on this Chromebox** in Settings → Connections. Off until you do.
+- **After the Chromebox restarts,** tap **GriffTunes Helper** in the app launcher once. If it isn't running, GriffTunes says so on screen and tries the direct connection.
+- **Locked down:** it only listens on the Chromebox itself, only answers GriffTunes, only contacts home network addresses, and only passes on play, stop, volume and status.
+- **Check the connection** in Settings → Connections tests the helper too.
+
 ## Backup and chart job fixes — December 23, 2026 (no new version)
 
 - **The dance and Christian chart jobs try again when Spotify has a hiccup:** up to three tries, a minute apart. Before, one timeout meant no update until the next day.

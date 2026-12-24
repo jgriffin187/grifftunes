@@ -343,7 +343,7 @@ def onair(t, rep, st):
     clip = link(rep, t, 'clip', 'wiimSet', 'The WiiM is not set up for DJ Griff', 'His clips upload', "His clips won't upload",
                 ['Check the Firebase bucket: Settings → DJ Griff → Setup.'], "DJ Griff can't be heard.")
     wiim = link(rep, t, 'wiim', 'wiimSet', 'The WiiM is not set up for DJ Griff', 'The WiiM is answering', "The jukebox can't reach the WiiM",
-                ['On the jukebox: Settings → Connections → Trust the WiiM, then Advanced → Proceed. Chrome forgets this about once a week.', 'If that fails, check that the WiiM is plugged in.'],
+                ['On the jukebox: open the app launcher and tap GriffTunes Helper. It has to be started once after the Chromebox restarts.', 'Without the helper: Settings → Connections → Trust the WiiM, then Advanced → Proceed. Chrome forgets this about once a week.', 'If that fails, check that the WiiM is plugged in.'],
                 'DJ Griff and the Fitz bell have no sound.')
     rank = {'red': 3, 'yellow': 2, 'green': 1, 'gray': 0}
     x = clip if rank[clip['status']] > rank[wiim['status']] else wiim

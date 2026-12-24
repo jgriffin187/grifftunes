@@ -297,7 +297,7 @@
 <li>On the new jukebox, open GriffTunes, then <b>Settings → System → Load setup file</b> (tap twice), and pick the file.</li>
 <li>GriffTunes reloads. Sign in to Spotify once and tap Agree.</li>
 </ol>
-<p>The setup file carries the Spotify Client ID, the Hue Bridge pairing and speaker plugs, family members, genre picks, credits, Up Next, the Couch Remote code (so your phone keeps working) and DJ Griff's keys and settings. It holds private keys: delete it after the move. The full song library loads from GitHub on its own. For DJ Griff on the new jukebox, tap <b>Trust the WiiM</b> (Settings → Connections) once more.</p>
+<p>The setup file carries the Spotify Client ID, the Hue Bridge pairing and speaker plugs, family members, genre picks, credits, Up Next, the Couch Remote code (so your phone keeps working) and DJ Griff's keys and settings. It holds private keys: delete it after the move. The full song library loads from GitHub on its own. For DJ Griff on the new jukebox, set up the helper again (see Troubleshooting) or tap <b>Trust the WiiM</b> (Settings → Connections).</p>
 </section>
 
 <section id="ab-help">
@@ -306,7 +306,8 @@
 <li><b>The badge in the top-left is orange ("Spotify busy" or "not answering"):</b> Spotify asked GriffTunes to slow down. The badge counts down and checks again on its own, then chimes "Spotify is back." Avoid tapping a lot meanwhile. If it lasts hours, give GriffTunes a fresh Spotify Client ID (see "For developers").</li>
 <li><b>The speaker shows as just "Speaker":</b> Spotify sent a code instead of a name (common with the WiiM). Giving the speaker a name in its own app (WiiM Home for the WiiM) may fix it.</li>
 <li><b>The WiiM isn't in the speaker list:</b> play to it once from the Spotify app on a phone, then tap Refresh.</li>
-<li><b>DJ Griff is quiet:</b> make sure he's on and the music is on the WiiM or this jukebox (he stays quiet on other speakers). Tap <b>Preview DJ Griff</b> or <b>Test on the WiiM</b>: the message says what's wrong. If the WiiM can't be reached, tap <b>Trust the WiiM</b> again (Chrome sometimes forgets) and allow local network access.</li>
+<li><b>DJ Griff is quiet:</b> make sure he's on and the music is on the WiiM or this jukebox (he stays quiet on other speakers). Tap <b>Preview DJ Griff</b> or <b>Test on the WiiM</b>: the message says what's wrong. If the WiiM can't be reached and you use the helper, tap <b>GriffTunes Helper</b> in the Chromebox's app launcher (needed once after each restart). Without the helper, tap <b>Trust the WiiM</b> again (Chrome forgets about once a week) and allow local network access.</li>
+<li><b>Setting up the helper:</b> it talks to the WiiM for GriffTunes, so Chrome never has to trust the WiiM. On the Chromebox, open Settings → About ChromeOS → Developers and turn on Linux. In the Terminal that opens, run <code>curl -fsSL https://jgriffin187.github.io/grifftunes/helper/setup.sh | bash</code>. Then turn on <b>Use the helper on this Chromebox</b> in GriffTunes → Settings → Connections. Only GriffTunes can use it, and it only passes on play, stop, volume and status.</li>
 <li><b>"Not secure" at the top of the window:</b> Chrome adds it after GriffTunes talks to the WiiM, whose certificate is homemade. Nothing is less secure. True full screen (the full-screen key) hides it.</li>
 <li><b>Lights stopped responding:</b> open the Lights panel. GriffTunes searches for a bridge that moved. If the bridge was reset, pair it again (press the bridge button, then Connect).</li>
 <li><b>Something looks stuck:</b> reload the page. The jukebox also reloads itself for updates once things are quiet, and once a week at the time set in Settings.</li>

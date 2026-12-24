@@ -3521,25 +3521,46 @@ const DJ_PAD=3.5;
 // commands go unencoded: clip links are kept free of characters that would need escaping (dj-123.mp3?alt=media)
 // Plain http is tried first: the WiiM's https certificate is self-signed, and using it makes Chrome mark GriffTunes "Not secure"
 // (each command gives up after 8 seconds, so a WiiM that doesn't answer can't hold up the next song)
-const djWiimCmd=(cmd,proto)=>fetch(`${proto||DJ.proto||'https'}://${S.djWiim}/httpapi.asp?command=${cmd}`,{mode:'no-cors',cache:'no-store',targetAddressSpace:'local',signal:tmo(8000)});
+const djWiimCmd=(cmd,proto)=>(proto||DJ.proto)==='box'?wiimBoxCmd(cmd):fetch(`${proto||DJ.proto||'https'}://${S.djWiim}/httpapi.asp?command=${cmd}`,{mode:'no-cors',cache:'no-store',targetAddressSpace:'local',signal:tmo(8000)});
+// The WiiM helper (1.81): a tiny relay in the Chromebox's own Linux (helper/), so Chrome never meets the WiiM's homemade certificate,
+// and never has to be told to trust it. Asked first once it's turned on (S.wiimBox); the direct ways above stay as the backup.
+// DJ.boxUp: did the helper itself answer last time? (It can be fine while the WiiM is unplugged.)
+const WIIM_BOX='http://127.0.0.1:8337';
+async function wiimBoxGet(path,ms){
+ let r;try{r=await fetch(WIIM_BOX+path,{cache:'no-store',signal:tmo(ms||8000)})}catch(e){DJ.boxUp=false;
+  // Chrome asks once whether this page may reach programs on this device; "Block" looks just like a helper that's off
+  try{DJ.boxNo=(await navigator.permissions.query({name:'loopback-network'})).state==='denied'}catch(x){DJ.boxNo=false}
+  throw e}
+ DJ.boxUp=true;const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'helper '+r.status);return j;
+}
+const wiimBoxCmd=cmd=>wiimBoxGet(`/wiim?ip=${encodeURIComponent(S.djWiim)}&command=${encodeURIComponent(cmd)}`);
 async function djWiimReach(){
- const tryP=async p=>{try{await Promise.race([djWiimCmd('getStatusEx',p),sleep(4000).then(()=>{throw new Error('timeout')})]);return true}catch(e){return false}};
- if(DJ.proto&&await tryP(DJ.proto)){mcNote('wiim');return true}
- for(const p of['http','https'])if(p!==DJ.proto&&await tryP(p)){DJ.proto=p;mcNote('wiim');return true}
+ const tryP=async p=>{try{await Promise.race([djWiimCmd('getStatusEx',p),sleep(p==='box'?7000:4000).then(()=>{throw new Error('timeout')})]);return true}catch(e){return false}};
+ for(const p of new Set([S.wiimBox?'box':'',DJ.proto==='box'?'':DJ.proto,'http','https']))if(p&&await tryP(p)){DJ.proto=p;mcNote('wiim');return true}
  mcNote('wiim','net');return false;
+}
+// what to do about it, for every message about a WiiM that doesn't answer
+function wiimFix(){
+ if(S.wiimBox&&!DJ.boxUp&&DJ.boxNo)return"Chrome is blocking the GriffTunes Helper. Click the icon left of the web address, open Site settings, and allow access to apps on this device.";
+ if(S.wiimBox&&!DJ.boxUp)return"The GriffTunes Helper isn't running. Open the Chromebox's app launcher and tap GriffTunes Helper.";
+ if(S.wiimBox)return`The helper is running, but the WiiM (${S.djWiim}) doesn't answer. Check that it's plugged in and that its address hasn't changed.`;
+ return"Chrome probably stopped trusting it. Go to Settings → Connections → Trust the WiiM, choose Advanced → Proceed, then close that tab.";
 }
 // When the WiiM can't be reached, DJ Griff and the Fitz bell have nowhere to play (the Chromebox has no speakers), so say so.
 // The usual cause: Chrome forgets "Proceed" on the WiiM's certificate warning after about a week.
 function wiimWarn(what){if(!S.djWiim)return;
  if(Date.now()-(DJ.wwAt||0)<90e3)return;DJ.wwAt=Date.now();
- toast(`${what}: GriffTunes can't reach the WiiM (${S.djWiim}). Chrome probably stopped trusting it. Go to Settings → Connections → Trust the WiiM, choose Advanced → Proceed, then close that tab.`,'warn');
+ toast(`${what}: GriffTunes can't reach the WiiM. ${wiimFix()}`,'warn');
 }
 // check now and then, so a lost WiiM shows up before a party instead of during one
 async function wiimHealth(){
  if(REMOTE||!S.djWiim||provider!==SPOTIFY||document.hidden||DJ.wiimWait||EF.bell)return;
  if(!(S.dj||S.asSpeak!==false||efzOn()))return;
  const ok=await djWiimReach();
- if(ok){DJ.hcFails=0;return}
+ if(ok){DJ.hcFails=0;
+  // still working the direct way, but the helper is off (the Chromebox probably restarted): say so once
+  if(S.wiimBox&&!DJ.boxUp){if(!DJ.boxTold){DJ.boxTold=true;toast(wiimFix()+' Until then GriffTunes uses the direct connection.','warn')}}else DJ.boxTold=false;
+  return}
  if(++DJ.hcFails===2){DJ.wwAt=0;wiimWarn("DJ Griff and the Fitz bell won't have sound")}
 }
 if(!REMOTE){DJ.hcFails=0;setTimeout(wiimHealth,25e3);setInterval(wiimHealth,20*60e3)}
@@ -3558,7 +3579,7 @@ function djLen(url){return new Promise(res=>{const a=new Audio();let d=false;con
 // o (the sponsor ad): boost = louder than the music, onStart(clock) / onStop() around the part that's heard
 async function djPlayWiim(url,known,o={}){
  const t0a=Date.now(),secs=known||await djLen(url),link=await djUpload(url);
- if(!await djWiimReach())throw new Error(`can't reach the WiiM at ${S.djWiim}. Tap Trust the WiiM in Settings → Connections`);
+ if(!await djWiimReach())throw new Error(`can't reach the WiiM at ${S.djWiim}. ${wiimFix()}`);
  // a stuck skip was given up on while the clip was getting ready: don't cut into the song that's playing now
  if((DJ.abortAt||0)>t0a){djForget(link,1000);return}
  // DJ Griff a little louder than the music (Settings → DJ Griff → Louder than the music), put back before the music returns.
@@ -3851,6 +3872,9 @@ async function djWiimProbe(){
  if(!ip){st.textContent='Type the WiiM address first.';return}
  const cv=(navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1]||'?',mode=['fullscreen','standalone','minimal-ui','browser'].find(m=>matchMedia(`(display-mode: ${m})`).matches);
  st.textContent=`Chrome ${cv} · window: ${mode}${document.fullscreenElement?' + full screen':''} · using now: ${DJ.proto||'not decided yet'}\n`;
+ {const t0=performance.now();let out;try{const j=await wiimBoxGet('/ping',8000);out=`RUNNING (version ${j.helper})`}catch(e){out='not running: '+(e&&e.message||e)}
+  st.textContent+=`Helper: ${out} (${Math.round(performance.now()-t0)} ms) · turned ${S.wiimBox?'on':'off'}\n`;
+  if(DJ.boxUp){let w;try{await wiimBoxGet(`/wiim?ip=${encodeURIComponent(ip)}&command=getStatusEx`);w='ANSWERED'}catch(e){w='failed: '+(e&&e.message||e)}st.textContent+=`WiiM through the helper: ${w}\n`}}
  for(const[p,port,label]of[['http','','Plain (http)'],['http',':8080','Plain, port 8080'],['https','','Secure (https)'],['https',':4443','Secure, port 4443']]){
   const t0=performance.now();let out;
   try{await Promise.race([fetch(`${p}://${ip}${port}/httpapi.asp?command=getStatusEx`,{mode:'no-cors',cache:'no-store',targetAddressSpace:'local'}),sleep(8000).then(()=>{throw new Error('no answer in 8 seconds')})]);out='ANSWERED'}
@@ -3859,6 +3883,16 @@ async function djWiimProbe(){
  }
  st.textContent+='Send Claude a photo of these lines.';
 }
+// Settings: turning the helper on checks it right away (Chrome may ask to allow it the first time, so there's a minute to answer)
+async function wiimBoxSet(on){
+ const st=$('#cnWiimStat');S.wiimBox=on;DJ.proto=null;DJ.boxTold=false;DJ.wwAt=0;saveS();st.style.whiteSpace='pre-line';
+ if(!on){st.textContent='Helper off. GriffTunes talks to the WiiM directly.';return}
+ st.textContent='Looking for the helper… If Chrome asks to allow it, choose Allow.';
+ try{await wiimBoxGet('/ping',60000)}catch(e){st.textContent=`The helper didn't answer. ${wiimFix()} If it was never set up on this Chromebox, see "Setting up the helper" in About GriffTunes → Troubleshooting.`;return}
+ if(!S.djWiim){st.textContent='The helper is running. Now type the WiiM address.';return}
+ try{await wiimBoxCmd('getStatusEx');DJ.proto='box';DJ.hcFails=0;mcNote('wiim');st.textContent='✓ The helper is running and the WiiM answered through it. You can stop trusting the WiiM by hand. Tap Test on the WiiM to hear it.'}
+ catch(e){st.textContent=wiimFix()}
+}
 async function djWiimTest(){
  const st=$('#cnWiimStat')||$('#djStat'),t0=Date.now(),L=m=>{st.textContent+=`${((Date.now()-t0)/1000).toFixed(1)}s  ${m}\n`};
  st.style.whiteSpace='pre-line';st.textContent='';
@@ -3866,8 +3900,8 @@ async function djWiimTest(){
  if(!S.djWiim||!S.djBucket){L('Fill in the WiiM address and the Firebase bucket first.');return}
  const gk=$('#fDjGKey').value.trim(),vk=$('#fDjKey').value.trim();store.set('dj_gkey',gk);store.set('dj_key',vk);
  L(`Checking the WiiM at ${S.djWiim}…`);
- if(!await djWiimReach()){L('Can\'t reach the WiiM. Tap "Trust the WiiM", choose Advanced → Proceed, close that tab, then try again. If Chrome asks about devices on your local network, choose Allow.');return}
- L('WiiM answered.');
+ if(!await djWiimReach()){L("Can't reach the WiiM. "+wiimFix()+' Then try again. If Chrome asks about devices on your local network, choose Allow.');return}
+ L(`WiiM answered (${DJ.proto==='box'?'through the helper':'directly'}).`);
  let clip;try{L('Writing and recording a sample…');clip=await djMake(P.current||{id:'x',name:'Take On Me',artist:'a-ha',album:'Hunting High and Low'},'house',null);L('🎙 '+clip.text)}catch(e){L('Problem: '+e.message);return}
  let link;try{link=await djUpload(clip.url);L('Uploaded to Firebase.')}catch(e){L('Problem: '+e.message);return}
  const dev=provider===SPOTIFY&&engine.target,secs=clip.secs||await djLen(clip.url);
@@ -5653,7 +5687,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.80.3';
+const GT_VERSION='1.81';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 // Mission Control inside GriffTunes (1.79): mission.html in a window, on the jukebox (Settings → System) and the Couch Remote.
 // The jukebox gets no links out (they'd open a browser tab over the full-screen jukebox). Emptied again once it's closed.
@@ -5906,9 +5940,11 @@ function openSettings(){
   <input id="fDjWiim" type="text" spellcheck="false" placeholder="192.168.4.108" value="${esc(S.djWiim||'')}">
   <label class="slab" for="fDjBucket">Firebase Storage bucket</label>
   <input id="fDjBucket" type="text" spellcheck="false" placeholder="grifftunes-dj.firebasestorage.app" value="${esc(S.djBucket||'')}">
+  ${tg('fWiimBox','Use the helper on this Chromebox',!!S.wiimBox)}
+  ${hint('No more trusting the WiiM every week.','A small program in the Chromebox’s Linux talks to the WiiM for GriffTunes. It’s set up once. After the Chromebox restarts, tap <b>GriffTunes Helper</b> in the app launcher. If it isn’t running, GriffTunes says so and tries the direct way.')}
   <div class="btnRow"><button class="btn" id="djTrust">Trust the WiiM</button><button class="btn" id="djProbe">Check the connection</button><button class="btn" id="djWiimTest">Test on the WiiM</button></div>
   <div class="note" id="cnWiimStat" style="min-height:0"></div>
-  ${hint('The WiiM plays DJ Griff’s clips from a Firebase link.','Each clip is uploaded to this Firebase bucket first (as dj-….mp3), because the WiiM needs a web link to play. The first time, Chrome must trust the WiiM: tap <b>Trust the WiiM</b>, choose Advanced → Proceed on the warning page, then close that tab.')}
+  ${hint('The WiiM plays DJ Griff’s clips from a Firebase link.','Each clip is uploaded to this Firebase bucket first (as dj-….mp3), because the WiiM needs a web link to play. Without the helper, Chrome must trust the WiiM about once a week: tap <b>Trust the WiiM</b>, choose Advanced → Proceed on the warning page, then close that tab.')}
  </div>
  <div class="field"><span class="lab">This Week · ratings to Claude <span class="cnPill" id="cnWk"></span></span>
   <label class="slab" for="fWkGh">GitHub key</label>
@@ -5983,6 +6019,7 @@ function openSettings(){
  wakeRender();
  $('#fDjWiim').onchange=e=>{S.djWiim=e.target.value.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');e.target.value=S.djWiim;saveS()};
  $('#fDjBucket').onchange=e=>{S.djBucket=e.target.value.trim().replace(/^gs:\/\//,'').replace(/\/.*$/,'');e.target.value=S.djBucket;saveS()};
+ $('#fWiimBox').onchange=e=>wiimBoxSet(e.target.checked);
  $('#djProbe').onclick=djWiimProbe;
  $('#djTrust').onclick=()=>{const ip=($('#fDjWiim').value||'').trim();if(!ip){$('#cnWiimStat').textContent='Type the WiiM address first.';return}window.open(`https://${ip.replace(/^https?:\/\//,'')}/httpapi.asp?command=getStatusEx`,'_blank')};
  $('#djWiimTest').onclick=()=>djWiimTest();
