@@ -395,6 +395,7 @@ html.remote #mbBtn{display:none!important}
 .twRow.now{background:color-mix(in srgb,var(--accent) 18%,transparent);border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
 .twWeeks{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}.twWk{height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--stroke);background:rgba(255,255,255,.07);color:inherit;font:700 16px/1 Outfit,sans-serif;cursor:pointer}.twWk.on{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
 .twNew{font-style:normal;font-family:Bungee;font-size:10px;letter-spacing:.06em;color:#0b0820;background:var(--accent2);border-radius:5px;padding:1px 6px;margin-left:8px;vertical-align:2px}
+.twWhy,.twWhy i{font-style:normal}
 .twR{flex:none;width:52px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);font-size:22px;filter:grayscale(1);opacity:.75;transition:filter .15s,opacity .15s,background .15s}
 .twR.on{filter:none;opacity:1;background:color-mix(in srgb,var(--accent) 35%,transparent);border-color:var(--accent)}
 .twR.down.on{background:rgba(255,80,80,.3);border-color:#ff6b6b}
@@ -1687,6 +1688,18 @@ html.npTight2 .ymMeter{margin-top:6px;padding:6px 10px}
  .side{order:-1}
  /* 1.80.1: every tab in view, on a few rows (the sideways-sliding bar wouldn't slide on Josh's iPhone) */
  .tabs{flex-wrap:wrap;overflow:visible;gap:8px}
+ /* 1.81.1: This Week songs in full (title, artist and why it was picked), with the ⭐ 👍 👎 buttons on their own line below */
+ .twRow{flex-wrap:wrap;align-items:flex-start;gap:10px 12px;padding:12px}
+ .twRow .n{width:32px;font-size:22px;line-height:56px}
+ .twRow .cdArt{width:56px;height:56px}
+ .twRow .m{flex:1 1 calc(100% - 112px);min-height:56px;justify-content:center;gap:2px}
+ .twRow .m b{font-size:18px;line-height:1.25}
+ .twRow .m span{font-size:15px;line-height:1.35}
+ .twRow .m b,.twRow .m span{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+ .twRow .twNew{display:inline-block;margin-left:0;white-space:nowrap}
+ .twWhy{display:block;font-size:14px;margin-top:2px;opacity:.85}.twWhy i{display:none}
+ .twRow .twR{flex:1 1 0;width:auto;height:44px}
+ .twRow .twR.art{margin-left:112px}
  .tab{flex:1 1 auto;height:44px;padding:0 13px;font-size:15px}
  /* 1.80.2: the same for the A–Z letters, the Artists / Christmas chips and the Countdown years */
  .shelfHead{flex-wrap:wrap}
@@ -5687,7 +5700,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.81';
+const GT_VERSION='1.81.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 // Mission Control inside GriffTunes (1.79): mission.html in a window, on the jukebox (Settings → System) and the Couch Remote.
 // The jukebox gets no links out (they'd open a browser tab over the full-screen jukebox). Emptied again once it's closed.
@@ -7561,7 +7574,7 @@ function twPaint(){
   <div class="twBtns"><button class="btn primary" id="twPlay">${past?`＋ Add all ${songs.length} to Up Next`:'▶ Play this week'}</button></div></div>${tabs}
   <div class="cdList twList">${songs.map((s,i)=>{const x=R[s.id];return`<div class="cdRow twRow${P.current&&P.current.id===s.id?' now':''}" data-wk="${i}">
    <div class="n">${i+1}</div><img class="cdArt${s.img?'':' none'}"${s.img?` src="${esc(s.img)}"`:''} data-wkart="${esc(s.id)}" alt="" loading="lazy">
-   <div class="m"><b>${esc(s.name)}${s.newArtist?' <i class="twNew">NEW ARTIST</i>':''}</b><span>${esc(s.artist)}${s.why?` · ${esc(s.why)}`:''}</span></div>
+   <div class="m"><b>${esc(s.name)}${s.newArtist?' <i class="twNew">NEW ARTIST</i>':''}</b><span>${esc(s.artist)}${s.why?`<i class="twWhy"><i> · </i>${esc(s.why)}</i>`:''}</span></div>
    <button class="twR art${twArtOn(s.artist)?' on':''}" data-wka="1" aria-label="More from this artist" title="More from this artist">⭐</button><button class="twR up${x&&x.r>0?' on':''}" data-wkr="1" aria-label="Thumbs up">👍</button><button class="twR down${x&&x.r<0?' on':''}" data-wkr="-1" aria-label="Thumbs down">👎</button></div>`}).join('')}</div>
   <div class="note" style="margin:10px 4px 0">${past?'An earlier week: tap a song to add it to Up Next. ':''}👍 saves the song to your Liked Songs · 👎 that song never comes back (the artist still can) · ⭐ more from this artist, however you rate their songs</div>`;
  $('#twPlay').onclick=()=>{sfx('tick');if(!past){weekStart(0);return}

@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.81.1 — December 24, 2026
+
+- **Couch Remote: This Week is readable on a phone.** Each song shows its full title, the artist and why Claude picked it, with the ⭐ 👍 👎 buttons on their own line below. Before, the buttons squeezed the title down to a few letters. The jukebox screen is unchanged.
+
 ## 1.81 — December 24, 2026
 
 - **New: the WiiM helper, so you can stop trusting the WiiM every week.** The WiiM uses a homemade certificate, and Chrome forgets that you trusted it after about a week. A tiny program in the Chromebox's own Linux (`helper/`) now talks to the WiiM instead, so Chrome never sees the certificate. That should also keep the "Not secure" label away.
