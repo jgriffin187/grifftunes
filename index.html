@@ -2099,12 +2099,13 @@ addEventListener('storage',e=>{if(e.key&&e.key.startsWith('jbx.'))MEMO.delete(e.
 addEventListener('pagehide',()=>{for(const k of[...SOON.keys()])store.set(k,MEMO.has(k)?MEMO.get(k):store.get(k))});
 const REMOTE_ROOM=new URLSearchParams(location.search).get('remote');
 const REMOTE=!!REMOTE_ROOM;
-const DEFAULTS={name:'GriffTunes',mode:'demo',clientId:'',freePlay:false,coinCredits:10,house:true,attractSecs:90,sfx:true,osk:true,volume:70,saver:'art',artSecs:40,autoFs:true,wake:true,phones:true,phoneVol:true,phoneCoins:true,radio:false,station:'80s',hue:null,hueMode:'auto',hueBri:80,hueFx:true,hueSaver:true,hueRadio:false,huePlugs:[],spkAuto:true,spkIdle:30,spkDevice:'',spkDeviceId:'',lyricsSaver:false,eiSaver:true,weekRefresh:true,refreshDay:0,refreshTime:'04:00',xmas:false,xmasSrc:'top',libNight:true,asst:true,asSpeak:true,hey:false,wakeThr:.5,wakeModel:'dj',djSets:true,djNew:.15};
+const DEFAULTS={name:'GriffTunes',mode:'demo',clientId:'',freePlay:false,coinCredits:10,house:true,attractSecs:90,sfx:true,osk:true,volume:70,saver:'art',artSecs:40,autoFs:true,wake:true,phones:true,phoneVol:true,phoneCoins:true,radio:false,station:'80s',hue:null,hueMode:'auto',hueBri:80,hueFx:true,hueSaver:true,hueRadio:false,huePlugs:[],spkAuto:true,spkIdle:120,spkDevice:'',spkDeviceId:'',lyricsSaver:false,eiSaver:true,weekRefresh:true,refreshDay:0,refreshTime:'04:00',xmas:false,xmasSrc:'top',libNight:true,asst:true,asSpeak:true,hey:false,wakeThr:.5,wakeModel:'dj',djSets:true,djNew:.15};
 const S=Object.assign({},DEFAULTS,store.get('settings',{}));
 // "Listen for Hey DJ" and "Keep the screen awake" used to share one setting (S.wake), so turning Hey DJ off also let
 // the screen sleep. Hey DJ gets its own (S.hey), starting as it is now; the screen stays awake (its usual default).
 if(!S.hifiOffV1&&!REMOTE){S.dkHifi=false;S.hifiOffV1=true;store.set('settings',S)}   // Josh went back to the plain title (1.43.4)
 if(!S.heyV2&&!REMOTE){S.hey=store.get('settings',{}).wake===true;S.wake=true;S.heyV2=true;store.set('settings',S)}
+if(!S.spkIdleV2&&!REMOTE){if(+S.spkIdle===30)S.spkIdle=120;S.spkIdleV2=true;store.set('settings',S)}   // speakers off after 2 quiet hours, was 30 min (1.81.2)
 // Radio now follows album art colors like every other song; station colors are opt-in
 if(!S.hueRadioV2&&!REMOTE){S.hueRadio=false;S.hueRadioV2=true;store.set('settings',S)}
 if(REMOTE)Object.assign(S,{radio:false,attractSecs:0,house:false,osk:false,autoFs:false,wake:false,hey:false,saver:'np'});
@@ -5700,7 +5701,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.81.1';
+const GT_VERSION='1.81.2';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 // Mission Control inside GriffTunes (1.79): mission.html in a window, on the jukebox (Settings → System) and the Couch Remote.
 // The jukebox gets no links out (they'd open a browser tab over the full-screen jukebox). Emptied again once it's closed.
@@ -8310,7 +8311,14 @@ if(!REMOTE){
 }
 
 /* ---------- Speaker power: Hue smart plugs + auto speaker routing ---------- */
-const SPK={on:null,session:false,lastPlay:Date.now(),busy:false};
+const SPK={on:null,session:false,lastPlay:Date.now(),busy:false,carry:false};
+// A reload during a quiet stretch (an update, the weekly fresh start) keeps the countdown to "speakers off" going (1.81.2).
+// Only the countdown: session stays false, so the next song still wakes and picks the speakers as usual.
+if(!REMOTE){
+ const c=store.get('spk_carry',null);store.del('spk_carry');
+ if(c&&Date.now()-c.at<10*60000){SPK.carry=true;SPK.lastPlay=c.last}
+ addEventListener('pagehide',()=>{if((SPK.session||SPK.carry)&&SPK.on)store.set('spk_carry',{at:Date.now(),last:SPK.lastPlay})});
+}
 const spkReady=()=>hueOn()&&(S.huePlugs||[]).length>0;
 async function spkState(){
  if(!spkReady())return null;
@@ -8357,9 +8365,9 @@ async function speakersWake(){
 }
 setInterval(async()=>{
  if(P.current&&!P.paused){SPK.lastPlay=Date.now();return}
- if(!SPK.session||!S.spkIdle||Date.now()-SPK.lastPlay<S.spkIdle*60000)return;
- SPK.session=false;
- if(spkReady()&&S.spkAuto&&(await spkState())){await spkSet(false);toast(`Speakers off after ${S.spkIdle} quiet minutes`)}
+ if(!(SPK.session||SPK.carry)||!S.spkIdle||Date.now()-SPK.lastPlay<S.spkIdle*60000)return;
+ SPK.session=SPK.carry=false;
+ if(spkReady()&&S.spkAuto&&(await spkState())){await spkSet(false);const h=S.spkIdle/60;toast(`Speakers off after ${h>=1&&h%1===0?h+' quiet hour'+(h>1?'s':''):S.spkIdle+' quiet minutes'}`)}
 },20000);
 // Lights on/off for the room GriffTunes controls (the speaker plugs aren't part of it)
 async function renderLightRow(){
@@ -8769,7 +8777,7 @@ async function setupLoad(file){
    the jukebox already has; on a fresh one you re-enter them (see RESTORE.md in the backup package). */
 const BK_SECRET=new Set(['dj_key','dj_gkey','owner_key','sp_tokens','pkce','remote_link','wk_gh','wk_pass']);
 // short-lived state that would be wrong or stale on another day or machine
-const BK_SKIP=new Set(['mc_sent','mc_dj','lib_done','upd_seen','wk_half','np_now','sp_block','sp_quota','sp_rq','sp_refused','sp_follow','sp_follow_403','hue_conn','wk_refresh_at','nr_cache','as_srch','sp_srch','wake_log','fs_lost','pkce']);
+const BK_SKIP=new Set(['spk_carry','mc_sent','mc_dj','lib_done','upd_seen','wk_half','np_now','sp_block','sp_quota','sp_rq','sp_refused','sp_follow','sp_follow_403','hue_conn','wk_refresh_at','nr_cache','as_srch','sp_srch','wake_log','fs_lost','pkce']);
 function bkClean(k,raw){
  let v;try{v=JSON.parse(raw)}catch(e){return raw}
  if(k==='settings'&&v&&typeof v==='object'){v=Object.assign({},v);delete v.clientId;if(v.hue&&typeof v.hue==='object'){v.hue=Object.assign({},v.hue);delete v.hue.user}}

@@ -2,6 +2,11 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.81.2 — December 25, 2026
+
+- **The speakers stay on for 2 quiet hours** before GriffTunes turns them off (was 30 minutes). A jukebox still set to 30 moves to 120 by itself; any other number is kept. Change it in Settings, next to the speaker plugs: **Turn off after quiet**.
+- **Fixed: a reload during a quiet stretch no longer leaves the speakers on.** When GriffTunes reloaded itself for an update or the weekly fresh start, it forgot it was counting down to speakers off. Now the countdown carries on.
+
 ## 1.81.1 — December 24, 2026
 
 - **Couch Remote: This Week is readable on a phone.** Each song shows its full title, the artist and why Claude picked it, with the ⭐ 👍 👎 buttons on their own line below. Before, the buttons squeezed the title down to a few letters. The jukebox screen is unchanged.
