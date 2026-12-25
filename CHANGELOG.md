@@ -2,6 +2,10 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.83 — December 25, 2026
+
+- **Record wall: play a single song right away.** Each song in a pulled record's list now has a **▶** next to its **＋**. ▶ plays it now (3 credits, like Play now everywhere else) and ＋ still adds it to Up Next (1 credit). The record and its list stay out, so you can line up more, and the song that's playing shows a ♪.
+
 ## 1.82 — December 25, 2026
 
 - **New on the record wall: a 1980s flip clock.** A walnut clock radio stands on the crates at the bottom right and shows the real time, 12-hour with AM/PM. The cards fall when the minute changes, and all of them go together on the hour.

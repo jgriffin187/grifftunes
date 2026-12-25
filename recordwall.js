@@ -386,7 +386,7 @@ function create(opt){
  // the record that's out was just started from its Play button: keep it out as the song's own pull
  // someone is using the track list: keep the record out a while longer
 const stay=()=>{if(job&&job.kind==='pull'&&job.manual&&!job.ret)job.hold=Math.max(job.hold,performance.now()-job.at+45000)};
-const playing=()=>{const n=performance.now();mine=n+15000;if(job&&job.kind==='pull'){job.manual=false;job.hold=n-job.at+15000}};
+const playing=keep=>{const n=performance.now();mine=n+(keep?30000:15000);if(!keep&&job&&job.kind==='pull'){job.manual=false;job.hold=n-job.at+15000}};
  return{start,stop,tap,back,playing,stay,tint,canvas:cv,get job(){return job&&job.kind},get slots(){return slots},rest:()=>{nextRest=0},swapNow:()=>{nextSwap=0}};
 }
 window.GTWall={create};

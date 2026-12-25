@@ -1498,11 +1498,11 @@ html:not(.remote) .askType{display:none}
 .rwTracks.on{opacity:1;pointer-events:auto;transform:none}
 .rwtHead{padding:18px 24px 12px;border-bottom:1px solid rgba(255,225,180,.14)}.rwtHead b{display:block;font-size:21px}.rwtHead span{font-size:15px;color:rgba(255,240,220,.65)}
 .rwtList{flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:6px 10px 10px;scrollbar-width:thin}
-.rwtRow{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:8px 12px;border:0;border-radius:14px;background:none;color:inherit;text-align:left;font:500 18px/1.25 Outfit,sans-serif;cursor:pointer}
-.rwtRow:active{background:rgba(255,255,255,.1)}.rwtRow i{font-style:normal;width:26px;text-align:right;color:rgba(255,240,220,.5);font-size:16px}
+.rwtRow{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:62px;padding:8px 12px;border:0;border-radius:14px;background:none;color:inherit;text-align:left;font:500 18px/1.25 Outfit,sans-serif;cursor:pointer}
+.rwtRow:active:not(:has(.rwtPlay:active)){background:rgba(255,255,255,.1)}.rwtRow i{font-style:normal;width:26px;text-align:right;color:rgba(255,240,220,.5);font-size:16px}
 .rwtRow em{flex:1;min-width:0;font-style:normal;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.rwtRow small{color:rgba(255,240,220,.5);font-size:15px}
-.rwtRow u{text-decoration:none;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.25);font-size:24px;font-weight:700}
-.rwtRow.add u{background:#f0b35a;border-color:#f0b35a;color:#231405;font-size:20px}.rwtRow.no{opacity:.4;pointer-events:none}
+.rwtRow button{appearance:none;padding:0;background:none;color:inherit;font-family:inherit;cursor:pointer;flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.25);font-size:24px;font-weight:700}
+.rwtRow .rwtPlay{background:#f0b35a;border-color:#f0b35a;color:#231405;font-size:18px;padding-left:3px}.rwtRow button:active{transform:scale(.92)}.rwtRow.add .rwtAdd{border-color:#f0b35a;color:#f0b35a;font-size:20px}.rwtRow.now em{color:#f0b35a;font-weight:700}.rwtRow.now .rwtPlay{background:none;color:#f0b35a;padding:0;font-size:22px;pointer-events:none}.rwtRow.no{opacity:.4;pointer-events:none}
 .rwtMsg{padding:30px 20px;text-align:center;color:rgba(255,240,220,.6);font-size:17px}
 .rwBar.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#gallery.rwAsk .gLyric{opacity:0}
 .rwBar div{min-width:0;margin-right:8px}.rwBar b,.rwBar span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}.rwBar b{font-size:22px}.rwBar span{font-size:16px;color:rgba(255,240,220,.72)}
@@ -5701,7 +5701,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.82';
+const GT_VERSION='1.83';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 // Mission Control inside GriffTunes (1.79): mission.html in a window, on the jukebox (Settings → System) and the Couch Remote.
 // The jukebox gets no links out (they'd open a browser tab over the full-screen jukebox). Emptied again once it's closed.
@@ -6199,7 +6199,7 @@ async function rwStart(){
  try{
   if(!window.GTWall)await loadScript('recordwall.js?v='+GT_VERSION);
   if(!RW.el){const el=RW.el=document.createElement('div');el.className='gSlide rwWrap';el.innerHTML='<div class="rwBar"><div><b></b><span></span></div><button class="pri" data-rw="p">▶ Play album</button><button data-rw="q">＋ Add whole album</button></div><div class="rwTracks"><div class="rwtHead"><b>Songs</b><span></span></div><div class="rwtList"></div></div>';
-   el.addEventListener('click',e=>{const b=e.target.closest('[data-rw]');if(b)rwAct(b.dataset.rw);const t=e.target.closest('[data-rwt]');if(t)rwAddOne(+t.dataset.rwt)});
+   el.addEventListener('click',e=>{const b=e.target.closest('[data-rw]');if(b)rwAct(b.dataset.rw);const p=e.target.closest('[data-rwp]'),t=e.target.closest('[data-rwt]');if(p)rwPlayOne(+p.dataset.rwp);else if(t)rwAddOne(+t.dataset.rwt)});
    {const tl=el.querySelector('.rwtList');['pointerdown','scroll','wheel'].forEach(ev=>tl.addEventListener(ev,()=>{if(RW.w)RW.w.stay()},{passive:true}))}
    RW.w=GTWall.create({box:el,albums:rwAlbums,extra:()=>P.queue.concat(RADIO.buf||[]).filter(t=>t&&rwPic(t.img)).map(t=>({name:t.album||t.name,artist:t.artist,img:t.img,track:t.id})),
     current:()=>P.current?{id:P.current.id,name:P.current.name,artist:P.current.artist,album:P.current.album,img:rwPic(P.current.img)?P.current.img:''}:null,
@@ -6217,6 +6217,7 @@ function rwTick(){
  if(xmLook()||ymLook()){showGallery();return}
  if(!RW.el.isConnected){$('#gallery').insertBefore(RW.el,$('#gNow'));requestAnimationFrame(()=>RW.el.classList.add('show'))}
  rwTint();
+ if(RW.list&&RW.list.length&&RW.listFor===RW.rec&&RW.el.querySelector('.rwTracks.on')&&RW.sig!==rwSig())rwListPaint();   // the ♪ and ✓ follow the music
 }
 // the shop's spotlights take the album cover's colors, the same ones the Hue lights use (warm white for a black-and-white cover)
 async function rwTint(){
@@ -6240,20 +6241,27 @@ async function rwList(r){
  const box=RW.el.querySelector('.rwTracks'),list=box.querySelector('.rwtList'),sub=box.querySelector('.rwtHead span');
  box.classList.toggle('on',!!r&&!!(r.id||r.track));if(!r||!(r.id||r.track))return;
  if(RW.listFor===r)return;RW.listFor=r;RW.list=[];list.scrollTop=0;
- sub.textContent=S.freePlay?'Tap a song to add it to Up Next':`Tap a song to add it · ${COST.q} credit each`;
+ sub.textContent=S.freePlay?'▶ plays it now  ·  ＋ adds it to Up Next':`▶ plays it now, ${COST.w} credits  ·  ＋ adds it to Up Next, ${COST.q} credit`;
  list.innerHTML='<div class="rwtMsg">Getting the songs…</div>';
  try{const a=await rwAlbum(r);if(RW.listFor!==r)return;RW.list=a.tracks;
   if(!a.tracks.length)throw new Error('no songs');rwListPaint()}
  catch(e){if(RW.listFor===r)list.innerHTML=`<div class="rwtMsg">Couldn't get the songs (${esc(e.message||String(e))})</div>`}
 }
+const rwSig=()=>(P.current?P.current.id:'')+'|'+P.queue.map(x=>x.id).join();
 function rwListPaint(){
- const list=RW.el.querySelector('.rwtList'),inQ=new Set(P.queue.map(x=>x.id).concat(P.current?[P.current.id]:[]));
- list.innerHTML=RW.list.map((t,i)=>{const no=unplayable(t),on=inQ.has(t.id);
-  return`<button class="rwtRow${on?' add':''}${no?' no':''}" data-rwt="${i}" aria-label="${on?'Already lined up':'Add “'+esc(t.name)+'” to Up Next'}"><i>${i+1}</i><em>${esc(t.name)}</em><small>${t.duration?fmt(t.duration):''}</small><u>${on?'✓':'＋'}</u></button>`}).join('');
+ const list=RW.el.querySelector('.rwtList'),cur=P.current&&P.current.id,inQ=new Set(P.queue.map(x=>x.id));RW.sig=rwSig();
+ list.innerHTML=RW.list.map((t,i)=>{const no=unplayable(t),now=t.id===cur,on=now||inQ.has(t.id),n=esc(t.name);
+  return`<div class="rwtRow${on?' add':''}${now?' now':''}${no?' no':''}" data-rwt="${i}"><i>${i+1}</i><em>${n}</em><small>${t.duration?fmt(t.duration):''}</small><button class="rwtPlay" data-rwp="${i}" aria-label="${now?'Playing now':'Play “'+n+'” now'}">${now?'♪':'▶\uFE0E'}</button><button class="rwtAdd" aria-label="${on?'Already lined up':'Add “'+n+'” to Up Next'}">${on?'✓':'＋'}</button></div>`}).join('');
 }
 function rwAddOne(i){
  const t=RW.list[i];if(!t)return;RW.w.stay();
  if(enqueue(Object.assign(slimT(t),{ctx:false,cont:undefined}),'q'))setTimeout(rwListPaint,50);
+}
+// ▶ beside a song (1.83): play it right away, like Play now everywhere else. The record and its list stay out, to line up more.
+function rwPlayOne(i){
+ const t=RW.list[i],n=Date.now();if(!t||(P.current&&P.current.id===t.id)||(RW.ply&&RW.ply.id===t.id&&n-RW.ply.at<20000&&STARTING))return;   // a second tap while it starts isn't charged again
+ RW.w.stay();
+ if(enqueue(Object.assign(slimT(t),{ctx:false,cont:undefined}),'w')){RW.ply={id:t.id,at:n};RW.w.playing(true);setTimeout(rwListPaint,50)}
 }
 async function rwAct(k){
  const r=RW.rec;if(!r)return;const btns=[...RW.el.querySelectorAll('.rwBar button')];btns.forEach(x=>x.disabled=true);sfx('tick');
