@@ -48,6 +48,12 @@ void main(){vec2 u=vec2(gl_FragCoord.xy)/vec2(textureSize(room,0));u.y=u.y;vec3 
  if(mode==0){vec2 q=clamp(v,0.,1.);vec3 k=worn(wear,ink(texture(cover,q,-.6).rgb),q,w);c=unL(texture(room,u).rgb)*.9+unL(texture(light,u).rgb)/.8*k;}
  else{c=unL(texture(empty,u).rgb);vec2 d=smoothstep(vec2(0),vec2(.045,.10),v)*smoothstep(vec2(0),vec2(.045,.03),1.-v);a=d.x*d.y;}
  o=vec4(pow(c/1.5,vec3(1./2.6)),a);}`;
+// the flip clock (1.82): its cards, and the glow of its own lamp, kept in the wall picture's alpha (1 = lit by the shop)
+const F_CARD=HEAD+LIB+`in vec2 v;in vec2 s;out vec4 o;uniform sampler2D room,light,card;uniform vec3 sh;
+void main(){vec2 u=gl_FragCoord.xy/vec2(textureSize(room,0));vec3 k=texture(card,v,-.7).rgb;k=pow(k,vec3(2.2));
+ float f=mix(1.,sh.y,smoothstep(.5,1.,v.y)*step(.5,v.y)*.6+.4*step(.5,v.y));
+ vec3 c=(unL(texture(room,u).rgb)+unL(texture(light,u).rgb)/.8*k*1.15)*sh.x*f+sh.z*.02;o=vec4(pow(c/1.5,vec3(1./2.6)),1);}`;
+const F_GLOW=HEAD+'in vec2 v;in vec2 s;out vec4 o;uniform float a;void main(){vec2 e=min(v,1.-v)/vec2(.02,.05);float k=smoothstep(0.,1.,min(e.x,e.y));o=vec4(0,0,0,1.-a*k);}';
 const F_BLUR=HEAD+'in vec2 s;out vec4 o;uniform sampler2D t;uniform vec2 d;void main(){vec4 c=texture(t,s)*.1964;c+=(texture(t,s+d*1.411)+texture(t,s-d*1.411))*.2969;c+=(texture(t,s+d*3.294)+texture(t,s-d*3.294))*.0945;c+=(texture(t,s+d*5.176)+texture(t,s-d*5.176))*.0104;o=c;}';
 // the screen: drift, spotlights, focus, film look and grain
 const F_VIEW=HEAD+LIB+`in vec2 s;out vec4 o;uniform sampler2D wall,b1,b2;uniform vec2 off;uniform float zoom,dim,focus,seed;uniform float L[5],LX[5];uniform vec3 LC[5];uniform vec4 spot;
@@ -58,8 +64,8 @@ vec3 cub(vec2 u){vec2 S=vec2(textureSize(wall,0)),p=u*S,c=floor(p-.5)+.5,f=p-c; 
  k+=w.x*(w0.y+w3.y)+w.y*(w0.x+w3.x);return max(r/k,0.);}
 void main(){vec2 u=off+vec2(s.x,1.-s.y)*zoom;vec3 c=cub(vec2(u.x,u.y));
  if(focus>.003){vec3 x=texture(b1,u).rgb,y=texture(b2,u).rgb;float f=focus*2.;c=f<1.?mix(c,x,f):mix(x,y,f-1.);}
- c=unL(c);vec3 g=vec3(0);float n=0.;for(int i=0;i<5;i++){float e=(u.x-LX[i])/.125,q=exp(-e*e);g+=q*L[i]*LC[i];n+=q;}g=.035+.965*g/max(n,1e-4);
- vec2 z=(u-spot.xy)*vec2(1.,.5625)/.095;float sp=exp(-dot(z,z));g*=mix(1.,.80+.75*sp,spot.z);
+ float em=1.-mix(texture(wall,u).a,texture(b2,u).a,min(focus*1.5,1.));c=unL(c);vec3 g=vec3(0);float n=0.;for(int i=0;i<5;i++){float e=(u.x-LX[i])/.125,q=exp(-e*e);g+=q*L[i]*LC[i];n+=q;}g=.035+.965*g/max(n,1e-4);
+ vec2 z=(u-spot.xy)*vec2(1.,.5625)/.095;float sp=exp(-dot(z,z));g*=mix(1.,.80+.75*sp,spot.z);g=mix(g,vec3(1.),em);
  c=film(c*g*dim,s);float r=h1(gl_FragCoord.xy+seed)+h1(gl_FragCoord.xy+seed+71.7)-1.;c+=r*(.006+.012*(1.-c.g));o=vec4(c,1);}`;
 // moving things, in 3D: x,y,z are shop metres
 const V_3D=HEAD+'in vec4 c;in vec3 w;in vec3 l;out vec3 W;out vec3 P;out vec2 s;void main(){W=w;P=l;gl_Position=c;s=c.xy/c.w*.5+.5;}';
@@ -122,7 +128,7 @@ function create(opt){
  const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
  function prog(vs,fs){const P=gl.createProgram();[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].forEach(([t,s])=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error('shader: '+gl.getShaderInfoLog(x));gl.attachShader(P,x)});
   ['p','t','c','w','l'].forEach((n,i)=>gl.bindAttribLocation(P,i,n));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw new Error('link: '+gl.getProgramInfoLog(P));const U={};return{P,u:n=>n in U?U[n]:(U[n]=gl.getUniformLocation(P,n))}}
- const G={base:prog(VS2,F_BASE),slot:prog(V_SLOT,F_SLOT),blur:prog(VS2,F_BLUR),view:prog(VS2,F_VIEW),shadow:prog(V_3D,F_SHADOW),rec:prog(V_3D,F_REC)};
+ const G={base:prog(VS2,F_BASE),slot:prog(V_SLOT,F_SLOT),blur:prog(VS2,F_BLUR),view:prog(VS2,F_VIEW),shadow:prog(V_3D,F_SHADOW),rec:prog(V_3D,F_REC),card:prog(V_SLOT,F_CARD),glow:prog(V_SLOT,F_GLOW)};
  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
  function attrs(list,stride){for(let i=0;i<5;i++)gl.disableVertexAttribArray(i);let o=0;for(const[loc,n]of list){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.FLOAT,false,stride*4,o);o+=n*4}}
  const put=(v,n)=>{gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLES,0,v.length/n)};
@@ -135,7 +141,7 @@ function create(opt){
  function target(w,h){const t=tex(null,false,w,h),f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}}
  const load=(u,x)=>new Promise((res,rej)=>{const i=new Image();if(x)i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>rej(new Error('no picture '+u));i.src=u});
 
- let Q=null,cam=null,T={},FB={},slots=[],running=false,raf=0,ready=null,pool=[],dirty=true,out=-1,job=null,wants=[],lastSong='',mine=0,spotOn=null,t0=0,phase=Math.random()*400,lights=null,nextSwap=0,nextRest=0,nextIdle=0,last=0,busyLoad=false,fp={n:0,at:0,v:0},rotV=0,slow=0,drift=[0,0];
+ let Q=null,cam=null,T={},FB={},slots=[],running=false,raf=0,ready=null,pool=[],dirty=true,out=-1,job=null,wants=[],lastSong='',mine=0,spotOn=null,t0=0,phase=Math.random()*400,lights=null,nextSwap=0,nextRest=0,nextIdle=0,last=0,busyLoad=false,fp={n:0,at:0,v:0},rotV=0,slow=0,drift=[0,0],ck=null;
  // the render's camera: a shop point → its place in the wide picture (0..1, top down) times depth
  const wide=p=>{const d=[p[0]-cam.o[0],p[1]-cam.o[1],p[2]-cam.o[2]],x=d[0]*cam.x[0]+d[1]*cam.x[1]+d[2]*cam.x[2],y=d[0]*cam.y[0]+d[1]*cam.y[1]+d[2]*cam.y[2],z=-(d[0]*cam.z[0]+d[1]*cam.z[1]+d[2]*cam.z[2]);return[.5*z+x*cam.L,.5*z-y*cam.L*16/9,z]};
  // …and → the screen, given the drift
@@ -150,6 +156,10 @@ function create(opt){
   FB={wall:target(W,H),a1:target(W>>1,H>>1),b1:target(W>>1,H>>1),a2:target(W>>2,H>>2),b2:target(W>>2,H>>2)};
   slots=j.quads.map((q,i)=>{const M=q.m,s={i,r:q.r,k:q.k,q:q.q,pos:[M[0][3],M[1][3],M[2][3]],rot:qMat(M),w:(i*7+3)%16,rec:null,tex:null};const xs=q.q.map(p=>p[0]),ys=q.q.map(p=>p[1]);s.c=[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2];s.full=Math.min(...xs)>.05&&Math.max(...xs)<.95;return s});
   Q=j;
+  // the flip clock's corner goes over the shop pictures; without it the wall is as it was
+  try{const[k,im]=await Promise.all([fetch(b+'clock1.json?v=1').then(r=>r.json()),load(b+'clock1.webp?v=1')]),[x,y,w,h]=k.at,c=document.createElement('canvas');c.width=w;c.height=h;const X=c.getContext('2d');
+   ['room','light','empty'].forEach((n,i)=>{X.drawImage(im,0,-i*h);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,T[n]);gl.texSubImage2D(gl.TEXTURE_2D,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,c)});
+   ck=Object.assign(k,{now:null,tx:[],old:null,at:0})}catch(e){console.warn('[Record wall] no clock',e)}
   pool=shuffle((await opt.albums()).map(a=>Object.assign({},a,{img:big(a.img)})));
   // fill the wall; a cover that won't load is skipped
   let i=0;while(i<slots.length&&pool.length){const g=await Promise.all(pool.splice(0,slots.length-i).map(a=>load(a.img,true).then(im=>[a,im]).catch(()=>null)));for(const x of g)if(x&&i<slots.length){slots[i].rec=x[0];slots[i].tex=tex(x[1],true);i++}}
@@ -171,8 +181,48 @@ function create(opt){
   slots.forEach(s=>{if(s.i===out||!s.tex)return;gl.uniform1i(g.u('mode'),0);gl.uniform4f(g.u('w'),...vec4w(s));bind(g,'cover',3,s.tex);const e=.0011,q=quad(s,-HR-e,HR+e,-HR-e,HR+e);
    // stretch the cover coordinates by the same sliver
    for(let i=0;i<q.length;i+=6){q[i+4]+=(q[i+4]-.5)*2*e/R;q[i+5]+=(q[i+5]-.5)*2*e/R}put(q,6)});
-  if(out>=0){const s=slots[out];gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1i(g.u('mode'),1);put(quad(s,-HR-.030,HR+.030,-HR+.004,HR+.05),6);gl.disable(gl.BLEND)}
+  if(out>=0){const s=slots[out];gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.uniform1i(g.u('mode'),1);put(quad(s,-HR-.030,HR+.030,-HR+.004,HR+.05),6);gl.disable(gl.BLEND)}
  }
+ /* ---------- the flip clock on the crates: the real time, 12-hour with AM/PM ----------
+    The case is part of the shop picture (scripts/recordwall/clock.py). The cards are drawn into the wall picture, only when the
+    minute changes, so the drift, the focus and the film look treat the clock like everything else in the shop. */
+ const FALL=400,LAG=[150,75,0];              // ms a card takes to fall; the ones go first, then the tens, then the hour
+ const ckNow=()=>{const d=new Date(),h=d.getHours(),m=d.getMinutes();return[(h%12||12)+(h<12?'AM':'PM'),String(m/10|0),String(m%10)]};
+ function ckCard(t,i){
+  const w=(ck.cards[i][1]-ck.cards[i][0])/(2*ck.h),c=document.createElement('canvas');c.height=384;c.width=Math.round(384*w);const x=c.getContext('2d'),W=c.width,F='"Helvetica Neue",Helvetica,Arimo,Arial,"Liberation Sans",sans-serif';
+  x.fillStyle='#000';x.fillRect(0,0,W,384);x.fillStyle='#fbf7ee';x.textBaseline='alphabetic';
+  const n=t.replace(/[AP]M/,''),put=(ch,cx,wd)=>{x.save();x.font='700 100px '+F;const m=x.measureText(ch),a=m.actualBoundingBoxAscent,b=m.actualBoundingBoxDescent,k=300/(x.measureText('0').actualBoundingBoxAscent+x.measureText('0').actualBoundingBoxDescent),l=m.actualBoundingBoxLeft,r=m.actualBoundingBoxRight,kx=Math.min(k,wd/(l+r));x.translate(cx-(r-l)/2*kx,192+(a-b)/2*k);x.scale(kx,k);x.fillText(ch,0,0);x.restore()};
+  if(i)put(n,W/2,W*.76);else{x.font='700 58px '+F;x.textAlign='left';x.fillText(t.slice(-2),W*.045,342);x.textAlign='start';if(n.length>1){put(n[0],W*.375,W*.30);put(n[1],W*.765,W*.37)}else put(n,W*.70,W*.44)}
+  return tex(c,true)}
+ function ckTick(now){                         // true while cards are falling
+  if(!ck)return false;const t=ckNow(),k=t.join(':');
+  if(ck.key!==k){const first=!ck.now||now-ck.seen>5000||ck.at;if(ck.old)ck.old.forEach(x=>x&&gl.deleteTexture(x));ck.old=null;
+   const o=ck.tx;ck.tx=t.map((v,i)=>ck.now&&ck.now[i]===v?o[i]:ckCard(v,i));const gone=o.map((x,i)=>x!==ck.tx[i]?x:null);
+   if(first){gone.forEach(x=>x&&gl.deleteTexture(x));ck.at=0}else{ck.old=gone;ck.at=now}
+   ck.now=t;ck.key=k;ck.seen=now;if(first){dirty=true;return false}}
+  ck.seen=now;return!!ck.at}
+ const ckP=(x,y,z)=>{const m=ck.m;return wide([0,1,2].map(i=>m[i][0]*x+m[i][1]*y+m[i][2]*z+m[i][3]))};
+ const ckQuad=(P)=>[0,1,2,0,2,3].flatMap(i=>{const[x,y,z,u,v]=P[i],p=ckP(x,y,z);return[p[0],p[1],0,p[2],u,v]});
+ function ckDraw(now,alone){
+  if(!ck||!ck.tx.length)return;const[X0,X1,Z0,Z1]=ck.win,W=FB.wall.w,H=FB.wall.h;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,FB.wall.f);gl.viewport(0,0,W,H);gl.disable(gl.BLEND);
+  if(alone){const c=[[X0,Z0],[X1,Z0],[X0,Z1],[X1,Z1]].map(([x,z])=>{const p=ckP(x,ck.y,z);return[p[0]/p[2]*W,p[1]/p[2]*H]}),xs=c.map(p=>p[0]),ys=c.map(p=>p[1]),x=Math.floor(Math.min(...xs))-6,y=Math.floor(Math.min(...ys))-6;
+   gl.enable(gl.SCISSOR_TEST);gl.scissor(x,y,Math.ceil(Math.max(...xs))+6-x,Math.ceil(Math.max(...ys))+6-y);compose()}
+  let g=G.card;gl.useProgram(g.P);attrs([[0,4],[1,2]],6);bind(g,'room',0,T.room);bind(g,'light',1,T.light);bind(g,'card',2,ck.tx[0]);gl.uniform3f(g.u('sh'),1,1,0);
+  if(!alone)put(ck.hull.slice(2).flatMap((p,i)=>[ck.hull[0],ck.hull[i+1],p]).flatMap(p=>[p[0],p[1],0,1,0,0]),6);   // the case stands in front of the sleeves behind it
+  g=G.glow;gl.useProgram(g.P);gl.colorMask(false,false,false,true);
+  [[ck.win,.92],[ck.dial,.85]].forEach(([q,a])=>{gl.uniform1f(g.u('a'),a);put(ckQuad([[q[0],ck.y,q[3],0,0],[q[1],ck.y,q[3],1,0],[q[1],ck.y,q[2],1,1],[q[0],ck.y,q[2],0,1]]),6)});
+  gl.colorMask(true,true,true,false);g=G.card;gl.useProgram(g.P);bind(g,'room',0,T.room);bind(g,'light',1,T.light);
+  // half a card from r0 to r1 above the axle, turned forward by a; v runs down the card
+  const half=(i,t,a,low,sh)=>{const[x0,x1]=ck.cards[i],s=Math.sin(a),c=Math.cos(a),q=(x,r)=>[x,ck.y-r*s,ck.z+r*c,x===x0?0:1,.5+(low?1:-1)*r/ck.h/2];bind(g,'card',2,t);gl.uniform3f(g.u('sh'),...sh);put(ckQuad([q(x0,ck.h),q(x1,ck.h),q(x1,ck.gap),q(x0,ck.gap)]),6)};
+  let busy=false;
+  ck.tx.forEach((t,i)=>{const o=ck.at&&ck.old&&ck.old[i];let p=1;if(o)p=clamp((now-ck.at-LAG[i])/FALL);if(p<1)busy=true;
+   if(!o||p>=1){half(i,t,0,false,[1,1,0]);half(i,t,PI,true,[1,1,0]);return}
+   const a=PI*(p<.82?Math.pow(p/.82,1.9):1-.045*Math.sin((p-.82)/.18*PI)),k=.38+.62*Math.abs(Math.cos(a));   // it falls, and bounces a hair
+   half(i,t,0,false,[mix(.45,1,clamp(a/1.2)),1,0]);half(i,o,PI,true,[1,1-.55*Math.sin(Math.min(a,PI/2))*clamp(a),0]);half(i,a<PI/2?o:t,a,a>=PI/2,[k,1,.25*Math.sin(a)])});
+  gl.colorMask(true,true,true,true);gl.disable(gl.SCISSOR_TEST);
+  if(ck.at&&!busy){ck.at=0;if(ck.old)ck.old.forEach(x=>x&&gl.deleteTexture(x));ck.old=null;if(alone)blurs()}}
+ const paint=now=>{compose();slotQuads();ckDraw(now,false);blurs()};
  function blurs(){const g=G.blur;gl.useProgram(g.P);attrs([[0,2]],2);const one=(src,dst,x,y)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);gl.viewport(0,0,dst.w,dst.h);bind(g,'t',0,src.t);gl.uniform2f(g.u('d'),x/dst.w,y/dst.h);put([0,0,1,0,1,1,0,0,1,1,0,1],2)};
   one(FB.wall,FB.a1,1,0);one(FB.a1,FB.b1,0,1);one(FB.b1,FB.a1,1.6,0);one(FB.a1,FB.b1,0,1.6);one(FB.b1,FB.a2,1.2,0);one(FB.a2,FB.b2,0,1.2);one(FB.b2,FB.a2,2.2,0);one(FB.a2,FB.b2,0,2.2)}
 
@@ -268,22 +318,22 @@ function create(opt){
  function frame(now){
   if(!running)return;raf=requestAnimationFrame(frame);
   // nothing but the drift going on: 30 frames a second is plenty, and leaves the Chromebox cool
-  if(!job&&!lights&&now-last<30)return;const dt=Math.min(.1,(now-last)/1000);last=now;fp.n++;if(now-fp.at>1000){fp.v=Math.round(fp.n*1000/(now-fp.at));fp.n=0;fp.at=now;
+  if(!job&&!lights&&!(ck&&ck.at)&&now-last<30)return;const dt=Math.min(.1,(now-last)/1000);last=now;fp.n++;if(now-fp.at>1000){fp.v=Math.round(fp.n*1000/(now-fp.at));fp.n=0;fp.at=now;
    // too slow while a record moves, two seconds running: draw a little smaller (1920 → 1600 → 1280)
    if(job&&now-job.at>1500&&fp.v<40){if(++slow>1&&cv.width>1280){cv.width-=320;cv.height=cv.width*9/16;slow=0}}else slow=0;
    if(opt.fps)opt.fps(fp.v,!!job,cv.width)}
   const t=(now-t0)/1000+phase,m=(1-1/WIDE)/2;drift=[m*(1+.86*Math.sin(t*2*PI/190)),m*(1+.86*Math.sin(t*2*PI/137+1.1))];
   tick(now);
-  if(dirty){compose();slotQuads();blurs()}
+  const flap=ckTick(now);if(dirty)paint(now);else if(flap)ckDraw(now,true);
   let focus=0,st=null,o=null;
   if(job){const T=(now-job.at)/1000,s=job.s,n0=qRot(s.rot,[0,-1,0]);
-   if(job.kind==='flip'){const p=T*1000/job.dur;if(p>=1){finish();compose();slotQuads();blurs()}
+   if(job.kind==='flip'){const p=T*1000/job.dur;if(p>=1){finish();paint(now)}
     else{const up=seg(p,0,.2)*(1-seg(p,.8,1)),f=seg(p,.13,.4)*(1-seg(p,.6,.88)),r=seg(p,.2,.8);
      o={pos:V.add(s.pos,[0,-.21*f,.040*up+.012*f]),q:qMul(s.rot,qAx(0,0,1,job.dir*PI*r))};st={hero:0,moved:f*.9,gain:1,lip:true,key:[s.pos[0],-1.4,2.3],d:.03+.2*f,sh:.5*Math.min(1,up*2)}}}
    else{
     if(!job.ret&&T*1000>job.hold)back();
     let u=T;const RT=2.6;let p,vin;
-    if(job.ret&&now>job.ret){const b=(now-job.ret)/1000;vin=1-seg(b,0,1.1);p=1-seg(b,.75,.75+RT);if(b>.8+RT){finish();compose();slotQuads();blurs()}}
+    if(job.ret&&now>job.ret){const b=(now-job.ret)/1000;vin=1-seg(b,0,1.1);p=1-seg(b,.75,.75+RT);if(b>.8+RT){finish();paint(now)}}
     else{p=clamp(T/2.7);vin=seg(T,2.5,3.9)}
     if(job){
      job.sd+=((job.manual&&!job.ret?1:0)-job.sd)*(1-Math.exp(-dt*2.2));   // a tapped record moves left, to make room for its track list

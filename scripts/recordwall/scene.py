@@ -138,8 +138,12 @@ for r,k,o in recs:
     xs=[p[0] for p in q]
     if max(xs)>0 and min(xs)<1:out.append(dict(r=r,k=k,q=q,m=[[round(v,6) for v in row] for row in o.matrix_world][:3]))
 json.dump(dict(cam=[[round(v,7) for v in row] for row in cam.matrix_world],lens=cd.lens/36,quads=out),open(os.environ.get('Q','quads.json'),'w'));print('quads',len(out))
+CK=None
+if os.environ.get('CLOCK'):
+    sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import clock;CK=clock.add(S,box,wood,simple,mat,cam)
 for p in PASSES:
     if p=='E':
         for o in sleeves:o.hide_render=True
     FB.inputs['Base Color'].default_value=(.8,.8,.8,1) if p=='B' else (0,0,0,1)
-    S.render.filepath=f'/tmp/wall/w{p}.exr';bpy.ops.render.render(write_still=True)
+    if CK:CK.inputs['Base Color'].default_value=(.8,.8,.8,1) if p=='B' else (.012,.012,.013,1)
+    S.render.filepath=f"/tmp/wall/{'c' if CK else 'w'}{p}.exr";bpy.ops.render.render(write_still=True)

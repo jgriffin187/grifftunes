@@ -6,3 +6,4 @@ Settings → Screen → Record wall. `recordwall.js` draws it; the hooks in `ind
 2. `python3 enc.py w` writes `recordwall/room2.webp` (A), `light2.webp` (B − A), `empty2.webp` (E) as light^(1/2.6), full scale 1.5, and `wall.json`.
 3. `wear.py` makes `wear.webp`: scuffed edges (red), ring wear and scratches (green), spine crease (blue), four variants.
 4. A cover is drawn as `room + cover × light`, so it gets the shop's own shadows and glare. A pulled record is real 3D with the render's camera; it starts with its shelf light and moves to its own.
+5. The flip clock (`clock.py`): in `/tmp/wall`, `CLOCK=1 W=2112 SPP=96 P=ABE Q=q3.json python3 scene.py` renders only the clock's corner, then `python3 enc_clock.py` writes `recordwall/clock1.webp` and `clock1.json` (its place in 3D, for the cards that `recordwall.js` draws). About 4 minutes. New render = new file names.

@@ -2,6 +2,12 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.82 — December 25, 2026
+
+- **New on the record wall: a 1980s flip clock.** A walnut clock radio stands on the crates at the bottom right and shows the real time, 12-hour with AM/PM. The cards fall when the minute changes, and all of them go together on the hour.
+- **Its own little lamp:** the case takes the album's colors like the rest of the shop, but the numbers and the radio dial stay warm and readable, even when the shop lights go down.
+- **Lyrics on the record wall sit a little higher,** so a long line stays clear of the clock.
+
 ## 1.81.2 — December 25, 2026
 
 - **The speakers stay on for 2 quiet hours** before GriffTunes turns them off (was 30 minutes). A jukebox still set to 30 moves to 120 by itself; any other number is kept. Change it in Settings, next to the speaker plugs: **Turn off after quiet**.
