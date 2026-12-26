@@ -345,7 +345,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.68';
+const CAR_VERSION='1.84';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1184,7 +1184,7 @@ function alpUpHTML(){
   <div class="apLcdF"><div class="apLcd">${alpLcdHTML()}</div></div>
   <div class="upPre">${[0,1,2,3,4,5].map(i=>`<button class="apPre" data-pre="${i}"><span class="n">${i+1}</span><span class="s"></span></button>`).join('')}</div>
   <div class="upCtl"><div class="upKnob"><button class="apKnob" data-alp="knob" aria-label="Play or pause"><i></i></button><small>Play / pause</small></div><button class="apBtn edge" data-alp="dn" aria-label="Seek down"><em>&lt;</em>SEEK</button><button class="apBtn edge" data-alp="up" aria-label="Seek up">SEEK<em>&gt;</em></button><button class="apBtn edge" data-alp="band" aria-label="Show the next six stations">BAND</button></div>
- </div></div>${alpSrcHTML()}<div class="alpWeeks"></div><p class="note alpNote">Keeps playing with the phone locked. Turn the phone sideways for the full faceplate.</p>`;
+ </div></div>${alpSrcHTML()}<div class="alpWeeks alpGenres"></div><div class="alpWeeks alpOld"></div><p class="note alpNote">Keeps playing with the phone locked. Turn the phone sideways for the full faceplate.</p>`;
 }
 function renderRadio(){
  if(TAB!=='radio')return;
@@ -1217,7 +1217,9 @@ function alpPaint(){
    b.classList.toggle('on',stn?stn===id:!!src&&src.id===id);b.classList.toggle('pend',stn===id)});
  });
  const dj=DJC.busy?'Picking sets…':src&&src.id==='dj'?'Playing now':'Your music in sets',cw=CW.busy?'Loading…':src&&src.id==='week'?(CW.playing&&CW.latest&&CW.playing!==CW.latest.week?`Playing ${cwDay(CW.playing)}`:'Playing now'):CW.latest?`${CW.latest.songs.length} new songs for you`:'New songs every Monday';
- {const box=$('#alpUp')&&$('#view .alpWeeks'),W=(CW.ix||[]).filter(w=>w&&w.week),nw=CW.latest&&CW.latest.week,old=W.filter(w=>w.week!==nw);
+ {const gb=$('#alpUp')&&$('#view .alpGenres'),L=CW.latest,G=L&&Array.isArray(L.songs)?CW_G.filter(([g])=>L.songs.some(x=>x&&x.genre===g)):[];
+  if(gb){const on=src&&src.id==='week'&&CW.playing===(L&&L.week)?CW.genre||'all':'',k=G.map(x=>x[0]).join()+'|'+on;if(gb.dataset.k!==k){gb.dataset.k=k;gb.innerHTML=G.length?`<span>This week by genre</span><button data-cwg="" class="${on==='all'?'on':''}">All</button>${G.map(([g,n])=>`<button data-cwg="${g}" class="${on===g?'on':''}">${n}</button>`).join('')}`:''}}}
+ {const box=$('#alpUp')&&$('#view .alpOld'),W=(CW.ix||[]).filter(w=>w&&w.week),nw=CW.latest&&CW.latest.week,old=W.filter(w=>w.week!==nw);
   if(box){const pw=src&&src.id==='week'?CW.playing||nw:null,k=old.map(w=>w.week).join()+'|'+pw;if(box.dataset.k!==k){box.dataset.k=k;box.innerHTML=old.length?`<span>Earlier weeks</span>${old.map(w=>`<button data-cwk="${w.week}" class="${pw===w.week?'on':''}">${cwDay(w.week)}</button>`).join('')}`:''}}}
  $$('.alpSrc').forEach(x=>{const d=x.querySelector('[data-dj]'),c=x.querySelector('[data-cw]');
   d.classList.toggle('on',!stn&&!!src&&src.id==='dj');c.classList.toggle('on',!stn&&!!src&&src.id==='week');
@@ -1261,6 +1263,7 @@ async function tuneStation(s,still){
 }
 async function alpClick(e){
  if(TAB!=='radio')return;
+ {const g=e.target.closest('[data-cwg]');if(g){if(CW.busy)return;alpStop();CW.busy=true;alpPaint();try{await cwPlay(null,g.dataset.cwg)}finally{CW.busy=false;ALP.rdsAt=performance.now();alpPaint()}return}}
  {const k=e.target.closest('[data-cwk]');if(k){if(CW.busy)return;alpStop();CW.busy=true;alpPaint();try{await cwPlay(k.dataset.cwk)}finally{CW.busy=false;ALP.rdsAt=performance.now();alpPaint()}return}}
  if(e.target.closest('[data-cw]')){if(CW.busy)return;alpStop();CW.busy=true;alpPaint();try{await cwPlay()}finally{CW.busy=false;ALP.rdsAt=performance.now();alpPaint()}return}
  if(e.target.closest('[data-dj]')){if(DJC.busy)return;alpStop();const p=djGo();alpPaint();await p;ALP.rdsAt=performance.now();alpPaint();return}
@@ -1316,11 +1319,15 @@ async function cwWeek(w){
  return CW.wk[w]=st.get('cwWk_'+w,null);
 }
 const cwDay=w=>new Date(w+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
-async function cwPlay(week){
+// 1.84: a week plays in genre runs (Country, Rock, Pop, Hip Hop), or just one genre
+const CW_G=[['country','Country'],['rock','Rock'],['pop','Pop'],['hiphop','Hip Hop']],cwGOrd=g=>{const i=CW_G.findIndex(x=>x[0]===g);return i<0?9:i};
+async function cwPlay(week,g){
  const L=week?await cwWeek(week):await cwLoad(true);if(!L){toast(week?"Couldn't open that week (no signal?)":'No weekly picks yet. Claude makes them Sunday night.','warn');return false}
- const list=L.songs.filter(s=>s&&s.id&&!nope(s)).map(s=>Object.assign({uri:'spotify:track:'+s.id,duration:s.duration||0},s,{tag:'This Week'+(s.newArtist?' · new artist':'')}));
- if(!list.length){toast("You've rated everything down this week",'warn');return false}
- const ok=await playList(list,0,'This Week');if(ok)CW.playing=L.week;return ok;
+ const gn=(CW_G.find(x=>x[0]===g)||[0,''])[1];
+ let list=L.songs.filter(s=>s&&s.id&&!nope(s)&&(!gn||s.genre===g)).map((s,i)=>Object.assign({uri:'spotify:track:'+s.id,duration:s.duration||0},s,{_i:i,tag:'This Week'+(s.genre?' · '+(CW_G.find(x=>x[0]===s.genre)||[0,''])[1]:'')+(s.newArtist?' · new artist':'')}));
+ if(list.some(s=>s.genre))list.sort((a,b)=>cwGOrd(a.genre)-cwGOrd(b.genre)||a._i-b._i);
+ if(!list.length){toast(gn?`No ${gn} songs left this week`:"You've rated everything down this week",'warn');return false}
+ const ok=await playList(list,0,gn?'This Week · '+gn:'This Week');if(ok){CW.playing=L.week;CW.genre=gn?g:''}return ok;
 }
 async function cwDownList(){
  let id=st.get('wkDownPl','');if(id)return id;

@@ -36,11 +36,22 @@ A short note on his taste is in the task's own prompt; the ratings outrank it on
 
 ## 2. What to pick: 25 songs
 
+**Genre groups (since Dec 28).** Josh doesn't want the genres mixed (a hard rap song right after a 90s country one). Every pick
+gets a `genre`, one of `country`, `rock`, `pop`, `hiphop`, and the week is balanced across all four: **6 or 7 each** (25 =
+7+6+6+6; give the 7th to whichever group has the strongest picks). Put R&B in `hiphop`; 80s synth-pop, 2000s acoustic pop-rock
+and piano pop in `pop`; grunge, alternative and guitar rock in `rock`. File a borderline song by how it sounds (Kenny
+Chesney's beach songs are `country`, rap-rock is `rock`). If a group can't be filled with good picks, fill from the next group
+over (country↔rock, rock↔pop, pop↔hiphop) rather than pick weak songs, and mention it in the note. **Write the songs in
+block order: all `country`, then `rock`, then `pop`, then `hiphop`** (GriffTunes and the Spotify playlist play them in that
+order). The 18 new / 7 known split applies to the week as a whole, not to each group.
+
 - About **18 by artists new to him** (not in `knownArtists`, under 3 lifetime plays in `history.enc`, never picked before) and about **7 lesser-known songs by artists he
   already likes** (album tracks and minor singles, not the big hits he'd surely have).
-- Match the mix of his taste (the decades and genres he plays most), with a few stretches.
+- Within each genre group, match his taste (the eras and sounds he plays most), with a few stretches. The group sizes stay
+  balanced (above) whatever he played this week.
 - **Follow this week's listening:** about 6–8 of the 25 should be close neighbors of `taste.thisWeek.artists` (same scene, era,
-  sound or collaborators), new artists first. If this week leans one way (all 90s country, say), lean the picks that way too.
+  sound or collaborators), new artists first. If this week leans one way (all 90s country, say), lean the picks inside each group that way (90s-sounding rock and pop),
+  but keep the four groups balanced.
   Never pick a song that's already in `taste.thisWeek.songs`.
 - No Christmas songs. No live versions, remixes, karaoke, covers by tribute acts, orchestral or "re-recorded" versions. An artist's
   own new recording ("Phillip's Version") is OK only when the original can't be found; say so in the why.
@@ -65,10 +76,12 @@ the week is already made (say so in your reply) and change nothing.** Write `wee
 {"week":"2026-12-14","title":"GriffTunes Weekly · Dec 14","made":"<ISO time>","by":"Claude",
  "note":"<one short line about this week's mix, about the music>",
  "songs":[{"id":"<22-char track id>","name":"…","artist":"…","album":"…","duration":224213,
-           "img":"https://i.scdn.co/image/ab67616d0000b273…","newArtist":true,
+           "img":"https://i.scdn.co/image/ab67616d0000b273…","newArtist":true,"genre":"country",
            "why":"<under 110 characters, about the music: era, sound, who it's like>"}]}
 ```
 
+- **Every song needs a `genre`** (`country`, `rock`, `pop` or `hiphop`), and the songs go in that block order. Check with
+  `python3 -c "import json;g=[s.get('genre') for s in json.load(open('weekly/latest.json'))['songs']];o=['country','rock','pop','hiphop'];print(all(x in o for x in g) and g==sorted(g,key=o.index),{x:g.count(x) for x in o})"`: it must print `True` and 6–7 per group.
 - `img` is the LARGE cover url from the search result (`display.covers`). `duration` is `duration_ms`.
 - **Every song needs an `img`.** If any are blank, fetch those tracks from the Spotify connector by uri (`get_entity`, up to 20 per call;
   these aren't searches) and copy the LARGE cover. Before committing, run

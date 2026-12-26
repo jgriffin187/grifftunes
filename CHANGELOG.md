@@ -2,6 +2,14 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.84 — December 26, 2026
+
+- **This Week plays in genre runs.** Each weekly pick now has a genre (`country`, `rock`, `pop`, `hiphop`), and a week plays in that order: all the country, then rock, then pop, then hip hop, so a hard rap song never follows a 90s country one. The Spotify playlist uses the same order. Weeks made before Dec 28 have no genres and keep their old order.
+- The This Week tab shows a heading per genre and buttons for **Play all, Country, Rock, Pop, Hip Hop** (each with its song count). On an earlier week the buttons add that genre to Up Next. A single-genre run hands off to Josh DJ when it ends, like the full week.
+- Hey DJ: "play this week's country", "the weekly hip hop", "play this week's rap" and so on. The Couch Remote's genre buttons work too.
+- GriffTunes Car 1.84: the This Week tile gets "This week by genre" buttons (All, Country, Rock, Pop, Hip Hop) on the big radio view.
+- The weekly picks (`weekly/AGENT.md`): 6 or 7 songs per genre every week, written in block order, R&B with hip hop, 80s synth-pop and 2000s acoustic pop with pop, grunge and guitar rock with rock. A thin group borrows from the one next to it. The weekly email groups the songs by genre.
+
 ## 1.83.1 — December 26, 2026
 
 - **Fixed: the speakers could stay on all night.** GriffTunes only turned them off if it remembered turning them on, and it forgot that after some reloads. It also tried just once, so one missed answer from the Hue Bridge left them on for good. Now it looks at the plugs themselves: if they're on and nothing has played for the quiet time (2 hours), it turns them off, checks that they went off, and tries again every 2 minutes if they didn't.
