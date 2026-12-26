@@ -2,6 +2,12 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.83.1 — December 26, 2026
+
+- **Fixed: the speakers could stay on all night.** GriffTunes only turned them off if it remembered turning them on, and it forgot that after some reloads. It also tried just once, so one missed answer from the Hue Bridge left them on for good. Now it looks at the plugs themselves: if they're on and nothing has played for the quiet time (2 hours), it turns them off, checks that they went off, and tries again every 2 minutes if they didn't.
+- **It won't cut off your phone:** if Spotify is playing on those speakers from somewhere else, the 2 hours start over.
+- **See when they'll go off:** the Speakers row in the Lights window shows the time.
+
 ## 1.83 — December 25, 2026
 
 - **Record wall: play a single song right away.** Each song in a pulled record's list now has a **▶** next to its **＋**. ▶ plays it now (3 credits, like Play now everywhere else) and ＋ still adds it to Up Next (1 credit). The record and its list stay out, so you can line up more, and the song that's playing shows a ♪.

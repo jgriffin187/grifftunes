@@ -3324,7 +3324,7 @@ async function resumeNow(){
  try{if(MB.party)MB.party=mbModes()}catch(e){}
  try{ymDockFor(P.current)}catch(e){}   // a non-Yacht Rock song picked back up still docks the boat
  if(engine.target!==j.device.id)engine.useDevice({id:j.device.id,name:j.device.name});
- SPK.session=true;SPK.lastPlay=Date.now();
+ SPK.session=true;if(j.is_playing)SPK.lastPlay=Date.now();
  if(typeof j.device.volume_percent==='number')setVol(j.device.volume_percent,null,true);
  renderNP();accentFrom(P.current);markNow();hueTrack();
  console.info('[GriffTunes] picked up',P.current.name,'on',j.device.name);
@@ -5701,7 +5701,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.83';
+const GT_VERSION='1.83.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 // Mission Control inside GriffTunes (1.79): mission.html in a window, on the jukebox (Settings → System) and the Couch Remote.
 // The jukebox gets no links out (they'd open a browser tab over the full-screen jukebox). Emptied again once it's closed.
@@ -8319,24 +8319,30 @@ if(!REMOTE){
 }
 
 /* ---------- Speaker power: Hue smart plugs + auto speaker routing ---------- */
-const SPK={on:null,session:false,lastPlay:Date.now(),busy:false,carry:false};
-// A reload during a quiet stretch (an update, the weekly fresh start) keeps the countdown to "speakers off" going (1.81.2).
-// Only the countdown: session stays false, so the next song still wakes and picks the speakers as usual.
+const SPK={on:null,session:false,lastPlay:Date.now(),busy:false,tryAt:0};
+// lastPlay = when music last played. A reload (an update, the weekly fresh start) keeps it, so the countdown to "speakers off" goes on.
 if(!REMOTE){
  const c=store.get('spk_carry',null);store.del('spk_carry');
- if(c&&Date.now()-c.at<10*60000){SPK.carry=true;SPK.lastPlay=c.last}
- addEventListener('pagehide',()=>{if((SPK.session||SPK.carry)&&SPK.on)store.set('spk_carry',{at:Date.now(),last:SPK.lastPlay})});
+ if(c&&c.last&&Date.now()-c.at<10*60000)SPK.lastPlay=Math.min(c.last,Date.now());
+ addEventListener('pagehide',()=>store.set('spk_carry',{at:Date.now(),last:P.current&&!P.paused?Date.now():SPK.lastPlay}));
 }
 const spkReady=()=>hueOn()&&(S.huePlugs||[]).length>0;
+// what the plugs really say; throws when the bridge can't be read
+async function spkRead(){
+ const st=await Promise.all(S.huePlugs.map(id=>hueFetch(`/${S.hue.user}/lights/${id}`)));
+ if(st.some(L=>!L||!L.state))throw new Error('the Hue Bridge didn\'t say if the speaker plugs are on');
+ return st.some(L=>L.state.on);
+}
 async function spkState(){
  if(!spkReady())return null;
- try{const st=await Promise.all(S.huePlugs.map(id=>hueFetch(`/${S.hue.user}/lights/${id}`)));SPK.on=st.some(L=>L&&L.state&&L.state.on)}catch(e){hueErr(e)}
+ try{const on=await spkRead();if(on&&SPK.on===false)SPK.lastPlay=Date.now();SPK.on=on}catch(e){hueErr(e)}   // switched on in the Hue app: that starts the quiet time over
  renderLightsBtn();return SPK.on;
 }
 // keep the top-bar speaker waves honest (the Evolves can also be switched in the Hue app)
 if(!REMOTE){setTimeout(()=>{if(spkReady())spkState()},6000);setInterval(()=>{if(spkReady()&&!document.hidden)spkState()},120e3)}
 async function spkSet(on){
  if(!spkReady())return;
+ if(on)SPK.lastPlay=Date.now();
  SPK.on=on;renderLightsBtn();
  await Promise.all(S.huePlugs.map(id=>hueFetch(`/${S.hue.user}/lights/${id}/state`,'PUT',{on}).catch(hueErr)));
  renderSpkRow();hostSync();
@@ -8371,12 +8377,32 @@ async function speakersWake(){
  }
  await spkRoute();
 }
-setInterval(async()=>{
+// Speakers off after the quiet time (rewritten in 1.83.1). It goes by the plugs themselves, not by whether GriffTunes remembers turning
+// them on, and checks that they really went off; if not, it tries again every 2 minutes.
+const spkOffAt=()=>S.spkAuto&&S.spkIdle&&!(P.current&&!P.paused)?SPK.lastPlay+S.spkIdle*60000:0;
+async function spkQuiet(){
+ if(REMOTE)return;
  if(P.current&&!P.paused){SPK.lastPlay=Date.now();return}
- if(!(SPK.session||SPK.carry)||!S.spkIdle||Date.now()-SPK.lastPlay<S.spkIdle*60000)return;
- SPK.session=SPK.carry=false;
- if(spkReady()&&S.spkAuto&&(await spkState())){await spkSet(false);const h=S.spkIdle/60;toast(`Speakers off after ${h>=1&&h%1===0?h+' quiet hour'+(h>1?'s':''):S.spkIdle+' quiet minutes'}`)}
-},20000);
+ const at=spkOffAt();if(!at||Date.now()<at||!spkReady()||SPK.busy||STARTING||SPK.wait||Date.now()-SPK.tryAt<120e3)return;
+ SPK.busy=true;SPK.tryAt=Date.now();const last=SPK.lastPlay;
+ try{
+  if(!await spkRead()){SPK.session=false;SPK.on=false;renderLightsBtn();return}
+  // someone may be playing Spotify on these speakers from a phone: that isn't quiet
+  if(provider===SPOTIFY&&Date.now()>=SPBLOCK.until){let j=null;try{j=await api('/me/player')}catch(e){}
+   const d=j&&j.is_playing&&j.device;if(d&&(d.id===S.spkDeviceId||d.name===S.spkDevice||d.id===engine.target)){SPK.lastPlay=Date.now();return}}
+  if(STARTING||SPK.wait||SPK.lastPlay!==last||(P.current&&!P.paused))return;   // a song started meanwhile
+  SPK.session=false;
+  const a=await Promise.all(S.huePlugs.map(id=>hueFetch(`/${S.hue.user}/lights/${id}/state`,'PUT',{on:false}))),bad=a.flat().find(x=>x&&x.error);
+  if(bad)throw new Error(bad.error.description||'the Hue Bridge said no');
+  await sleep(1500);
+  if(SPK.session)return;
+  if(await spkRead())throw new Error('the plugs are still on');
+  SPK.on=false;renderLightsBtn();renderSpkRow();hostSync();
+  const h=S.spkIdle/60;toast(`Speakers off after ${h>=1&&h%1===0?h+' quiet hour'+(h>1?'s':''):S.spkIdle+' quiet minutes'}`);console.info('[GriffTunes] speakers off: quiet since',new Date(last).toLocaleString());
+ }catch(e){console.warn('[GriffTunes] speakers off failed, trying again in 2 minutes:',e.message||e)}
+ finally{SPK.busy=false}
+}
+setInterval(spkQuiet,20000);
 // Lights on/off for the room GriffTunes controls (the speaker plugs aren't part of it)
 async function renderLightRow(){
  const row=$('#lightRow');if(!row)return;
@@ -8397,7 +8423,7 @@ async function renderSpkRow(){
  if(!spkReady()){row.style.display='none';return}
  row.style.display='';
  const draw=()=>{const on=!!SPK.on;row.classList.toggle('on',on);
-  row.innerHTML=`<span class="si">${I.speaker}</span><span class="st2"><b>Speakers ${SPK.on===null?'…':on?'on':'off'}</b><small>${S.huePlugs.map(id=>esc((HUE.all&&HUE.all[id]&&HUE.all[id].name)||'Plug '+id)).join(' · ')}</small></span><button class="spkBtn" id="spkBtn">${on?'Turn off':'Turn on'}</button>`;
+  row.innerHTML=`<span class="si">${I.speaker}</span><span class="st2"><b>Speakers ${SPK.on===null?'…':on?'on':'off'}</b><small>${S.huePlugs.map(id=>esc((HUE.all&&HUE.all[id]&&HUE.all[id].name)||'Plug '+id)).join(' · ')}${on&&spkOffAt()?`<br>Off at ${new Date(Math.max(spkOffAt(),Date.now())).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})} if nothing plays`:''}</small></span><button class="spkBtn" id="spkBtn">${on?'Turn off':'Turn on'}</button>`;
   $('#spkBtn').onclick=async()=>{sfx('tick');const turnOn=!SPK.on;await spkSet(turnOn);if(turnOn){SPK.session=true;SPK.lastPlay=Date.now();spkRoute()}else SPK.session=false;draw()}};
  draw();await spkState();draw();
 }
