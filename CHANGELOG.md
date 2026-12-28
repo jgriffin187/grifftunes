@@ -2,6 +2,14 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.85 — December 28, 2026
+
+- **New: music videos.** While a song plays, its official music video plays **without sound** in a small window over the Now Playing art on the jukebox, and in the top right corner of the record wall screensaver. It stays close to the song: it pauses when the music pauses and jumps along when you skip ahead. Other screensavers, the full-screen turntable, the Couch Remote and GriffTunes Car never show it.
+- **Only the real thing:** GriffTunes looks for the artist's own (or VEVO) channel, or a title that says "Official" and names the artist. It skips lyric videos, live versions, covers, audio-only uploads and videos much shorter or longer than the song. No official video, or one its owner won't let play outside YouTube: no window.
+- **Tap the window to hide it** until the next song. Turn it off altogether in **Settings → Screen → Music videos**.
+- **Setup, once:** a YouTube key in **Settings → Connections → YouTube** (Google Cloud → enable YouTube Data API v3 → create an API key; the ⓘ has the steps). Leave it empty to use DJ Griff's voice key, if YouTube Data API v3 is turned on for that key's project. The key stays on this jukebox, like the other keys.
+- **Each song is looked up once** and remembered on the jukebox (a song with no video is checked again after 45 days). YouTube allows about 100 new songs a day; after that, new songs wait until midnight Pacific. YouTube may show an ad before some videos.
+
 ## 1.84 — December 26, 2026
 
 - **This Week plays in genre runs.** Each weekly pick now has a genre (`country`, `rock`, `pop`, `hiphop`), and a week plays in that order: all the country, then rock, then pop, then hip hop, so a hard rap song never follows a 90s country one. The Spotify playlist uses the same order. Weeks made before Dec 28 have no genres and keep their old order.
