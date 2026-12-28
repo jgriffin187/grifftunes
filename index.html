@@ -1486,6 +1486,10 @@ html:not(.remote) .askType{display:none}
 .floatTxt{position:fixed;z-index:96;pointer-events:none;font-family:Bungee;font-size:30px;color:var(--gold);text-shadow:0 0 16px rgba(255,210,63,.8);animation:rise 1.1s ease-out forwards}
 @keyframes rise{to{transform:translateY(-70px);opacity:0}}
 
+/* the Video button sits on the album art's bottom corner; the video window then covers the art */
+.mvBtn{position:absolute;right:8px;bottom:8px;z-index:2;display:flex;align-items:center;gap:5px;padding:5px 10px 5px 8px;border-radius:999px;background:rgba(10,8,20,.72);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;backdrop-filter:blur(4px);cursor:pointer}
+.mvBtn svg{width:16px;height:16px}
+.mvBtn.on{background:var(--accent);border-color:transparent}
 #mvWin{position:fixed;z-index:44;width:320px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12);opacity:0;pointer-events:none;transition:opacity .6s}
 #mvWin.on{opacity:1;pointer-events:auto}
 #mvWin.wall{z-index:82;top:24px;right:24px;left:auto;width:320px}
@@ -1836,7 +1840,7 @@ html.remote .modesBtn{height:44px;padding:0 14px 0 10px;font-size:12px}
   <aside class="side">
    <div class="np card" id="np">
     <div class="npLabel"><span class="dot"></span>NOW PLAYING<span class="houseTag" id="houseTag">HOUSE MIX</span><span class="npRate" id="npRate" style="display:none"><button class="twR art" data-npart="1" aria-label="More from this artist" title="More from this artist">⭐</button><button class="twR up" data-nprate="1" aria-label="Thumbs up">👍</button><button class="twR down" data-nprate="-1" aria-label="Thumbs down">👎</button></span></div>
-    <div class="npStage"><div class="vinyl"><div class="lbl" id="vinylLabel"></div></div><div class="npArt" id="npArt"><img id="npImg" alt=""></div></div>
+    <div class="npStage"><div class="vinyl"><div class="lbl" id="vinylLabel"></div></div><div class="npArt" id="npArt"><img id="npImg" alt=""><button class="mvBtn" id="mvBtn" aria-label="Watch the music video, without sound" data-icon="video" style="display:none"><span>Video</span></button></div></div>
     <div class="npTitle" id="npTitle"></div>
     <div class="npArtist" id="npArtist"></div>
     <div class="ymMeter" id="ymMeter"><small>SMOOTH-O-METER</small><div class="ymBar"><i></i></div><b></b></div>
@@ -2137,6 +2141,7 @@ const I={
  right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',
  key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2.5 2.5"/></svg>',
  note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+ video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="14" rx="2.5"/><path d="M16 10l6-3.5v11L16 14"/><path d="M7.5 9.5v5l4-2.5z" fill="currentColor"/></svg>',
  deck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3.5" width="20" height="17" rx="2.5"/><circle cx="10" cy="12" r="5.5"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="7" r="1.3"/><path d="M18 8.3v5.2l-3.4 2.9"/></svg>',
  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>',
  lyrics:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 3.5h15a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4H4.5A2.5 2.5 0 0 1 2 15V6a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M6.5 8.5h11M6.5 12.5h7"/></svg>',
@@ -5710,7 +5715,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.85';
+const GT_VERSION='1.86';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 // Mission Control inside GriffTunes (1.79): mission.html in a window, on the jukebox (Settings → System) and the Couch Remote.
 // The jukebox gets no links out (they'd open a browser tab over the full-screen jukebox). Emptied again once it's closed.
@@ -5896,8 +5901,8 @@ function openSettings(){
   <div class="field two" style="margin-bottom:0"><div><label for="fAttract">Start after (sec, 0 = off)</label><input type="number" id="fAttract" min="0" max="3600" value="${S.attractSecs}"></div><div><label for="fArtSecs">Seconds per painting</label><input type="number" id="fArtSecs" min="10" max="600" value="${S.artSecs}"></div></div>
   <label class="tg" style="margin-top:8px"><span>Show lyrics on the screensaver</span><input type="checkbox" id="fLyrSaver" ${S.lyricsSaver?'checked':''}><i></i></label>
   <label class="tg" style="margin-top:8px"><span>Decade video screensavers (80s and 90s stations)</span><input type="checkbox" id="fEiSaver" ${S.eiSaver!==false?'checked':''}><i></i></label>
-  <label class="tg" style="margin-top:8px"><span>Music videos (muted, small window)</span><input type="checkbox" id="fMv" ${S.mv!==false?'checked':''}><i></i></label>
-  ${hint('The song’s official music video, without sound, over Now Playing and on the record wall. Tap it to hide it until the next song.','Found on YouTube once per song and remembered on this jukebox. Songs without an official video (lots of album tracks) show no window. It needs a YouTube key in Settings → Connections. YouTube may show an ad first. It never shows on the Couch Remote or in GriffTunes Car.')}
+  <label class="tg" style="margin-top:8px"><span>Video button (muted music videos)</span><input type="checkbox" id="fMv" ${S.mv!==false?'checked':''}><i></i></label>
+  ${hint('Adds a Video button on the Now Playing album art. Tap it to watch the song’s official music video, without sound, over Now Playing (and on the record wall). Tap it again, or tap the video, to stop.','It’s off every time GriffTunes opens and stays on from song to song until you turn it off. Found on YouTube once per song and remembered on this jukebox. Songs without an official video (lots of album tracks) show no window. It needs a YouTube key in Settings → Connections. YouTube may show an ad first. It never shows on the Couch Remote or in GriffTunes Car.')}
   <div class="btnRow" style="margin-top:12px"><button class="btn" id="previewSaver">Preview screensaver</button></div>
   ${hint('Paintings are public-domain works from the Art Institute of Chicago.')}</div>
  <div class="field"><span class="lab">Wall display</span>
@@ -5999,7 +6004,7 @@ function openSettings(){
   if(S.mode==='demo'){mode='demo';$$('#fMode button').forEach(x=>x.classList.toggle('on',x===b));$('#spBox').style.display='none';return}
   if(Date.now()-modeArm>5000){modeArm=Date.now();b.textContent='Tap again: switch to Demo';setTimeout(()=>{if(b.isConnected)b.textContent='Demo (no audio)'},5000);return}
   S.mode='demo';saveS();location.reload()});
- const collect=()=>{S.name=$('#fName').value.trim()||DEFAULTS.name;const ci=$('#fClient');if(ci){const v=ci.value.trim();if(v&&S.clientId&&v!==S.clientId)newClientId();S.clientId=v}S.freePlay=$('#fFree').checked;S.house=$('#fHouse').checked;S.sfx=$('#fSfx').checked;S.osk=$('#fOsk').checked;S.coinCredits=Math.max(1,+$('#fCoin').value||10);S.attractSecs=Math.max(0,+$('#fAttract').value||0);S.weekRefresh=$('#fWeekly').checked;S.xmas=$('#fXmas').checked;S.efz=$('#fEfz').checked;efzRender();{const o=$('#fXmasSrc');S.xmasSrc=o.value||'top';S.xmasSrcName=o.selectedOptions[0]?o.selectedOptions[0].textContent:''}if(!S.xmas&&XM.active)xmasSet(false);xmasRender();S.refreshDay=+$('#fRefDay').value||0;S.refreshTime=/^\d\d:\d\d$/.test($('#fRefTime').value)?$('#fRefTime').value:'04:00';S.artSecs=Math.max(10,+$('#fArtSecs').value||40);S.saver=saver;S.autoFs=$('#fAutoFs').checked;S.wake=$('#fWake').checked;S.phones=$('#fPhones').checked;S.phoneVol=$('#fPhoneVol').checked;S.phoneCoins=$('#fPhoneCoins').checked;S.lyricsSaver=$('#fLyrSaver').checked;S.eiSaver=$('#fEiSaver').checked;S.mv=$('#fMv').checked;if(!S.mv)mvOff()};
+ const collect=()=>{S.name=$('#fName').value.trim()||DEFAULTS.name;const ci=$('#fClient');if(ci){const v=ci.value.trim();if(v&&S.clientId&&v!==S.clientId)newClientId();S.clientId=v}S.freePlay=$('#fFree').checked;S.house=$('#fHouse').checked;S.sfx=$('#fSfx').checked;S.osk=$('#fOsk').checked;S.coinCredits=Math.max(1,+$('#fCoin').value||10);S.attractSecs=Math.max(0,+$('#fAttract').value||0);S.weekRefresh=$('#fWeekly').checked;S.xmas=$('#fXmas').checked;S.efz=$('#fEfz').checked;efzRender();{const o=$('#fXmasSrc');S.xmasSrc=o.value||'top';S.xmasSrcName=o.selectedOptions[0]?o.selectedOptions[0].textContent:''}if(!S.xmas&&XM.active)xmasSet(false);xmasRender();S.refreshDay=+$('#fRefDay').value||0;S.refreshTime=/^\d\d:\d\d$/.test($('#fRefTime').value)?$('#fRefTime').value:'04:00';S.artSecs=Math.max(10,+$('#fArtSecs').value||40);S.saver=saver;S.autoFs=$('#fAutoFs').checked;S.wake=$('#fWake').checked;S.phones=$('#fPhones').checked;S.phoneVol=$('#fPhoneVol').checked;S.phoneCoins=$('#fPhoneCoins').checked;S.lyricsSaver=$('#fLyrSaver').checked;S.eiSaver=$('#fEiSaver').checked;S.mv=$('#fMv').checked;if(!S.mv)mvSet(false);mvBtnPaint()};
  // Instant save (1.59): no Save button. Text and number boxes save when you leave them.
  const LIVE=new Set(['fName','fClient','fFree','fHouse','fSfx','fOsk','fCoin','fAttract','fArtSecs','fWeekly','fRefDay','fRefTime','fXmas','fXmasSrc','fEfz','fAutoFs','fWake','fPhones','fPhoneVol','fPhoneCoins','fLyrSaver','fEiSaver','fMv']);
  let savedT=0;const saved=()=>{const el=$('#setSaved');if(!el)return;el.textContent='✓ Saved';el.classList.add('on');clearTimeout(savedT);savedT=setTimeout(()=>el.classList.remove('on'),1600)};
@@ -11595,7 +11600,7 @@ setInterval(()=>{
    on the record wall. Found once per song with a YouTube Data API search (Settings → Connections → YouTube key, else the
    voice key) and remembered on this jukebox (mv_cache). No official video, or one that won't play outside YouTube: no
    window. Tap the window to hide it until the next song. Settings → Screen → Music videos. Never on the Couch Remote. */
-const MV={el:null,yt:null,ready:false,vid:'',tid:'',pend:new Set(),hideFor:'',seekAt:0,keyBad:'',warned:'',apiP:null};
+const MV={el:null,yt:null,ready:false,vid:'',tid:'',pend:new Set(),want:false,said:'',seekAt:0,keyBad:'',warned:'',apiP:null};
 const MV_BAD=/\b(lyrics?|live|cover|covers|karaoke|reaction|remix|audio|visuali[sz]er|slowed|sped up|8d|instrumental|tutorial|lesson|fan made|unofficial|concert|acoustic|nightcore|teaser|trailer|behind the scenes|making of|interview|full album|shorts|tiktok|reverb)\b/;
 const mvKey=()=>String(store.get('yt_key','')||'').trim()||djKey();
 const mvNorm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();
@@ -11652,7 +11657,7 @@ function mvApi(){
 }
 // where the window goes: over the Now Playing art on the jukebox, top right on the record wall, nowhere on other screens
 function mvWhere(){
- if(REMOTE||!S.mv)return'';
+ if(REMOTE||!S.mv||!MV.want)return'';
  if(attractOn)return RW.live?'wall':'';
  if(DECK.open)return'';
  const np=$('#np');return np&&np.offsetParent?'jbx':'';
@@ -11664,9 +11669,9 @@ function mvPlace(w){
  el.style.width=wd+'px';el.style.left=Math.round(r.right-wd)+'px';el.style.top=Math.round(r.top)+'px';
 }
 function mvBuild(){
- const el=MV.el=document.createElement('div');el.id='mvWin';el.innerHTML='<div id="mvFrame"></div><button id="mvTap" aria-label="Hide this video until the next song"><span>Tap to hide</span></button>';
+ const el=MV.el=document.createElement('div');el.id='mvWin';el.innerHTML='<div id="mvFrame"></div><button id="mvTap" aria-label="Stop the music video"><span>Tap to stop</span></button>';
  document.body.appendChild(el);
- $('#mvTap').onclick=e=>{e.stopPropagation();MV.hideFor=MV.tid;mvOff();sfx('tick')};
+ $('#mvTap').onclick=e=>{e.stopPropagation();mvSet(false);sfx('tick')};
 }
 function mvOff(){if(!MV.el)return;MV.el.classList.remove('on');try{if(MV.ready)MV.yt.pauseVideo()}catch(e){}}
 async function mvLoad(v,at){
@@ -11678,16 +11683,17 @@ async function mvLoad(v,at){
    events:{onReady:()=>{MV.ready=true;try{MV.yt.mute();MV.yt.playVideo()}catch(e){}},
     // 100: gone, 101/150: the owner doesn't allow it outside YouTube → remember "no video"
     onError:e=>{if([100,101,150].includes(e.data)&&MV.tid){mvRemember(MV.tid,'');MV.vid=''}mvOff()},
-    onStateChange:e=>{if(e.data===0)mvOff();else if(e.data===1&&MV.el&&mvWhere()&&MV.hideFor!==MV.tid)MV.el.classList.add('on')}}})}
+    onStateChange:e=>{if(e.data===0)mvOff();else if(e.data===1&&MV.el&&mvWhere())MV.el.classList.add('on')}}})}
  else if(MV.ready){try{MV.yt.mute();MV.yt.loadVideoById({videoId:v,startSeconds:start})}catch(e){}}
 }
 function mvTick(){
  const w=mvWhere(),c=P.current,ok=w&&c&&S.mode==='spotify'&&/^[A-Za-z0-9]{22}$/.test(c.id||'');
- if(c&&c.id!==MV.tid){MV.tid=c.id;MV.hideFor=''}
- if(!ok||MV.hideFor===c.id){mvOff();return}
+ mvBtnPaint();
+ if(c&&c.id!==MV.tid)MV.tid=c.id;
+ if(!ok){mvOff();return}
  const v=mvKnown(c.id);
- if(v===undefined){mvLookup(c);mvOff();return}
- if(!v){mvOff();return}
+ if(v===undefined){if(mvQuotaOut()&&MV.said!==c.id){MV.said=c.id;toast('YouTube’s daily limit for finding new videos is used up. New songs get their video after midnight Pacific.')}mvLookup(c);mvOff();return}
+ if(!v){mvOff();if(MV.said!==c.id&&!attractOn){MV.said=c.id;toast('No official video for this song. The next song that has one will show it.')}return}
  const at=(P.pos||0)/1000;
  if(v!==MV.vid){mvOff();mvLoad(v,at).catch(e=>console.warn('[Music videos]',e));return}
  if(!MV.ready)return;
@@ -11702,6 +11708,15 @@ function mvTick(){
   if(st===1){MV.el.classList.add('on');const ct=MV.yt.getCurrentTime();if(Math.abs(ct-at)>3&&performance.now()-MV.seekAt>4000){MV.seekAt=performance.now();MV.yt.seekTo(at,true)}}
  }catch(e){}
 }
+// the Video button (on the Now Playing art) turns the video on for this song and the ones after it, until it's tapped again
+// (or the video is tapped). It starts off every time GriffTunes opens. Settings → Screen → Music videos shows the button.
+function mvBtnPaint(){const b=$('#mvBtn');if(!b)return;const show=!REMOTE&&!!S.mv&&!!P.current;b.style.display=show?'':'none';b.classList.toggle('on',MV.want);b.querySelector('span').textContent=MV.want?'Video on':'Video'}
+function mvSet(on){MV.want=!!on;MV.said='';mvBtnPaint();if(!on)mvOff();else try{mvTick()}catch(e){}}
+$('#mvBtn').onclick=e=>{e.stopPropagation();sfx('tick');if(MV.want){mvSet(false);return}
+ if(!mvKey()){toast('Music videos need a YouTube key: Settings → Connections → YouTube.','warn');return}
+ if(S.mode!=='spotify'){toast('Music videos need Spotify connected.','warn');return}
+ mvSet(true)};
+mvBtnPaint();
 if(!REMOTE)setInterval(()=>{try{mvTick()}catch(e){console.warn('[Music videos]',e)}},1000);
 boot();
 })();

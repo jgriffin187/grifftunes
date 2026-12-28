@@ -2,6 +2,13 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.86 — December 28, 2026
+
+- **Music videos only when you ask.** A **▶ Video** button now sits on the corner of the Now Playing album art. Tap it and the song's official music video plays (still without sound) over the art, and keeps going for the songs after it, also on the record wall screensaver. Tap **Video** again, or tap the video itself, to stop. It's off every time GriffTunes opens.
+- If a song has no official video, a short note says so and the next song that has one shows it.
+- Videos are only looked up while the button is on, so YouTube's daily allowance isn't used on songs nobody watches.
+- **Settings → Screen → Video button** hides the button altogether.
+
 ## 1.85 — December 28, 2026
 
 - **New: music videos.** While a song plays, its official music video plays **without sound** in a small window over the Now Playing art on the jukebox, and in the top right corner of the record wall screensaver. It stays close to the song: it pauses when the music pauses and jumps along when you skip ahead. Other screensavers, the full-screen turntable, the Couch Remote and GriffTunes Car never show it.
