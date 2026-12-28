@@ -1492,8 +1492,8 @@ html:not(.remote) .askType{display:none}
 .mvBtn.on{background:var(--accent);border-color:transparent}
 #mvWin{position:fixed;z-index:44;width:320px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12);opacity:0;pointer-events:none;transition:opacity .6s}
 #mvWin.on{opacity:1;pointer-events:auto}
-#mvWin.wall{z-index:82;top:24px;right:24px;left:auto;width:320px}
-#mvWin iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#mvWin.wall{z-index:82;top:24px;right:24px;left:auto;width:320px;border-radius:12px!important}
+#mvWin iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;pointer-events:none}
 #mvTap{position:absolute;inset:0;background:transparent;border:0;padding:0;cursor:pointer}
 #mvTap span{position:absolute;right:6px;bottom:6px;font-size:11px;padding:2px 7px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;opacity:.7}
 #gallery{position:fixed;inset:0;z-index:81;background:#050307;opacity:0;pointer-events:none;transition:opacity 1.4s;overflow:hidden;cursor:pointer}
@@ -5715,7 +5715,7 @@ function buildOSK(){
 }
 
 /* ---------- Settings ---------- */
-const GT_VERSION='1.86';
+const GT_VERSION='1.86.1';
 // The About text lives in about.html (57 KB the jukebox no longer reads at every start); fetched the first time it's opened
 // Mission Control inside GriffTunes (1.79): mission.html in a window, on the jukebox (Settings → System) and the Couch Remote.
 // The jukebox gets no links out (they'd open a browser tab over the full-screen jukebox). Emptied again once it's closed.
@@ -11608,8 +11608,10 @@ const mvCore=n=>String(n||'').replace(/\s+[-–]\s.*$/,'').replace(/\s*[\(\[][^\
 const mvUnesc=s=>String(s||'').replace(/&(amp|quot|#39|lt|gt);/g,(m,c)=>({amp:'&',quot:'"','#39':"'",lt:'<',gt:'>'}[c]));
 const mvIso=d=>{const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d||'');return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0};
 function mvCache(){return store.get('mv_cache',{})||{}}
-function mvRemember(id,v){const c=mvCache();c[id]={v,at:Date.now()};const k=Object.keys(c);if(k.length>4000)k.sort((a,b)=>c[a].at-c[b].at).slice(0,k.length-4000).forEach(x=>delete c[x]);store.set('mv_cache',c)}
+function mvRemember(id,v,r){const c=mvCache();c[id]=Object.assign({v,at:Date.now()},v&&r?{r:+r.toFixed(3)}:{});const k=Object.keys(c);if(k.length>4000)k.sort((a,b)=>c[a].at-c[b].at).slice(0,k.length-4000).forEach(x=>delete c[x]);store.set('mv_cache',c)}
 // what's known for a song: a video id, '' for "no video" (asked again after 45 days), or undefined (not looked up yet)
+// the video's own shape (width ÷ height), so a 4:3 80s video fills the window without black bars; 16:9 if not known
+const mvRatio=id=>{const e=mvCache()[id];return e&&e.r>.5&&e.r<3?e.r:16/9};
 function mvKnown(id){const e=mvCache()[id];if(!e)return undefined;if(!e.v&&Date.now()-e.at>45*864e5)return undefined;return e.v}
 // YouTube's search allowance starts over at midnight Pacific time
 function mvQuotaOut(){const u=+store.get('mv_quota',0)||0;return Date.now()<u}
@@ -11636,19 +11638,27 @@ async function mvLookup(t){
   if(!r.ok){const why=((j.error&&j.error.errors&&j.error.errors[0])||{}).reason||'';
    if(/quota/i.test(why)){mvQuotaHit();console.warn('[Music videos] YouTube searches are used up until midnight Pacific.');return}
    MV.keyBad=key;if(MV.warned!==key){MV.warned=key;toast('Music videos: YouTube said no to the key ('+((j.error&&j.error.message)||r.status)+'). Check Settings → Connections → YouTube.','warn')}return}
-  const C=mvPick(j.items||[],t).slice(0,4);let v='';
+  const C=mvPick(j.items||[],t).slice(0,4);let v='',ratio=0;
   if(C.length){
-   const d=await fetch('https://www.googleapis.com/youtube/v3/videos?'+new URLSearchParams({part:'contentDetails,status',id:C.map(c=>c.id).join(','),key})).then(x=>x.json()).catch(()=>({}));
+   const d=await fetch('https://www.googleapis.com/youtube/v3/videos?'+new URLSearchParams({part:'contentDetails,status,player',maxWidth:'1280',id:C.map(c=>c.id).join(','),key})).then(x=>x.json()).catch(()=>({}));
    const by=new Map((d.items||[]).map(x=>[x.id,x])),song=(t.duration||P.dur||0)/1000;
    for(const c of C){const x=by.get(c.id);if(!x)continue;const st=x.status||{},cd=x.contentDetails||{},rr=cd.regionRestriction||{},len=mvIso(cd.duration);
     if(st.embeddable===false||st.privacyStatus==='private')continue;
     if((rr.blocked||[]).includes('US')||(rr.allowed&&!rr.allowed.includes('US')))continue;
     if(song&&len&&(len<song*.6||len>song+300))continue;
+    {const pl=x.player||{};if(pl.embedWidth&&pl.embedHeight)ratio=pl.embedWidth/pl.embedHeight}
     v=c.id;break}
   }
-  mvRemember(t.id,v);
+  mvRemember(t.id,v,ratio);
  }catch(e){console.warn('[Music videos]',e)}
  finally{MV.pend.delete(t.id)}
+}
+// a video found before 1.86.1 has no shape saved: ask YouTube once (a 1-unit lookup, not a search)
+async function mvShape(id,v){
+ const key=mvKey();if(!key||MV.pend.has('s'+id))return;MV.pend.add('s'+id);
+ try{const d=await fetch('https://www.googleapis.com/youtube/v3/videos?'+new URLSearchParams({part:'player',maxWidth:'1280',id:v,key})).then(x=>x.json());
+  const pl=((d.items||[])[0]||{}).player||{},e=mvCache()[id];if(e&&e.v===v)mvRemember(id,v,pl.embedWidth&&pl.embedHeight?pl.embedWidth/pl.embedHeight:16/9)}
+ catch(e){}finally{MV.pend.delete('s'+id)}
 }
 function mvApi(){
  if(window.YT&&YT.Player)return Promise.resolve();
@@ -11662,11 +11672,18 @@ function mvWhere(){
  if(DECK.open)return'';
  const np=$('#np');return np&&np.offsetParent?'jbx':'';
 }
+// Jukebox: the window covers the album art and the record beside it, edge to edge. Record wall: 320 × 180 top right.
+// The video is scaled to fill the window (a little of its edges cut off) instead of showing black bars.
 function mvPlace(w){
- const el=MV.el;el.classList.toggle('wall',w==='wall');
- if(w==='wall'){el.style.left=el.style.top='';el.style.width='';return}
- const r=$('#np .npStage').getBoundingClientRect(),wd=Math.max(200,Math.min(320,r.width));
- el.style.width=wd+'px';el.style.left=Math.round(r.right-wd)+'px';el.style.top=Math.round(r.top)+'px';
+ const el=MV.el;el.classList.toggle('wall',w==='wall');let W=320,H=180;
+ if(w==='wall'){el.style.left=el.style.top='';el.style.width=W+'px';el.style.height=H+'px'}
+ else{const a=$('#npArt').getBoundingClientRect(),v=$('#np .vinyl').getBoundingClientRect(),c=$('#np').getBoundingClientRect();
+  const left=a.left,top=a.top,right=Math.min(Math.max(a.right,v.right),c.right-(a.left-c.left));W=Math.round(right-left);H=Math.round(a.height);
+  el.style.left=Math.round(left)+'px';el.style.top=Math.round(top)+'px';el.style.width=W+'px';el.style.height=H+'px';
+  el.style.borderRadius=getComputedStyle($('#npArt')).borderRadius}
+ const f=el.querySelector('iframe');if(!f)return;
+ const r=mvRatio(MV.tid);let iw=W,ih=W/r;if(ih<H){ih=H;iw=H*r}
+ Object.assign(f.style,{width:Math.ceil(iw)+'px',height:Math.ceil(ih)+'px',left:Math.round((W-iw)/2)+'px',top:Math.round((H-ih)/2)+'px'});
 }
 function mvBuild(){
  const el=MV.el=document.createElement('div');el.id='mvWin';el.innerHTML='<div id="mvFrame"></div><button id="mvTap" aria-label="Stop the music video"><span>Tap to stop</span></button>';
@@ -11679,11 +11696,11 @@ async function mvLoad(v,at){
  await mvApi();if(MV.vid!==v)return;
  const start=Math.max(0,Math.floor(at));
  if(!MV.yt){MV.ready=false;
-  MV.yt=new YT.Player('mvFrame',{videoId:v,width:'100%',height:'100%',playerVars:{autoplay:1,mute:1,controls:0,disablekb:1,fs:0,rel:0,iv_load_policy:3,playsinline:1,modestbranding:1,start,origin:location.origin},
+  MV.yt=new YT.Player('mvFrame',{videoId:v,width:'100%',height:'100%',playerVars:{autoplay:1,mute:1,controls:0,cc_load_policy:0,disablekb:1,fs:0,rel:0,iv_load_policy:3,playsinline:1,modestbranding:1,start,origin:location.origin},
    events:{onReady:()=>{MV.ready=true;try{MV.yt.mute();MV.yt.playVideo()}catch(e){}},
     // 100: gone, 101/150: the owner doesn't allow it outside YouTube → remember "no video"
     onError:e=>{if([100,101,150].includes(e.data)&&MV.tid){mvRemember(MV.tid,'');MV.vid=''}mvOff()},
-    onStateChange:e=>{if(e.data===0)mvOff();else if(e.data===1&&MV.el&&mvWhere())MV.el.classList.add('on')}}})}
+    onStateChange:e=>{if(e.data===0)mvOff();else if(e.data===1){try{MV.yt.unloadModule('captions')}catch(x){}const w=MV.el&&mvWhere();if(w){mvPlace(w);MV.el.classList.add('on')}}}}})}
  else if(MV.ready){try{MV.yt.mute();MV.yt.loadVideoById({videoId:v,startSeconds:start})}catch(e){}}
 }
 function mvTick(){
@@ -11694,6 +11711,7 @@ function mvTick(){
  const v=mvKnown(c.id);
  if(v===undefined){if(mvQuotaOut()&&MV.said!==c.id){MV.said=c.id;toast('YouTube’s daily limit for finding new videos is used up. New songs get their video after midnight Pacific.')}mvLookup(c);mvOff();return}
  if(!v){mvOff();if(MV.said!==c.id&&!attractOn){MV.said=c.id;toast('No official video for this song. The next song that has one will show it.')}return}
+ if(!mvCache()[c.id].r)mvShape(c.id,v);
  const at=(P.pos||0)/1000;
  if(v!==MV.vid){mvOff();mvLoad(v,at).catch(e=>console.warn('[Music videos]',e));return}
  if(!MV.ready)return;

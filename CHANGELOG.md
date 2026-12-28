@@ -2,6 +2,12 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## 1.86.1 — December 28, 2026
+
+- **The music video now fills the album art and the record beside it,** edge to edge with the same rounded corners, instead of a smaller box hanging off to the side.
+- **No black bars:** the video is scaled to fill its window, so a square-ish 80s video (like Scritti Politti's) no longer shows black strips down the sides. A little of the picture's edges is cut off instead.
+- **Captions stay off** (no more "[Music]" over the video).
+
 ## 1.86 — December 28, 2026
 
 - **Music videos only when you ask.** A **▶ Video** button now sits on the corner of the Now Playing album art. Tap it and the song's official music video plays (still without sound) over the art, and keeps going for the songs after it, also on the record wall screensaver. Tap **Video** again, or tap the video itself, to stop. It's off every time GriffTunes opens.
