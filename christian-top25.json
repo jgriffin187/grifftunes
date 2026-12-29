@@ -1,58 +1,112 @@
 {
- "date": "2026-12-26",
- "updated": "2026-12-23",
- "prev": null,
+ "date": "2027-01-02",
+ "updated": "2026-12-29",
+ "prev": {
+  "date": "2026-12-26",
+  "ids": [
+   "2ggP6WjaTsloaiBxXY5JB7",
+   "5HXFe0eb5lCfJpsqoqIbRS",
+   "1w7teeq2bQ0N3JzIUUrvV0",
+   "6sBqTPsiudzkESXDpPI6t5",
+   "4fKoBrwsE44m3oMIzXSqhL",
+   "1VBmRDg3ACo8qUjjyEsM9Z",
+   "7l4QvbA6yzCVIpTAqaMvUg",
+   "6J5UM6UK0VLiLBT6du1sdW",
+   "4B9rtS3inS4qsmbEB8ysGl",
+   "2NZ89bjvxGwDQhL4rWAG93",
+   "12l1na9M2J9OVljxm4ahPq",
+   "3MWgjnvfMfw6LC4sr3Ac19",
+   "1POWFsB5otHylrzNTI9RfF",
+   "0pZH0vfETp15zeJawkmdcI",
+   "4xBcWJdcQi2icUPMT115DT",
+   "0m8LZQ4U90ztxmsanrSx9g",
+   "0AnnD87PGRDF7RnLAmZvkN",
+   "0q0ujNjF9CtAp3LAMmp4a7",
+   "5F2eYVLSsijVTV7Ld715O0",
+   "54REGEH2eXUz959sUIEmwb",
+   "2DpJlLdB1erhcqBSePsNKh",
+   "6bmKDzqhptQEOHjD0ubg6t",
+   "5AcLtla1qI9y7O6py8EJF8",
+   "1uLGgBtsSQPEnbG6PuXjla",
+   "7plb5KLIukEWva4OGtYd8Z",
+   "7audgOVGbxdHuInGTq2FHP",
+   "0ATNgCVsvrgj9Udo1m9Zug",
+   "04OblrBhkRHOHJ11RkXS64",
+   "3LWT76qGbYLor4PXR1einh",
+   "49AwzwgvFapo3ljLmqNlty",
+   "1D6Mxahf1onmj7YvLqz69r",
+   "5MpIFI9fBWoUy77DOJZhDZ",
+   "3gpcW903EceJAU95UtedcW",
+   "0Rz7rUqQGpaCV7AUqvj5oC",
+   "52S5VLf6JiFrUs37hBi9ON",
+   "3N1X4LTUJ5xFsy4oMSDWgC",
+   "3aTsaPldjVE3qktWAQNx15",
+   "7oODWKIFPrL37Xh6xp004T",
+   "2cx3GwyikYl7QIre6gYpwx",
+   "6XLCHiaha8OKwk0cnZv5GB",
+   "71r00R0YDbs2ungdF1Ss4C",
+   "0uloiwvyhqj4xGAfoGBQqs",
+   "414vuJL7s21nS6VdGMkoRg",
+   "53eAz1xAe54QMFBr1zjein",
+   "7wHaHT6GojWcpuYmSOZQee",
+   "6kRpWtzbk1qJpFkleu4sZi",
+   "4NPP9gTDmgs8mg5roPeQTG",
+   "52skahlcwzxAslN6NkSlA0",
+   "4wihd4pCy3Yu4DQzCjMMpC",
+   "1EcFX0vA3hRwozvkA6m9mO"
+  ]
+ },
  "ids": [
   "2ggP6WjaTsloaiBxXY5JB7",
   "5HXFe0eb5lCfJpsqoqIbRS",
   "1w7teeq2bQ0N3JzIUUrvV0",
   "6sBqTPsiudzkESXDpPI6t5",
   "4fKoBrwsE44m3oMIzXSqhL",
-  "1VBmRDg3ACo8qUjjyEsM9Z",
-  "7l4QvbA6yzCVIpTAqaMvUg",
-  "6J5UM6UK0VLiLBT6du1sdW",
-  "4B9rtS3inS4qsmbEB8ysGl",
-  "2NZ89bjvxGwDQhL4rWAG93",
-  "12l1na9M2J9OVljxm4ahPq",
-  "3MWgjnvfMfw6LC4sr3Ac19",
   "1POWFsB5otHylrzNTI9RfF",
-  "0pZH0vfETp15zeJawkmdcI",
-  "4xBcWJdcQi2icUPMT115DT",
-  "0m8LZQ4U90ztxmsanrSx9g",
-  "0AnnD87PGRDF7RnLAmZvkN",
-  "0q0ujNjF9CtAp3LAMmp4a7",
+  "2NZ89bjvxGwDQhL4rWAG93",
+  "1VBmRDg3ACo8qUjjyEsM9Z",
+  "3MWgjnvfMfw6LC4sr3Ac19",
   "5F2eYVLSsijVTV7Ld715O0",
-  "54REGEH2eXUz959sUIEmwb",
-  "2DpJlLdB1erhcqBSePsNKh",
+  "7l4QvbA6yzCVIpTAqaMvUg",
   "6bmKDzqhptQEOHjD0ubg6t",
-  "5AcLtla1qI9y7O6py8EJF8",
-  "1uLGgBtsSQPEnbG6PuXjla",
-  "7plb5KLIukEWva4OGtYd8Z",
-  "7audgOVGbxdHuInGTq2FHP",
-  "0ATNgCVsvrgj9Udo1m9Zug",
-  "04OblrBhkRHOHJ11RkXS64",
-  "3LWT76qGbYLor4PXR1einh",
-  "49AwzwgvFapo3ljLmqNlty",
-  "1D6Mxahf1onmj7YvLqz69r",
-  "5MpIFI9fBWoUy77DOJZhDZ",
-  "3gpcW903EceJAU95UtedcW",
-  "0Rz7rUqQGpaCV7AUqvj5oC",
-  "52S5VLf6JiFrUs37hBi9ON",
-  "3N1X4LTUJ5xFsy4oMSDWgC",
-  "3aTsaPldjVE3qktWAQNx15",
-  "7oODWKIFPrL37Xh6xp004T",
-  "2cx3GwyikYl7QIre6gYpwx",
-  "6XLCHiaha8OKwk0cnZv5GB",
+  "2DpJlLdB1erhcqBSePsNKh",
+  "6J5UM6UK0VLiLBT6du1sdW",
+  "4xBcWJdcQi2icUPMT115DT",
+  "4B9rtS3inS4qsmbEB8ysGl",
+  "12l1na9M2J9OVljxm4ahPq",
   "71r00R0YDbs2ungdF1Ss4C",
-  "0uloiwvyhqj4xGAfoGBQqs",
-  "414vuJL7s21nS6VdGMkoRg",
-  "53eAz1xAe54QMFBr1zjein",
-  "7wHaHT6GojWcpuYmSOZQee",
+  "54REGEH2eXUz959sUIEmwb",
+  "0pZH0vfETp15zeJawkmdcI",
+  "5MpIFI9fBWoUy77DOJZhDZ",
+  "6zdyQEg0a78Vlk4oLFcloN",
+  "0q0ujNjF9CtAp3LAMmp4a7",
+  "7audgOVGbxdHuInGTq2FHP",
+  "5AcLtla1qI9y7O6py8EJF8",
+  "2cx3GwyikYl7QIre6gYpwx",
+  "3LWT76qGbYLor4PXR1einh",
+  "0m8LZQ4U90ztxmsanrSx9g",
+  "04OblrBhkRHOHJ11RkXS64",
+  "3gpcW903EceJAU95UtedcW",
+  "5Z2Xya9g9DLcoeXq4TERAX",
   "6kRpWtzbk1qJpFkleu4sZi",
-  "4NPP9gTDmgs8mg5roPeQTG",
+  "7plb5KLIukEWva4OGtYd8Z",
   "52skahlcwzxAslN6NkSlA0",
-  "4wihd4pCy3Yu4DQzCjMMpC",
-  "1EcFX0vA3hRwozvkA6m9mO"
+  "1uLGgBtsSQPEnbG6PuXjla",
+  "49AwzwgvFapo3ljLmqNlty",
+  "5Zv3O6p3PoOXa8ewPWx6e3",
+  "0v5eerXRFZgoM6anxM8Nt3",
+  "10Nt8pfQrETuNbjLy5uLj4",
+  "0Rz7rUqQGpaCV7AUqvj5oC",
+  "7oODWKIFPrL37Xh6xp004T",
+  "1D6Mxahf1onmj7YvLqz69r",
+  "7wHaHT6GojWcpuYmSOZQee",
+  "4NPP9gTDmgs8mg5roPeQTG",
+  "2CSsHRZgPBkMvnu83dCmw4",
+  "3N1X4LTUJ5xFsy4oMSDWgC",
+  "7xzXvf53Itc5S1ayySr1PR",
+  "6XLCHiaha8OKwk0cnZv5GB",
+  "52S5VLf6JiFrUs37hBi9ON",
+  "2i1qx2oMjeDd9XEzFWdfPs"
  ],
  "rows": [
   {
@@ -96,36 +150,12 @@
    "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0244f0ec7435e3d28c1edd4aa2"
   },
   {
-   "id": "1VBmRDg3ACo8qUjjyEsM9Z",
-   "uri": "spotify:track:1VBmRDg3ACo8qUjjyEsM9Z",
-   "name": "OKAY!",
-   "artist": "Forrest Frank",
-   "duration": 274693,
-   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e025b49e68f54661fa133259f41"
-  },
-  {
-   "id": "7l4QvbA6yzCVIpTAqaMvUg",
-   "uri": "spotify:track:7l4QvbA6yzCVIpTAqaMvUg",
-   "name": "Who Is Your God",
-   "artist": "Bismark music",
-   "duration": 337160,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02f8145e86f5b81b085abd1914"
-  },
-  {
-   "id": "6J5UM6UK0VLiLBT6du1sdW",
-   "uri": "spotify:track:6J5UM6UK0VLiLBT6du1sdW",
-   "name": "SMILE",
-   "artist": "Forrest Frank",
-   "duration": 148840,
-   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02181aa3c67246d75ebb24c567"
-  },
-  {
-   "id": "4B9rtS3inS4qsmbEB8ysGl",
-   "uri": "spotify:track:4B9rtS3inS4qsmbEB8ysGl",
-   "name": "Road Less Traveled",
-   "artist": "Joe L Barnes, Seph Schlueter",
-   "duration": 183000,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02824afeab6894ec28a9108fae"
+   "id": "1POWFsB5otHylrzNTI9RfF",
+   "uri": "spotify:track:1POWFsB5otHylrzNTI9RfF",
+   "name": "Tell me, how is Heaven",
+   "artist": "May the Lord Studio",
+   "duration": 238640,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0250d5e1b2117a3fdd0154abaa"
   },
   {
    "id": "2NZ89bjvxGwDQhL4rWAG93",
@@ -136,12 +166,12 @@
    "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02de4a5cd23b3449f68b74b5fc"
   },
   {
-   "id": "12l1na9M2J9OVljxm4ahPq",
-   "uri": "spotify:track:12l1na9M2J9OVljxm4ahPq",
-   "name": "WHAT A LIFE",
+   "id": "1VBmRDg3ACo8qUjjyEsM9Z",
+   "uri": "spotify:track:1VBmRDg3ACo8qUjjyEsM9Z",
+   "name": "OKAY!",
    "artist": "Forrest Frank",
-   "duration": 157310,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0241cc826e5f09de989fd17ee5"
+   "duration": 274693,
+   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e025b49e68f54661fa133259f41"
   },
   {
    "id": "3MWgjnvfMfw6LC4sr3Ac19",
@@ -152,20 +182,44 @@
    "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e026b936aca6e88c1057a45ecc3"
   },
   {
-   "id": "1POWFsB5otHylrzNTI9RfF",
-   "uri": "spotify:track:1POWFsB5otHylrzNTI9RfF",
-   "name": "Tell me, how is Heaven",
-   "artist": "May the Lord Studio",
-   "duration": 238640,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0250d5e1b2117a3fdd0154abaa"
+   "id": "5F2eYVLSsijVTV7Ld715O0",
+   "uri": "spotify:track:5F2eYVLSsijVTV7Ld715O0",
+   "name": "O Holy Night",
+   "artist": "Red Rocks Worship, Lauren Tyler",
+   "duration": 346566,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02d30fc9beb555de22771b01f3"
   },
   {
-   "id": "0pZH0vfETp15zeJawkmdcI",
-   "uri": "spotify:track:0pZH0vfETp15zeJawkmdcI",
-   "name": "A Million Chances",
-   "artist": "Jamie MacDonald",
-   "duration": 201433,
-   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02dbfb0246ff51803c79e7cef2"
+   "id": "7l4QvbA6yzCVIpTAqaMvUg",
+   "uri": "spotify:track:7l4QvbA6yzCVIpTAqaMvUg",
+   "name": "Who Is Your God",
+   "artist": "Bismark music",
+   "duration": 337160,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02f8145e86f5b81b085abd1914"
+  },
+  {
+   "id": "6bmKDzqhptQEOHjD0ubg6t",
+   "uri": "spotify:track:6bmKDzqhptQEOHjD0ubg6t",
+   "name": "O Holy Night (Adoration)",
+   "artist": "Phil Wickham",
+   "duration": 303066,
+   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02de4a5cd23b3449f68b74b5fc"
+  },
+  {
+   "id": "2DpJlLdB1erhcqBSePsNKh",
+   "uri": "spotify:track:2DpJlLdB1erhcqBSePsNKh",
+   "name": "The Manger To The Cross",
+   "artist": "Chris Tomlin",
+   "duration": 226053,
+   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02ee88fc0970a29cb14fedd601"
+  },
+  {
+   "id": "6J5UM6UK0VLiLBT6du1sdW",
+   "uri": "spotify:track:6J5UM6UK0VLiLBT6du1sdW",
+   "name": "SMILE",
+   "artist": "Forrest Frank",
+   "duration": 148840,
+   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02181aa3c67246d75ebb24c567"
   },
   {
    "id": "4xBcWJdcQi2icUPMT115DT",
@@ -176,35 +230,27 @@
    "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e020dcd4148426bd628d7defad5"
   },
   {
-   "id": "0m8LZQ4U90ztxmsanrSx9g",
-   "uri": "spotify:track:0m8LZQ4U90ztxmsanrSx9g",
-   "name": "Who I Am To You",
-   "artist": "Anne Wilson",
-   "duration": 190334,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02dade82f10ed8511bfa546a71"
+   "id": "4B9rtS3inS4qsmbEB8ysGl",
+   "uri": "spotify:track:4B9rtS3inS4qsmbEB8ysGl",
+   "name": "Road Less Traveled",
+   "artist": "Joe L Barnes, Seph Schlueter",
+   "duration": 183000,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02824afeab6894ec28a9108fae"
   },
   {
-   "id": "0AnnD87PGRDF7RnLAmZvkN",
-   "uri": "spotify:track:0AnnD87PGRDF7RnLAmZvkN",
-   "name": "Thank God",
-   "artist": "Leanna Crawford",
-   "duration": 229649,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02deca7128bb0e6b12c3d45d32"
-  },
-  {
-   "id": "0q0ujNjF9CtAp3LAMmp4a7",
-   "uri": "spotify:track:0q0ujNjF9CtAp3LAMmp4a7",
-   "name": "BLESSINGS",
+   "id": "12l1na9M2J9OVljxm4ahPq",
+   "uri": "spotify:track:12l1na9M2J9OVljxm4ahPq",
+   "name": "WHAT A LIFE",
    "artist": "Forrest Frank",
-   "duration": 154160,
-   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02181aa3c67246d75ebb24c567"
+   "duration": 157310,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0241cc826e5f09de989fd17ee5"
   },
   {
-   "id": "5F2eYVLSsijVTV7Ld715O0",
-   "uri": "spotify:track:5F2eYVLSsijVTV7Ld715O0",
-   "name": "O Holy Night",
-   "artist": "Red Rocks Worship, Lauren Tyler",
-   "duration": 346566,
+   "id": "71r00R0YDbs2ungdF1Ss4C",
+   "uri": "spotify:track:71r00R0YDbs2ungdF1Ss4C",
+   "name": "O Come O Come Emmanuel (The Lord Is With Me)",
+   "artist": "Red Rocks Worship, Tyler Roberts",
+   "duration": 352634,
    "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02d30fc9beb555de22771b01f3"
   },
   {
@@ -216,20 +262,44 @@
    "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0261b9dd6e19da2d26f0858dbd"
   },
   {
-   "id": "2DpJlLdB1erhcqBSePsNKh",
-   "uri": "spotify:track:2DpJlLdB1erhcqBSePsNKh",
-   "name": "The Manger To The Cross",
-   "artist": "Chris Tomlin",
-   "duration": 226053,
-   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02ee88fc0970a29cb14fedd601"
+   "id": "0pZH0vfETp15zeJawkmdcI",
+   "uri": "spotify:track:0pZH0vfETp15zeJawkmdcI",
+   "name": "A Million Chances",
+   "artist": "Jamie MacDonald",
+   "duration": 201433,
+   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02dbfb0246ff51803c79e7cef2"
   },
   {
-   "id": "6bmKDzqhptQEOHjD0ubg6t",
-   "uri": "spotify:track:6bmKDzqhptQEOHjD0ubg6t",
-   "name": "O Holy Night (Adoration)",
-   "artist": "Phil Wickham",
-   "duration": 303066,
-   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02de4a5cd23b3449f68b74b5fc"
+   "id": "5MpIFI9fBWoUy77DOJZhDZ",
+   "uri": "spotify:track:5MpIFI9fBWoUy77DOJZhDZ",
+   "name": "Hark! The Herald Angels Sing",
+   "artist": "Seph Schlueter",
+   "duration": 190434,
+   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02eee4a17513cae7fb9bbc89a8"
+  },
+  {
+   "id": "6zdyQEg0a78Vlk4oLFcloN",
+   "uri": "spotify:track:6zdyQEg0a78Vlk4oLFcloN",
+   "name": "O Holy Night/Holy Forever",
+   "artist": "Bethel Music, Garett & Kate",
+   "duration": 510873,
+   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02c06968e239ed08b9cc848d80"
+  },
+  {
+   "id": "0q0ujNjF9CtAp3LAMmp4a7",
+   "uri": "spotify:track:0q0ujNjF9CtAp3LAMmp4a7",
+   "name": "BLESSINGS",
+   "artist": "Forrest Frank",
+   "duration": 154160,
+   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02181aa3c67246d75ebb24c567"
+  },
+  {
+   "id": "7audgOVGbxdHuInGTq2FHP",
+   "uri": "spotify:track:7audgOVGbxdHuInGTq2FHP",
+   "name": "sundays",
+   "artist": "Josiah Queen",
+   "duration": 163328,
+   "img": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e023696a48344d881c691cd2135"
   },
   {
    "id": "5AcLtla1qI9y7O6py8EJF8",
@@ -238,22 +308,6 @@
    "artist": "Forrest Frank",
    "duration": 179142,
    "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02181aa3c67246d75ebb24c567"
-  },
-  {
-   "id": "1uLGgBtsSQPEnbG6PuXjla",
-   "uri": "spotify:track:1uLGgBtsSQPEnbG6PuXjla",
-   "name": "GOD DREAM",
-   "artist": "Forrest Frank",
-   "duration": 136706,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02181aa3c67246d75ebb24c567"
-  },
-  {
-   "id": "7plb5KLIukEWva4OGtYd8Z",
-   "uri": "spotify:track:7plb5KLIukEWva4OGtYd8Z",
-   "name": "GO! GO! GO! (feat. KB & Lecrae)",
-   "artist": "Forrest Frank, KB, Lecrae",
-   "duration": 210485,
-   "img": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02eb182a4070dea49e3a976897"
   }
  ]
 }
