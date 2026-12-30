@@ -11,7 +11,7 @@
    "artist": "Drake Milligan",
    "album": "Dallas/Fort Worth",
    "duration": 170505,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b273c3224182d01424338bcc060c",
    "newArtist": false,
    "genre": "country",
    "why": "Fort Worth honky-tonk with a 90s George Strait swing, from his Dallas/Fort Worth album"
@@ -22,7 +22,7 @@
    "artist": "Lari White",
    "album": "Wishes",
    "duration": 271800,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b2735c9d688894ba939ce9a70563",
    "newArtist": true,
    "genre": "country",
    "why": "A 1994 country radio ballad with a big, soulful vocal, in the Trisha Yearwood mold"
@@ -33,7 +33,7 @@
    "artist": "Tyler Booth",
    "album": "Palomino Princess",
    "duration": 212504,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b2732428b7535ad9ba310c99891f",
    "newArtist": true,
    "genre": "country",
    "why": "Kentucky newcomer with a straight-up 90s dancehall shuffle and fiddle"
@@ -44,7 +44,7 @@
    "artist": "Kenny Chesney",
    "album": "Be As You Are",
    "duration": 280426,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b273fa348d836838aa13dcd55237",
    "newArtist": false,
    "genre": "country",
    "why": "A laid-back island-country album track from Be As You Are, Chesney's quietest beach record"
@@ -55,7 +55,7 @@
    "artist": "William Beckmann",
    "album": "Whiskey Lies & Alibis",
    "duration": 222700,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b2734be1945972604aa0785ea3f0",
    "newArtist": true,
    "genre": "country",
    "why": "Texas neotraditionalist with a smooth Keith Whitley croon and steel guitar"
@@ -66,7 +66,7 @@
    "artist": "Dillon Carmichael",
    "album": "Hell on an Angel",
    "duration": 227198,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b2731fb2b15e2cadb138942e8ea9",
    "newArtist": true,
    "genre": "country",
    "why": "Kentucky baritone with a slow-dance, old-school Nashville sound"
@@ -77,7 +77,7 @@
    "artist": "Zach Top",
    "album": "Cold Beer & Country Music",
    "duration": 224906,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b273eff0aba5b84f925e09f70b29",
    "newArtist": false,
    "genre": "country",
    "why": "Pure 1992-style country radio from Cold Beer & Country Music, Mark Chesnutt style"
@@ -88,7 +88,7 @@
    "artist": "Toad The Wet Sprocket",
    "album": "fear",
    "duration": 178773,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b273769b148d277c435a367317e4",
    "newArtist": false,
    "genre": "rock",
    "why": "Gentle early-90s jangle rock from fear, in the Hootie and Gin Blossoms lane"
@@ -99,7 +99,7 @@
    "artist": "Guster",
    "album": "Lost and Gone Forever",
    "duration": 191506,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b2735f56c76e9a616e438de02777",
    "newArtist": true,
    "genre": "rock",
    "why": "Late-90s college rock with bongos and harmonies, a cousin to O.A.R."
@@ -110,7 +110,7 @@
    "artist": "Big Head Todd and The Monsters",
    "album": "Sister Sweetly",
    "duration": 376533,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b273d8efe5696ac0ca2778856d99",
    "newArtist": true,
    "genre": "rock",
    "why": "Colorado's own early-90s roots rock: bluesy guitar, big slow-burning chorus"
@@ -121,7 +121,7 @@
    "artist": "DISPATCH",
    "album": "Bang Bang",
    "duration": 246920,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b2732163f43d5a76548a6e65ec66",
    "newArtist": true,
    "genre": "rock",
    "why": "The jam-band anthem of college dorms, sing-along acoustic roots rock"
@@ -132,7 +132,7 @@
    "artist": "The Goo Goo Dolls",
    "album": "A Boy Named Goo",
    "duration": 270000,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b2737db048b350136b3116ad02d4",
    "newArtist": false,
    "genre": "rock",
    "why": "The acoustic ballad that turned a Buffalo punk band into 90s radio royalty"
@@ -143,7 +143,7 @@
    "artist": "Dishwalla",
    "album": "Opaline",
    "duration": 222773,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b27363a934d497b150adf57e3c11",
    "newArtist": false,
    "genre": "rock",
    "why": "Moody late-90s alt-rock single from Opaline, after Counting Blue Cars"
@@ -154,7 +154,7 @@
    "artist": "Go West",
    "album": "Indian Summer",
    "duration": 241760,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b2739a4191847d232ac422c74b94",
    "newArtist": true,
    "genre": "pop",
    "why": "1990 British blue-eyed soul pop, the Pretty Woman soundtrack hit"
@@ -165,7 +165,7 @@
    "artist": "Naked Eyes",
    "album": "Burning Bridges",
    "duration": 268266,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b2739c2ae96c8d4927fd621af795",
    "newArtist": true,
    "genre": "pop",
    "why": "1983 UK synth-pop with a sweeping chorus, Tears for Fears territory"
@@ -176,7 +176,7 @@
    "artist": "Scritti Politti",
    "album": "Cupid & Psyche 85",
    "duration": 284120,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b27342ce96c9c87fca8ab9e4e835",
    "newArtist": true,
    "genre": "pop",
    "why": "Glossy 1985 sophisti-pop, all bright synths and falsetto"
@@ -187,7 +187,7 @@
    "artist": "Evan And Jaron",
    "album": "evan and jaron",
    "duration": 191906,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b273b765b5686a134d29182a96e8",
    "newArtist": false,
    "genre": "pop",
    "why": "Turn-of-the-2000s acoustic pop from the twins' debut, sunny and hooky"
@@ -198,7 +198,7 @@
    "artist": "Natalie Imbruglia",
    "album": "White Lilies Island",
    "duration": 256000,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b273704be8e2205e7c587dd6f989",
    "newArtist": false,
    "genre": "pop",
    "why": "A wistful 2001 single from White Lilies Island, the album after Left of the Middle"
@@ -209,7 +209,7 @@
    "artist": "Alexander Stewart",
    "album": "if you only knew",
    "duration": 162146,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b273c8e291068afa6ef5124de9ea",
    "newArtist": true,
    "genre": "pop",
    "why": "Heart-on-sleeve 2020s singer-songwriter pop: a big vocal over a confessional piano-pop build"
@@ -220,7 +220,7 @@
    "artist": "Lord Tariq, Peter Gunz",
    "album": "Make It Reign",
    "duration": 283226,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b273a0fba7bc71015b1cab3578cb",
    "newArtist": true,
    "genre": "hiphop",
    "why": "1997 Bronx anthem built on a Steely Dan loop, peak late-90s New York rap"
@@ -231,7 +231,7 @@
    "artist": "M.O.P.",
    "album": "Mash Out Posse",
    "duration": 203333,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b2730ee016dcc8b044d6e7cf04be",
    "newArtist": true,
    "genre": "hiphop",
    "why": "Brooklyn's loudest duo: a 2000 shout-along that rides a big horn sample"
@@ -242,7 +242,7 @@
    "artist": "Pete Rock & C.L. Smooth",
    "album": "Mecca And The Soul Brother",
    "duration": 286693,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b2731f1da7722c2c3673759a6a4d",
    "newArtist": true,
    "genre": "hiphop",
    "why": "The 1992 New York classic, jazzy horns and a nostalgic, warm rhyme"
@@ -253,7 +253,7 @@
    "artist": "Changing Faces",
    "album": "Changing Faces",
    "duration": 216546,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b2738e682fd069ac109a852bdbbf",
    "newArtist": true,
    "genre": "hiphop",
    "why": "Smooth 1994 R&B duo with a slow-jam groove, in the vein of 112"
@@ -264,7 +264,7 @@
    "artist": "Lost Boyz",
    "album": "Legal Drug Money",
    "duration": 272294,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b273b735fe173bb068c1c18eb77b",
    "newArtist": false,
    "genre": "hiphop",
    "why": "Queens' 1995 party-rap hit from Legal Drug Money, the album behind Renee"
@@ -275,7 +275,7 @@
    "artist": "Das EFX",
    "album": "Dead Serious",
    "duration": 221400,
-   "img": "",
+   "img": "https://i.scdn.co/image/ab67616d0000b27348cedec86716241749e0b5b3",
    "newArtist": true,
    "genre": "hiphop",
    "why": "1992 Brooklyn tongue-twisting rap over a James Brown break"
