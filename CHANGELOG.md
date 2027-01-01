@@ -2,6 +2,15 @@
 
 Newest first. Version numbers also show in GriffTunes under **Settings → About GriffTunes**.
 
+## GriffTunes Car 1.87 — January 1, 2027
+
+(The jukebox stays at 1.86.1.)
+
+- **Shuffle my albums keeps going.** One tap now hands Spotify up to 200 songs (about 12 hours) instead of 25, one from every album before any album comes round again. It still plays with the phone locked.
+- **No more looping:** GriffTunes Car turns Spotify's Repeat off before the music starts, then checks that it really went off and asks again if it didn't. Before, it asked once and never checked.
+- **The same song on two albums** (the original and a greatest hits, say) counts as one song.
+- **Only songs that played count as played.** Songs further down the list that you never got to can come up next time. With the phone locked this is worked out when the app is next opened. Starting Shuffle by way of "Open Spotify first" used to forget to note any songs at all; fixed.
+
 ## 1.86.1 — December 28, 2026
 
 - **The music video now fills the album art and the record beside it,** edge to edge with the same rounded corners, instead of a smaller box hanging off to the side.

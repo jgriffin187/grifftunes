@@ -345,7 +345,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 'use strict';
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.bad){t.dataset.bad=1;t.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}},true);
 (()=>{
-const CAR_VERSION='1.84';
+const CAR_VERSION='1.87';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -610,7 +610,7 @@ async function playList(list,i,from,skipCheck,ctx){
   if(cur&&cur.is_playing&&cur.device&&cur.device.id!==dev.id){const a=await ask('Music is playing somewhere else',`Spotify is playing on ${cur.device.name}${cur.item?` (${cur.item.name})`:''}. Starting here stops it there.`,[{t:'Play in the car'},{t:'Cancel'}]);if(a!==0)return false}}catch(e){}}
  try{
   if(!dev.started){
-  await api(`/me/player/shuffle?state=false&device_id=${dev.id}`,{method:'PUT',now:true}).catch(()=>{});
+  await Promise.all(['shuffle?state=false','repeat?state=off'].map(x=>api(`/me/player/${x}&device_id=${dev.id}`,{method:'PUT',now:true}).catch(()=>{})));
   // a playlist plays as itself (any length); everything else is handed over as a list of up to 200 songs
   await api(`/me/player/play?device_id=${dev.id}`,{method:'PUT',now:true,body:ctx?{context_uri:ctx,offset:{uri:list[i].uri}}:{uris:list.slice(i,i+200).map(t=>t.uri),offset:{position:0}}});}
   api(`/me/player/repeat?state=off&device_id=${dev.id}`,{method:'PUT',now:true}).catch(()=>{});
@@ -618,6 +618,8 @@ async function playList(list,i,from,skipCheck,ctx){
   if(e.status===404){NOW.pending=()=>playList(list,i,from,true,ctx);const a=await ask('Spotify is asleep','Open the Spotify app on this phone for a moment, then come back here.',[{t:'Open Spotify',href:'spotify://'},{t:'Not now'}]);if(a!==0)NOW.pending=null;return false}
   toast("Couldn't start the music: "+e.message,'warn');return false;
  }
+ st.set('repTry',5);   // poll() checks that Repeat really went off, and asks again if not (1.87)
+ runStart(list,from);
  NOW.list=list;NOW.from=from||'';NOW.dev=dev.id;NOW.item=list[i];NOW.playing=true;NOW.pos=0;NOW.dur=list[i].duration||0;NOW.at=performance.now();
  saveNow();renderMini();renderNP();pollSoon(1500);
  return true;
@@ -627,7 +629,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 let pollT=null;
 function pollSoon(ms){clearTimeout(pollT);pollT=setTimeout(poll,ms)}
 async function poll(){
- clearTimeout(pollT);
+ clearTimeout(pollT);let soon=0;
  if(document.visibilityState==='visible'&&TOK){
   try{const j=await api('/me/player',{now:true});
    if(j&&j.item){const it=j.item,img=(it.album&&it.album.images||[]).find(i=>i.width>=250&&i.width<=700)||(it.album&&it.album.images||[])[0];
@@ -635,11 +637,14 @@ async function poll(){
     {const m=NOW.list.find(x=>x.id===it.id||x.uri===it.uri);if(m&&m.tag)NOW.item.tag=m.tag}
     NOW.playing=!!j.is_playing;NOW.pos=j.progress_ms||0;NOW.dur=it.duration_ms||0;NOW.at=performance.now();NOW.dev=j.device&&j.device.id;NOW.devName=j.device&&j.device.name;NOW.devType=j.device&&j.device.type}
    else{NOW.playing=false;if(!j)NOW.item=NOW.item&&NOW.list.length?NOW.item:null}
+   runSeen(j);
+   const rep=st.get('repTry',0);
+   if(rep&&j&&j.item&&idxNow()>=0){if(j.repeat_state==='off')st.set('repTry',0);else{st.set('repTry',rep-1);soon=3000;await api(`/me/player/repeat?state=off${NOW.dev?'&device_id='+NOW.dev:''}`,{method:'PUT',now:true}).catch(()=>{})}}
   }catch(e){}
   renderMini();renderNP();
  }
  // every 10 s while a song plays (and right as it ends), every 30 s when paused or idle; every tap and return to the app looks at once
- let ms=30000;if(document.visibilityState==='visible'&&NOW.playing&&NOW.dur){const left=NOW.dur-NOW.pos-(performance.now()-NOW.at);ms=Math.max(1500,Math.min(10000,left+800))}
+ let ms=30000;if(document.visibilityState==='visible'&&NOW.playing&&NOW.dur){const left=NOW.dur-NOW.pos-(performance.now()-NOW.at);ms=Math.max(1500,Math.min(10000,left+800))}if(soon)ms=Math.min(ms,soon);
  clearTimeout(pollT);pollT=setTimeout(poll,ms);
 }
 const idxNow=()=>NOW.item?NOW.list.findIndex(t=>t.id===NOW.item.id||t.uri===NOW.item.uri):-1;
@@ -706,7 +711,7 @@ async function renderAlbums(){
  if(!list.length){v.innerHTML='<div class="loading">No saved albums on this Spotify account</div>';return}
  FL.list=list;if(FL.i>=list.length)FL.i=Math.min(list.length-1,3);
  v.innerHTML=`<div class="flow" id="flow">${list.map((a,i)=>`<div class="fItem" data-fi="${i}"><img src="${esc(a.img)}" alt="" draggable="false" loading="${Math.abs(i-FL.i)<8?'eager':'lazy'}"></div>`).join('')}</div><div class="cap" id="cap"></div>
-  <button class="bigBtn gold" id="shufGo">🎲 Shuffle my albums</button><p class="note">25 songs, each from a different album. Keeps playing with the phone locked.</p>
+  <button class="bigBtn gold" id="shufGo">🎲 Shuffle my albums</button><p class="note">Up to 200 songs, spread across your albums. Keeps playing with the phone locked.</p>
   <div class="secH">All albums <small>${list.length}</small></div>${azBar(list)}<div class="grid">${list.map((a,i)=>`<div class="tile" data-ai="${i}"${i===list.findIndex(x=>azLetter(x.artist)===azLetter(a.artist))?` data-azf="${azLetter(a.artist)}"`:''}><img src="${esc(a.img)}" alt="" loading="lazy"><b>${esc(a.name)}</b><span>${esc(a.artist)}</span></div>`).join('')}</div>`;
  layoutFlow();bindFlow();
 }
@@ -746,34 +751,60 @@ function openAlbum(a,again){
  };
  $('#albBody').scrollTop=0;openSheet('#albSheet');
 }
-// Shuffle: 25 songs, each from a different album (an album can come back after 5 others when there are fewer than 25),
-// no song repeats until most of the albums' songs have played (remembered on the phone)
+// Shuffle (1.87): up to 200 songs, one per album before any album comes round again (and never within 5 songs of itself).
+// A song that's on two albums counts as one. Nothing repeats until most of the library has really played (remembered on the phone).
+const SHUF_N=200,SHUF_FROM='Shuffle · My Albums';
+const sameSong=t=>songKey(t.name)?nopeKey(t.name,t.artist):t.id;
 function shufBuild(list){
  const albs=list.filter(a=>a.tracks.some(t=>!t.np));if(!albs.length)return[];
- let played=new Set(st.get('played',[]));
- const total=albs.reduce((n,a)=>n+a.tracks.filter(t=>!t.np).length,0);if(played.size>total*.8){played=new Set();st.set('played',[])}
- const recent=st.get('albRecent',[]),out=[],used=new Set(),seq=[];
- let pool=shuffle(albs.slice()).sort((a,b)=>(recent.includes(a.id)?1:0)-(recent.includes(b.id)?1:0));
- for(let pass=0;out.length<25&&pass<6;pass++){
-  let added=0;
-  for(const a of (pass?shuffle(albs.slice()):pool)){
-   if(out.length>=25)break;if(seq.slice(-5).includes(a.id))continue;
-   const opts=a.tracks.filter(t=>!t.np&&!played.has(t.id)&&!used.has(t.id)&&!nope(t));if(!opts.length)continue;
-   const t=opts[Math.floor(Math.random()*opts.length)];used.add(t.id);seq.push(a.id);out.push(Object.assign({},t,{img:t.img||a.img,tag:a.name,_a:a}));added++;
+ const keyOf=new Map();albs.forEach(a=>a.tracks.forEach(t=>{if(!t.np)keyOf.set(t.id,sameSong(t))}));
+ const total=new Set(keyOf.values()).size,keys=ids=>new Set(ids.map(id=>keyOf.get(id)).filter(Boolean));
+ let ids=st.get('played',[]),played=keys(ids);
+ // most of it has played: start over, but keep the latest ones away a while longer
+ if(played.size>total*.8){ids=ids.slice(-Math.floor(total*.2)||ids.length);played=keys(ids);st.set('played',ids)}
+ const recent=st.get('albRecent',[]),out=[],used=new Set(),seq=[],gap=Math.min(5,albs.length-1);
+ const deal=skip=>{for(let first=!out.length;out.length<SHUF_N;first=false){
+  let added=0;const pool=shuffle(albs.slice());if(first)pool.sort((a,b)=>(recent.includes(a.id)?1:0)-(recent.includes(b.id)?1:0));
+  for(const a of pool){
+   if(out.length>=SHUF_N)break;if(gap&&seq.slice(-gap).includes(a.id))continue;
+   const opts=a.tracks.filter(t=>!t.np&&!skip.has(keyOf.get(t.id))&&!used.has(keyOf.get(t.id))&&!nope(t));if(!opts.length)continue;
+   const t=opts[Math.floor(Math.random()*opts.length)];used.add(keyOf.get(t.id));seq.push(a.id);out.push(Object.assign({},t,{img:t.img||a.img,tag:a.name,alb:a.id,_a:a}));added++;
   }
   if(!added)break;
- }
+ }};
+ deal(played);if(out.length<Math.min(SHUF_N,total))deal(new Set());   // a small library: the unplayed songs first, then the rest
  return out;
+}
+// Which songs of the shuffle really played. Spotify plays the list by itself with the phone locked, so this catches up each time
+// the app looks: everything up to the song that's on counts. If the music has moved on by then, it's worked out from the time gone by.
+function runStart(list,from){
+ const old=st.get('shufRun',null);if(old)runSeen(null);
+ st.set('shufRun',from===SHUF_FROM?{t:list.map(x=>[x.id,x.alb,x.duration||0]),hi:-1,at:Date.now(),pos:0,on:true}:null);
+ if(from===SHUF_FROM)runTo(0,0,true);
+}
+function runTo(i,pos,on){
+ const R=st.get('shufRun',null);if(!R)return;
+ if(i>R.hi){const now=R.t.slice(R.hi+1,i+1),ids=new Set(now.map(x=>x[0]));
+  st.set('played',st.get('played',[]).filter(id=>!ids.has(id)).concat([...ids]).slice(-3000));R.hi=i;
+  st.set('albRecent',R.t.slice(Math.max(0,i-4),i+1).map(x=>x[1]))}
+ R.cur=i;R.pos=pos;R.at=Date.now();R.on=on;st.set('shufRun',R);
+}
+function runSeen(j){
+ const R=st.get('shufRun',null);if(!R)return;const it=j&&j.item;
+ if(it){const i=R.t.findIndex(x=>x[0]===it.id||(it.linked_from&&x[0]===it.linked_from.id));if(i>=0){runTo(i,j.progress_ms||0,!!j.is_playing);return}}
+ if(!R.on)return;
+ let i=R.cur||0,left=Math.min(Date.now()-R.at,3*3600e3)+R.pos;while(i<R.t.length-1&&R.t[i][2]&&left>=R.t[i][2]){left-=R.t[i][2];i++}
+ runTo(i,0,false);
 }
 const PK={on:false};
 async function shuffleGo(){
  if(PK.on)return;const list=FL.list.length?FL.list:(ALB.list||[]);
- const picks=shufBuild(list);if(!picks.length){toast('No playable songs in your albums','warn');return}
  PK.on=true;
  try{
+  if(st.get('shufRun',null)){const j=await Promise.race([api('/me/player',{now:true}).catch(()=>null),sleep(2500)]);runSeen(j)}
+  const picks=shufBuild(list);if(!picks.length){toast('No playable songs in your albums','warn');return}
   await pickShow(picks[0]._a,picks[0]);
-  const ok=await playList(picks.map(({_a,...t})=>t),0,'Shuffle · My Albums');
-  if(ok){st.set('played',[...new Set(st.get('played',[]).concat(picks.map(t=>t.id)))].slice(-600));st.set('albRecent',picks.slice(-5).map(t=>t._a.id))}
+  await playList(picks.map(({_a,...t})=>t),0,SHUF_FROM);
  }finally{PK.on=false;const p=$('#pick');p.classList.add('out');setTimeout(()=>p.classList.remove('on','out'),450)}
 }
 // the quick show: covers flick past, the album lands, its title strips come up and a cursor clicks onto the song (about 3 seconds)
@@ -1409,7 +1440,7 @@ function renderSettings(){
   <button class="btn" id="setSync">Copy from the jukebox now</button>
   <h5>Spotify</h5><p>Music plays through the Spotify app on this phone${st.get('devName','')?` (${esc(st.get('devName',''))})`:''}. Keep Spotify's Shuffle off; GriffTunes turns it off when it starts a list.</p>
   <button class="btn" id="setAlb">Reload my albums, playlists and artists</button><button class="btn" id="setOut">Sign out of Spotify</button>
-  <h5>About</h5><button class="btn" id="setUpd">Check for updates</button><p>GriffTunes Car ${CAR_VERSION}. Each pick hands Spotify a list (25 shuffled songs, a whole album, or a countdown), so the music keeps going with the phone locked, in Maps, or with the steering-wheel buttons. GriffTunes Car never uses Spotify search.</p></div>`;
+  <h5>About</h5><button class="btn" id="setUpd">Check for updates</button><p>GriffTunes Car ${CAR_VERSION}. Each pick hands Spotify a list (up to 200 shuffled songs, a whole album, or a countdown), so the music keeps going with the phone locked, in Maps, or with the steering-wheel buttons. GriffTunes Car never uses Spotify search.</p></div>`;
 }
 $('#gearBtn').onclick=()=>{renderSettings();openSheet('#setSheet')};
 $('#setBody').addEventListener('click',async e=>{
