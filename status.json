@@ -1,0 +1,325 @@
+{
+ "reports": {
+  "jukebox": {
+   "at": "2027-01-02T21:35:56Z",
+   "version": "1.86.1",
+   "spotify": true,
+   "search": "ok",
+   "searchSince": 1794676489960,
+   "slow": false,
+   "finder": {
+    "on": true,
+    "at": 1798272273946,
+    "n": 5,
+    "done": 1798894218072,
+    "stop": null
+   },
+   "releases": {
+    "at": 1798804996984,
+    "n": 56,
+    "partial": false
+   },
+   "jobs": {
+    "profile": 1798856918200,
+    "ratings": {
+     "on": true,
+     "at": 1798398081103,
+     "n": 0,
+     "why": null
+    },
+    "playlist": {
+     "week": "2026-12-28",
+     "built": true,
+     "allowed": true
+    }
+   },
+   "dj": {
+    "gemKey": true,
+    "voiceKey": true,
+    "wiimSet": true,
+    "model": true,
+    "gem": {
+     "ok": 1798862443298,
+     "since": null,
+     "n": 0,
+     "why": null
+    },
+    "voice": {
+     "ok": 1798862443453,
+     "since": null,
+     "n": 0,
+     "why": null
+    },
+    "clip": {
+     "ok": 1798500185861,
+     "since": null,
+     "n": 0,
+     "why": null
+    },
+    "wiim": {
+     "ok": 1798755792172,
+     "since": 1798756992036,
+     "n": 141,
+     "why": "net"
+    }
+   }
+  },
+  "backup": {
+   "at": "2026-12-23T23:27:29Z",
+   "mb": 222,
+   "failedAt": "2027-01-01T10:17:23Z"
+  }
+ },
+ "state": {
+  "nights": [
+   "2026-12-23",
+   "2026-12-24",
+   "2026-12-25",
+   "2026-12-26",
+   "2026-12-27",
+   "2026-12-28",
+   "2026-12-29",
+   "2026-12-30",
+   "2026-12-31",
+   "2027-01-01",
+   "2027-01-02"
+  ],
+  "late": {}
+ },
+ "v": 1,
+ "checked": "2027-01-02T21:35:56Z",
+ "lights": [
+  {
+   "id": "dance",
+   "name": "Dance chart",
+   "group": "jobs",
+   "status": "green",
+   "summary": "25 songs, chart of Jan 2",
+   "detail": "",
+   "fix": [],
+   "last": "2027-01-02T19:39:04Z",
+   "next": "Every day, usually late morning to mid-afternoon",
+   "link": "https://github.com/jgriffin187/grifftunes/actions/workflows/update-dance.yml",
+   "linkText": "Open the job on GitHub",
+   "since": "2026-12-23T03:16:50Z"
+  },
+  {
+   "id": "christian",
+   "name": "Christian chart",
+   "group": "jobs",
+   "status": "green",
+   "summary": "25 songs, chart of Jan 2",
+   "detail": "",
+   "fix": [],
+   "last": "2027-01-02T19:42:54Z",
+   "next": "Every day, usually late morning to mid-afternoon",
+   "link": "https://github.com/jgriffin187/grifftunes/actions/workflows/update-christian.yml",
+   "linkText": "Open the job on GitHub",
+   "since": "2026-12-23T23:29:01Z"
+  },
+  {
+   "id": "hot100",
+   "name": "Hot 100",
+   "group": "jobs",
+   "status": "green",
+   "summary": "Top 20 of Jan 2 is in",
+   "detail": "",
+   "fix": [],
+   "last": "2026-12-30T21:26:23Z",
+   "next": "Wednesdays (GitHub sometimes runs it Thursday)",
+   "link": "https://github.com/jgriffin187/grifftunes/actions/workflows/update-charts.yml",
+   "linkText": "Open the job on GitHub",
+   "since": "2026-12-23T03:16:50Z"
+  },
+  {
+   "id": "weekly",
+   "name": "This Week picks",
+   "group": "jobs",
+   "status": "green",
+   "summary": "25 songs for the week of Dec 28",
+   "detail": "",
+   "fix": [],
+   "last": "2026-12-28T03:44:34Z",
+   "next": "Sundays at 8:38 PM",
+   "link": "https://claude.ai",
+   "linkText": "Open Claude",
+   "since": "2026-12-30T22:23:30Z"
+  },
+  {
+   "id": "playlist",
+   "name": "This Week playlist",
+   "group": "jobs",
+   "status": "green",
+   "summary": "The Spotify playlist for Dec 28 is made",
+   "detail": "",
+   "fix": [],
+   "last": null,
+   "next": "Sunday night, after the new picks arrive",
+   "link": null,
+   "linkText": null,
+   "since": "2026-12-23T03:42:06Z"
+  },
+  {
+   "id": "ratings",
+   "name": "Ratings to Claude",
+   "group": "jobs",
+   "status": "green",
+   "summary": "Claude has your ratings",
+   "detail": "",
+   "fix": [],
+   "last": "2026-12-27T19:01:21Z",
+   "next": "After you rate songs, and Sunday afternoons",
+   "link": null,
+   "linkText": null,
+   "since": "2026-12-23T03:42:06Z"
+  },
+  {
+   "id": "releases",
+   "name": "New Releases",
+   "group": "jobs",
+   "status": "green",
+   "summary": "56 albums for the week of Jan 1",
+   "detail": "",
+   "fix": [],
+   "last": "2027-01-01T12:03:16Z",
+   "next": "Fridays, 5 AM to noon",
+   "link": null,
+   "linkText": null,
+   "since": "2026-12-23T03:31:01Z"
+  },
+  {
+   "id": "djprofile",
+   "name": "Josh DJ profile",
+   "group": "jobs",
+   "status": "green",
+   "summary": "Knows your latest music",
+   "detail": "",
+   "fix": [],
+   "last": "2027-01-02T02:28:38Z",
+   "next": "About once a day",
+   "link": null,
+   "linkText": null,
+   "since": "2026-12-23T03:42:06Z"
+  },
+  {
+   "id": "backup",
+   "name": "Offsite backup",
+   "group": "jobs",
+   "status": "yellow",
+   "summary": "This month's backup failed",
+   "detail": "The last good one was Dec 23.",
+   "fix": [
+    "On the Mac mini, check that Google Drive for desktop is installed and signed in.",
+    "Run the one-time setup command from the backup instructions. It makes a backup right away and reports in here.",
+    "If it was already set up, read the end of ~/Library/Logs/grifftunes-backup.log."
+   ],
+   "last": "2026-12-23T23:27:29Z",
+   "next": "The 1st of every month at 3:17 AM",
+   "link": "https://github.com/jgriffin187/grifftunes/blob/main/RESTORE.md#monthly-backups-mac-mini",
+   "linkText": "Backup instructions",
+   "since": "2027-01-01T10:17:23Z"
+  },
+  {
+   "id": "finder",
+   "name": "Overnight song finder",
+   "group": "jobs",
+   "status": "green",
+   "summary": "All caught up, nothing left to find",
+   "detail": "",
+   "fix": [],
+   "last": "2027-01-02T12:50:18Z",
+   "next": "1 to 6 AM, when nothing is playing",
+   "link": null,
+   "linkText": null,
+   "since": "2026-12-23T03:19:51Z"
+  },
+  {
+   "id": "gemini",
+   "name": "Writing (Gemini)",
+   "group": "dj",
+   "status": "green",
+   "summary": "Gemini is answering",
+   "detail": "",
+   "fix": [],
+   "last": "2027-01-02T04:00:43Z",
+   "next": "Used as he talks, and checked once a day",
+   "link": null,
+   "linkText": null,
+   "since": "2026-12-23T03:42:06Z"
+  },
+  {
+   "id": "voice",
+   "name": "Voice",
+   "group": "dj",
+   "status": "green",
+   "summary": "Google Text-to-Speech is answering",
+   "detail": "",
+   "fix": [],
+   "last": "2027-01-02T04:00:43Z",
+   "next": "Used as he talks, and checked once a day",
+   "link": null,
+   "linkText": null,
+   "since": "2026-12-23T03:42:06Z"
+  },
+  {
+   "id": "onair",
+   "name": "On the speakers",
+   "group": "dj",
+   "status": "red",
+   "summary": "The jukebox can't reach the WiiM: no answer",
+   "detail": "DJ Griff and the Fitz bell have no sound.",
+   "fix": [
+    "On the jukebox: open the app launcher and tap GriffTunes Helper. It has to be started once after the Chromebox restarts.",
+    "Without the helper: Settings → Connections → Trust the WiiM, then Advanced → Proceed. Chrome forgets this about once a week.",
+    "If that fails, check that the WiiM is plugged in."
+   ],
+   "last": "2026-12-31T22:23:12Z",
+   "next": "WiiM checked every 20 minutes, clips as he talks",
+   "link": null,
+   "linkText": null,
+   "since": "2027-01-01T23:33:41Z"
+  },
+  {
+   "id": "jukebox",
+   "name": "Jukebox",
+   "group": "jukebox",
+   "status": "green",
+   "summary": "On and reporting",
+   "detail": "",
+   "fix": [],
+   "last": "2027-01-02T21:35:56Z",
+   "next": "Reports in about every hour while GriffTunes is open",
+   "link": null,
+   "linkText": null,
+   "since": "2026-12-23T03:19:51Z"
+  },
+  {
+   "id": "spotify",
+   "name": "Spotify",
+   "group": "jukebox",
+   "status": "green",
+   "summary": "Signed in, search working",
+   "detail": "",
+   "fix": [],
+   "last": "2027-01-02T21:35:56Z",
+   "next": null,
+   "link": null,
+   "linkText": null,
+   "since": "2026-12-23T03:19:51Z"
+  },
+  {
+   "id": "version",
+   "name": "Version",
+   "group": "jukebox",
+   "status": "green",
+   "summary": "Running 1.86.1, the newest",
+   "detail": "",
+   "fix": [],
+   "last": "2027-01-02T21:35:56Z",
+   "next": null,
+   "link": null,
+   "linkText": null,
+   "since": "2026-12-23T03:19:51Z"
+  }
+ ]
+}
